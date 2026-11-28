@@ -198,7 +198,7 @@ public class AppBuilder {
 
         // UC2: the Roll Dice button rolls for the current player and hands out the resources.
         RollDiceController rollDice = new RollDiceController(
-                new RollDiceInteractor(gameRepository, new RollDicePresenter(game)));
+                new RollDiceInteractor(gameRepository, new RollDicePresenter(game, statusController::execute)));
 
         EndTurnController endTurn =
                 new EndTurnController(

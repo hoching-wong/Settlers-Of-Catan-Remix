@@ -69,6 +69,26 @@ class AppBuilderTest {
         return find(app, name, JLabel.class).getText();
     }
 
+    private static int totalResources(Game game) {
+        return game.getPlayers().stream().mapToInt(p -> p.getResources().getTotalResources()).sum();
+    }
+
+    private int resourcesShownOnTheStatusCard(String playerName) {
+        return sumResourceCounts(find(app, "player-card-" + playerName, Container.class));
+    }
+
+    private static int sumResourceCounts(Container root) {
+        int sum = 0;
+        for (Component c : root.getComponents()) {
+            if (c instanceof JLabel l && "resource-count".equals(l.getName())) {
+                sum += Integer.parseInt(l.getText());
+            } else if (c instanceof Container inner) {
+                sum += sumResourceCounts(inner);
+            }
+        }
+        return sum;
+    }
+
     private void click(String name) {
         find(app, name, JButton.class).doClick();
         flush();
@@ -277,6 +297,27 @@ class AppBuilderTest {
         assertEquals("Build or end your turn", label("instruction"));
         assertEquals(" ", label("gameError"));
         assertTrue(repository.get().hasRolled());
+    }
+
+    @Test
+    void rollingTheDiceRefreshesTheGameStatusPanel() {
+        startAGame("Toronto", "Ann", "Bob");
+        Game game = repository.get();
+        finishSetup(game);
+
+        boolean someoneReceivedResources = false;
+        for (int turn = 0; turn < 40; turn++) {
+            int before = totalResources(game);
+            click("rollDice");
+            someoneReceivedResources |= totalResources(game) > before;
+            for (Player player : game.getPlayers()) {
+                assertEquals(player.getResources().getTotalResources(),
+                        resourcesShownOnTheStatusCard(player.getName()),
+                        player.getName() + " after roll " + turn);
+            }
+            click("endTurn");
+        }
+        assertTrue(someoneReceivedResources, "the test never saw a roll that produced resources");
     }
 
     @Test
