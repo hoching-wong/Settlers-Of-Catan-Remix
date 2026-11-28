@@ -86,6 +86,16 @@ class RollDicePresenterTest {
         assertTrue(events.contains(GameViewModel.MESSAGE));
     }
 
+    @Test
+    void aRollRefreshesTheGameStatusOnce() {
+        int[] refreshes = {0};
+        RollDicePresenter withRefresh = new RollDicePresenter(game, () -> refreshes[0]++);
+
+        withRefresh.presentRolled(rolled("Ann", 4, 2, Map.of()));
+
+        assertEquals(1, refreshes[0]);
+    }
+
     // ---- a refusal ----
 
     @Test
@@ -101,10 +111,26 @@ class RollDicePresenterTest {
         assertEquals("Bob ended their turn.", game.getMessage());
     }
 
+    @Test
+    void aRefusalDoesNotRefreshTheGameStatus() {
+        int[] refreshes = {0};
+        RollDicePresenter withRefresh = new RollDicePresenter(game, () -> refreshes[0]++);
+
+        withRefresh.presentError("You have already rolled this turn.");
+
+        assertEquals(0, refreshes[0]);
+    }
+
     // ---- construction ----
 
     @Test
     void rejectsANullViewModel() {
         assertThrows(NullPointerException.class, () -> new RollDicePresenter(null));
+        assertThrows(NullPointerException.class, () -> new RollDicePresenter(null, () -> {}));
+    }
+
+    @Test
+    void rejectsANullRefreshCallback() {
+        assertThrows(NullPointerException.class, () -> new RollDicePresenter(game, null));
     }
 }

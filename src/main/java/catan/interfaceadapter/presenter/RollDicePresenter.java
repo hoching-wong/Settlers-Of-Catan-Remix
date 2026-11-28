@@ -13,15 +13,22 @@ public class RollDicePresenter implements RollDiceOutputBoundary {
     private static final int SEVEN = 7;
 
     private final GameViewModel game;
+    private final Runnable refreshGameStatus;
 
     public RollDicePresenter(GameViewModel game) {
+        this(game, () -> {});
+    }
+
+    public RollDicePresenter(GameViewModel game, Runnable refreshGameStatus) {
         this.game = Objects.requireNonNull(game, "game");
+        this.refreshGameStatus = Objects.requireNonNull(refreshGameStatus, "refreshGameStatus");
     }
 
     @Override
     public void presentRolled(RollDiceOutputData out) {
         game.setTurn(out.playerName(), Text.BUILD_OR_END_TURN);
         game.setMessage(describe(out));
+        refreshGameStatus.run();
     }
 
     @Override
