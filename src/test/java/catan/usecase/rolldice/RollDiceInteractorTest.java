@@ -175,6 +175,43 @@ class RollDiceInteractorTest {
     }
 
     @Test
+    void everyPlayerNextToTheRolledTileReceivesResourcesInOneRoll() {
+        Game game = playingGame(WeatherData.none());
+        Player ann = game.getPlayers().get(0);
+        Player bob = game.getPlayers().get(1);
+        Tile tile = quietTile(game, null);
+        settle(ann, tile.getVertices().get(0));
+        settle(bob, tile.getVertices().get(3));
+        upgrade(bob, tile.getVertices().get(3));
+        random.queueTotal(tile.getNumberToken());
+
+        roll();
+
+        ResourceType type = tile.getResourceType();
+        assertEquals(1, count(ann, type));
+        assertEquals(2, count(bob, type));
+        assertEquals(Map.of("Ann", Map.of(type.name(), 1), "Bob", Map.of(type.name(), 2)),
+                presenter.rolled.get(0).gains());
+    }
+
+    @Test
+    void aPlayerWhoIsNotRollingStillReceivesResources() {
+        Game game = playingGame(WeatherData.none());
+        Player ann = game.getPlayers().get(0);
+        Player bob = game.getPlayers().get(1);
+        Tile tile = quietTile(game, null);
+        settle(bob, tile.getVertices().get(0));
+        int annBefore = ann.getResources().getTotalResources();
+        random.queueTotal(tile.getNumberToken());
+
+        roll();
+
+        assertEquals("Ann", presenter.rolled.get(0).playerName());
+        assertEquals(1, count(bob, tile.getResourceType()));
+        assertEquals(annBefore, ann.getResources().getTotalResources());
+    }
+
+    @Test
     void theGamesWeatherBonusDoublesWhatIsAddedToTheHand() {
         Game game = playingGame(WeatherData.fromWmoCode(0)); // sunny: lumber x2
         Player ann = game.getPlayers().get(0);
