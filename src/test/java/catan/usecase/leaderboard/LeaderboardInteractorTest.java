@@ -1,6 +1,8 @@
 package catan.usecase.leaderboard;
 
-import static org.junit.jupiter.api.Assertions.*;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import catan.usecase.leaderboard.LeaderboardOutputData.Row;
 import catan.usecase.port.FakeWinRecordRepository;
@@ -41,34 +43,35 @@ class LeaderboardInteractorTest {
     return presenter.shown.get(0).rows();
   }
 
-  private static WinRecord r(String name, int wins) {
+  private static WinRecord winRecord(String name, int wins) {
     return new WinRecord(name, wins);
   }
 
   @Test
   void ordersByWinsDescending() {
-    List<Row> rows = show(r("A", 1), r("B", 3), r("C", 2));
+    List<Row> rows = show(winRecord("A", 1), winRecord("B", 3), winRecord("C", 2));
 
     assertEquals(List.of("B", "C", "A"), rows.stream().map(Row::name).toList());
   }
 
   @Test
   void ordersTiesByNameIgnoringCase() {
-    List<Row> rows = show(r("bob", 2), r("Alice", 2));
+    List<Row> rows = show(winRecord("bob", 2), winRecord("Alice", 2));
 
     assertEquals(List.of("Alice", "bob"), rows.stream().map(Row::name).toList());
   }
 
   @Test
   void ranksInCompetitionStyle() {
-    List<Row> rows = show(r("A", 5), r("B", 3), r("C", 3), r("D", 1));
+    List<Row> rows =
+        show(winRecord("A", 5), winRecord("B", 3), winRecord("C", 3), winRecord("D", 1));
 
     assertEquals(List.of(1, 2, 2, 4), rows.stream().map(Row::rank).toList());
   }
 
   @Test
   void everyoneTiedMeansEveryoneIsFirst() {
-    List<Row> rows = show(r("A", 3), r("B", 3), r("C", 3));
+    List<Row> rows = show(winRecord("A", 3), winRecord("B", 3), winRecord("C", 3));
 
     assertEquals(List.of(1, 1, 1), rows.stream().map(Row::rank).toList());
   }
@@ -76,7 +79,14 @@ class LeaderboardInteractorTest {
   @Test
   void showsOnlyTheTopFiveRowsWithOverallRanks() {
     List<Row> rows =
-        show(r("A", 7), r("B", 6), r("C", 5), r("D", 4), r("E", 3), r("F", 2), r("G", 1));
+        show(
+            winRecord("A", 7),
+            winRecord("B", 6),
+            winRecord("C", 5),
+            winRecord("D", 4),
+            winRecord("E", 3),
+            winRecord("F", 2),
+            winRecord("G", 1));
 
     assertEquals(5, rows.size());
     assertEquals(List.of(1, 2, 3, 4, 5), rows.stream().map(Row::rank).toList());
@@ -84,8 +94,15 @@ class LeaderboardInteractorTest {
   }
 
   @Test
-  void aTieAcrossTheFifthRowIsCutOff() {
-    List<Row> rows = show(r("A", 5), r("B", 4), r("C", 3), r("D", 2), r("E", 1), r("F", 1));
+  void tieAcrossTheFifthRowIsCutOff() {
+    List<Row> rows =
+        show(
+            winRecord("A", 5),
+            winRecord("B", 4),
+            winRecord("C", 3),
+            winRecord("D", 2),
+            winRecord("E", 1),
+            winRecord("F", 1));
 
     assertEquals(List.of("A", "B", "C", "D", "E"), rows.stream().map(Row::name).toList());
     assertEquals(5, rows.get(4).rank());
@@ -93,18 +110,18 @@ class LeaderboardInteractorTest {
 
   @Test
   void showsEveryRecordWhenThereAreFewerThanFive() {
-    assertEquals(3, show(r("A", 1), r("B", 2), r("C", 3)).size());
+    assertEquals(3, show(winRecord("A", 1), winRecord("B", 2), winRecord("C", 3)).size());
   }
 
   @Test
   void keepsTheStoredSpellingOfNames() {
-    List<Row> rows = show(r("Alice", 2));
+    List<Row> rows = show(winRecord("Alice", 2));
 
     assertEquals(new Row(1, "Alice", 2), rows.get(0));
   }
 
   @Test
-  void noRecordsIsASuccessWithNoRows() {
+  void noRecordsIsSuccessWithNoRows() {
     List<Row> rows = show();
 
     assertTrue(rows.isEmpty());

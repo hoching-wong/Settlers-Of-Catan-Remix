@@ -1,6 +1,8 @@
 package catan.app;
 
-import static org.junit.jupiter.api.Assertions.*;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import catan.entity.Board;
 import catan.entity.Game;
@@ -108,7 +110,7 @@ class AppBuilderWinRecordsTest {
 
   // ---- driving a game ----
 
-  private void startAGame(String... names) {
+  private void startGame(String... names) {
     find(app, "playerCount", JComboBox.class).setSelectedItem(names.length);
     for (int i = 0; i < names.length; i++) {
       find(app, "name" + (i + 1), JTextField.class).setText(names[i]);
@@ -192,7 +194,7 @@ class AppBuilderWinRecordsTest {
 
   /** Ann (first player) wins by upgrading a settlement to a city from the build menu. */
   private Game playUntilAnnWinsWithAnUpgrade() {
-    startAGame("Ann", "Bob");
+    startGame("Ann", "Bob");
     Game game = games.get();
     finishSetup(game);
     game.markRolled();
@@ -219,7 +221,7 @@ class AppBuilderWinRecordsTest {
   // ---- the tests ----
 
   @Test
-  void aWinBuiltOnTheBoardIsSavedToTheFileAndShownOnTheLeaderboard() throws Exception {
+  void winBuiltOnTheBoardIsSavedToTheFileAndShownOnTheLeaderboard() throws Exception {
     build(new JsonFileWinRecordRepository(statsFile()));
 
     Game game = playUntilAnnWinsWithAnUpgrade();
@@ -234,7 +236,7 @@ class AppBuilderWinRecordsTest {
   }
 
   @Test
-  void theRecordsSurviveARestartOfTheApplication() {
+  void theRecordsSurviveRestartOfTheApplication() {
     build(new JsonFileWinRecordRepository(statsFile()));
     playUntilAnnWinsWithAnUpgrade();
 
@@ -247,11 +249,12 @@ class AppBuilderWinRecordsTest {
   }
 
   @Test
-  void aHandWrittenFileIsShownWithSharedRanks() throws Exception {
+  void handWrittenFileIsShownWithSharedRanks() throws Exception {
     Files.createDirectories(statsFile().getParent());
     Files.writeString(
         statsFile(),
-        "{\"records\":[{\"name\":\"Cat\",\"wins\":1},{\"name\":\"Bob\",\"wins\":3},{\"name\":\"Ann\",\"wins\":3}]}",
+        "{\"records\":[{\"name\":\"Cat\",\"wins\":1},{\"name\":\"Bob\",\"wins\":3},"
+            + "{\"name\":\"Ann\",\"wins\":3}]}",
         StandardCharsets.UTF_8);
     build(new JsonFileWinRecordRepository(statsFile()));
 
@@ -266,7 +269,7 @@ class AppBuilderWinRecordsTest {
   }
 
   @Test
-  void withoutAFileTheLeaderboardSaysThereAreNoRecords() {
+  void withoutFileTheLeaderboardSaysThereAreNoRecords() {
     build(new JsonFileWinRecordRepository(statsFile()));
 
     JLabel message = pressLeaderboardAndGetMessage();
@@ -277,7 +280,7 @@ class AppBuilderWinRecordsTest {
   }
 
   @Test
-  void aCorruptedFileShowsAnErrorAndIsLeftAlone() throws Exception {
+  void corruptedFileShowsAnErrorAndIsLeftAlone() throws Exception {
     Files.createDirectories(statsFile().getParent());
     Files.writeString(statsFile(), "not json", StandardCharsets.UTF_8);
     build(new JsonFileWinRecordRepository(statsFile()));
@@ -290,7 +293,7 @@ class AppBuilderWinRecordsTest {
   }
 
   @Test
-  void aWinIsStillAWinWhenTheRecordCannotBeSaved() {
+  void winIsStillWinWhenTheRecordCannotBeSaved() {
     FakeWinRecordRepository failing = new FakeWinRecordRepository();
     failing.saveFailure = new WinRecordStorageException("disk full");
     build(failing);

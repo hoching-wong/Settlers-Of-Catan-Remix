@@ -1,6 +1,9 @@
 package catan.framework.persistence;
 
-import static org.junit.jupiter.api.Assertions.*;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import catan.usecase.port.CorruptedWinRecordsException;
 import catan.usecase.port.WinRecord;
@@ -41,7 +44,7 @@ class JsonFileWinRecordRepositoryTest {
     Files.writeString(file(), content, StandardCharsets.UTF_8);
   }
 
-  private static WinRecord r(String name, int wins) {
+  private static WinRecord winRecord(String name, int wins) {
     return new WinRecord(name, wins);
   }
 
@@ -67,14 +70,14 @@ class JsonFileWinRecordRepositoryTest {
   void loadReadsHandWrittenRecordsInFileOrder() throws Exception {
     write("{\"records\":[{\"name\":\"Bob\",\"wins\":1},{\"name\":\"Alice\",\"wins\":3}]}");
 
-    assertEquals(List.of(r("Bob", 1), r("Alice", 3)), repository().load());
+    assertEquals(List.of(winRecord("Bob", 1), winRecord("Alice", 3)), repository().load());
   }
 
   @Test
   void loadIgnoresUnknownFields() throws Exception {
     write("{\"version\":2,\"records\":[{\"name\":\"Alice\",\"wins\":3,\"last\":\"2026\"}]}");
 
-    assertEquals(List.of(r("Alice", 3)), repository().load());
+    assertEquals(List.of(winRecord("Alice", 3)), repository().load());
   }
 
   @Test
@@ -100,7 +103,7 @@ class JsonFileWinRecordRepositoryTest {
         "{\"records\":{}}",
         "{\"records\":[\"Alice\"]}",
       })
-  void loadReportsAWrongShapeAsCorrupted(String content) throws Exception {
+  void loadReportsWrongShapeAsCorrupted(String content) throws Exception {
     write(content);
 
     assertThrows(CorruptedWinRecordsException.class, () -> repository().load());
@@ -131,7 +134,7 @@ class JsonFileWinRecordRepositoryTest {
   }
 
   @Test
-  void loadReportsAnUnreadablePathAsAPlainStorageFailure() throws Exception {
+  void loadReportsUnreadablePathAsPlainStorageFailure() throws Exception {
     Files.createDirectory(file());
 
     WinRecordStorageException e =
@@ -151,7 +154,7 @@ class JsonFileWinRecordRepositoryTest {
 
   @Test
   void savedRecordsCanBeReadByAnotherInstance() throws Exception {
-    List<WinRecord> records = List.of(r("Alice", 3), r("太郎", 1));
+    List<WinRecord> records = List.of(winRecord("Alice", 3), winRecord("太郎", 1));
     repository().save(records);
 
     assertEquals(records, new JsonFileWinRecordRepository(file()).load());
@@ -159,7 +162,7 @@ class JsonFileWinRecordRepositoryTest {
 
   @Test
   void saveWritesTheDocumentedFormat() throws Exception {
-    repository().save(List.of(r("Alice", 3)));
+    repository().save(List.of(winRecord("Alice", 3)));
 
     JSONObject root = new JSONObject(Files.readString(file(), StandardCharsets.UTF_8));
     JSONArray records = root.getJSONArray("records");
@@ -171,21 +174,21 @@ class JsonFileWinRecordRepositoryTest {
   @Test
   void saveCreatesMissingParentDirectories() throws Exception {
     Path nested = dir.resolve("a").resolve("data").resolve("game_stats.json");
-    new JsonFileWinRecordRepository(nested).save(List.of(r("Alice", 1)));
+    new JsonFileWinRecordRepository(nested).save(List.of(winRecord("Alice", 1)));
 
-    assertEquals(List.of(r("Alice", 1)), new JsonFileWinRecordRepository(nested).load());
+    assertEquals(List.of(winRecord("Alice", 1)), new JsonFileWinRecordRepository(nested).load());
   }
 
   @Test
   void saveReplacesThePreviousContent() throws Exception {
-    repository().save(List.of(r("Alice", 3), r("Bob", 2)));
-    repository().save(List.of(r("Carol", 1)));
+    repository().save(List.of(winRecord("Alice", 3), winRecord("Bob", 2)));
+    repository().save(List.of(winRecord("Carol", 1)));
 
-    assertEquals(List.of(r("Carol", 1)), repository().load());
+    assertEquals(List.of(winRecord("Carol", 1)), repository().load());
   }
 
   @Test
-  void saveWritesAReadableFileForAnEmptyList() throws Exception {
+  void saveWritesReadableFileForEmptyList() throws Exception {
     repository().save(List.of());
 
     assertEquals(List.of(), repository().load());
@@ -194,19 +197,20 @@ class JsonFileWinRecordRepositoryTest {
 
   @Test
   void saveLeavesNoTemporaryFileBehind() throws Exception {
-    repository().save(List.of(r("Alice", 1)));
+    repository().save(List.of(winRecord("Alice", 1)));
 
     assertFalse(Files.exists(tmp()));
   }
 
   @Test
-  void aFailedSaveLeavesTheStoredRecordsUntouched() throws Exception {
-    repository().save(List.of(r("Alice", 3)));
+  void failedSaveLeavesTheStoredRecordsUntouched() throws Exception {
+    repository().save(List.of(winRecord("Alice", 3)));
     Files.createDirectory(tmp());
 
-    assertThrows(WinRecordStorageException.class, () -> repository().save(List.of(r("Bob", 9))));
+    assertThrows(
+        WinRecordStorageException.class, () -> repository().save(List.of(winRecord("Bob", 9))));
 
-    assertEquals(List.of(r("Alice", 3)), repository().load());
+    assertEquals(List.of(winRecord("Alice", 3)), repository().load());
   }
 
   // ---- discardCorrupted ----
@@ -241,7 +245,7 @@ class JsonFileWinRecordRepositoryTest {
   }
 
   @Test
-  void aFailedDiscardKeepsTheFileAndReportsAnError() throws Exception {
+  void failedDiscardKeepsTheFileAndReportsAnError() throws Exception {
     write("not json");
     Files.createDirectory(bak());
     Files.writeString(bak().resolve("keep"), "x", StandardCharsets.UTF_8);

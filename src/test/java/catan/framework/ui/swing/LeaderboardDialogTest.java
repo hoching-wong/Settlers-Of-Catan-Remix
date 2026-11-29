@@ -1,7 +1,11 @@
 package catan.framework.ui.swing;
 
 import static catan.framework.ui.swing.SwingTestSupport.find;
-import static org.junit.jupiter.api.Assertions.*;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertSame;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.junit.jupiter.api.Assumptions.assumeFalse;
 
 import catan.interfaceadapter.viewmodel.LeaderboardViewModel;
@@ -17,12 +21,12 @@ class LeaderboardDialogTest {
   private final LeaderboardPanel panel = new LeaderboardPanel(new LeaderboardViewModel());
 
   @BeforeEach
-  void needsADisplay() {
+  void needsDisplay() {
     assumeFalse(GraphicsEnvironment.isHeadless());
   }
 
   @Test
-  void isAModalDialogTitledLeaderboardHoldingThePanel() {
+  void isModalDialogTitledLeaderboardHoldingThePanel() {
     LeaderboardDialog dialog = new LeaderboardDialog(null, panel);
 
     assertEquals("Leaderboard", dialog.getTitle());

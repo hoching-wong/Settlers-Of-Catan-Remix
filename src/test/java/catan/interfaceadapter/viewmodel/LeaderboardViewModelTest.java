@@ -1,6 +1,6 @@
 package catan.interfaceadapter.viewmodel;
 
-import static org.junit.jupiter.api.Assertions.*;
+import static org.junit.jupiter.api.Assertions.assertEquals;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -52,7 +52,7 @@ class LeaderboardViewModelTest {
   }
 
   @Test
-  void keepsACopyOfTheRows() {
+  void keepsCopyOfTheRows() {
     List<LeaderboardRow> rows = new ArrayList<>(List.of(new LeaderboardRow(1, "Alice", 3)));
     viewModel.showRows(rows);
 

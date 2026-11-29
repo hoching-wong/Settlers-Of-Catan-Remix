@@ -1,6 +1,7 @@
 package catan.usecase.recordwin;
 
-import static org.junit.jupiter.api.Assertions.*;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 
 import org.junit.jupiter.api.Test;
 
@@ -12,7 +13,7 @@ class RecordWinInputDataTest {
   }
 
   @Test
-  void rejectsANullWinnerName() {
+  void rejectsNullWinnerName() {
     assertThrows(NullPointerException.class, () -> new RecordWinInputData(null));
   }
 

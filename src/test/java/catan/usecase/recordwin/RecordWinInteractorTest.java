@@ -1,6 +1,9 @@
 package catan.usecase.recordwin;
 
-import static org.junit.jupiter.api.Assertions.*;
+import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import catan.usecase.port.FakeWinRecordRepository;
 import catan.usecase.port.WinRecord;

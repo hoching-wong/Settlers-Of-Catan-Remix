@@ -25,7 +25,7 @@ class WinRecordTest {
   }
 
   @Test
-  void rejectsANullName() {
+  void rejectsNullName() {
     assertThrows(NullPointerException.class, () -> new WinRecord(null, 1));
   }
 

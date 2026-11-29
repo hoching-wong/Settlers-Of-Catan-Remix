@@ -1,6 +1,7 @@
 package catan.interfaceadapter.presenter;
 
-import static org.junit.jupiter.api.Assertions.*;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import catan.usecase.recordwin.RecordWinOutputData;
 import org.junit.jupiter.api.Test;
@@ -11,7 +12,7 @@ class RecordWinPresenterTest {
   private final RecordWinPresenter presenter = new RecordWinPresenter(logger);
 
   @Test
-  void logsARecordedWinAsInfo() {
+  void logsRecordedWinAsInfo() {
     presenter.presentWinRecorded(new RecordWinOutputData("Alice", 3, false));
 
     assertEquals(1, logger.entries.size());
@@ -22,7 +23,7 @@ class RecordWinPresenterTest {
   }
 
   @Test
-  void logsAWarningToo_whenCorruptedRecordsWereSetAside() {
+  void logsWarningTooWhenCorruptedRecordsWereSetAside() {
     presenter.presentWinRecorded(new RecordWinOutputData("Alice", 1, true));
 
     assertEquals(2, logger.entries.size());
@@ -31,7 +32,7 @@ class RecordWinPresenterTest {
   }
 
   @Test
-  void logsAFailureAsError() {
+  void logsFailureAsError() {
     presenter.presentError("Could not record the win: disk full");
 
     assertEquals(1, logger.entries.size());

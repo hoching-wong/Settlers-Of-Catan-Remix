@@ -7,6 +7,7 @@ import java.util.ResourceBundle;
 /** A {@link System.Logger} fake that records what was logged. */
 public class RecordingLogger implements System.Logger {
 
+  /** One logged message and its level. */
   public record Entry(Level level, String message) {}
 
   public final List<Entry> entries = new ArrayList<>();

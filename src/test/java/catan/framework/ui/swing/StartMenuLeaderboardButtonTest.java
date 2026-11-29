@@ -1,7 +1,13 @@
 package catan.framework.ui.swing;
 
 import static catan.framework.ui.swing.SwingTestSupport.find;
-import static org.junit.jupiter.api.Assertions.*;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.junit.jupiter.api.Assertions.assertSame;
+import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.junit.jupiter.api.Assumptions.assumeFalse;
 
 import catan.interfaceadapter.controller.LeaderboardController;
@@ -103,7 +109,7 @@ class StartMenuLeaderboardButtonTest {
   }
 
   @Test
-  void pressingDoesNotStartAGameOrChangeTheForm() {
+  void pressingDoesNotStartGameOrChangeTheForm() {
     view.setLeaderboard(controller, opener);
     find(view, "name1", JTextField.class).setText("Ann");
 

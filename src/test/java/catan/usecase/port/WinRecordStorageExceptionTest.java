@@ -25,7 +25,7 @@ class WinRecordStorageExceptionTest {
   }
 
   @Test
-  void corruptedDataIsAKindOfStorageFailure() {
+  void corruptedDataIsKindOfStorageFailure() {
     IllegalStateException cause = new IllegalStateException("bad json");
 
     Exception caught = new CorruptedWinRecordsException("The records are corrupted.", cause);
@@ -37,7 +37,7 @@ class WinRecordStorageExceptionTest {
   }
 
   @Test
-  void isACheckedExceptionSoCallersMustHandleIt() {
+  void isCheckedExceptionSoCallersMustHandleIt() {
     assertFalse(RuntimeException.class.isAssignableFrom(WinRecordStorageException.class));
   }
 }
