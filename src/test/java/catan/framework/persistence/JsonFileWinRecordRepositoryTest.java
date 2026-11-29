@@ -45,6 +45,16 @@ class JsonFileWinRecordRepositoryTest {
     return new WinRecord(name, wins);
   }
 
+  /**
+   * A repository whose file cannot be looked up, because its parent is a regular file. {@code
+   * Files.exists} says false for such a path, the same as for a file that is not there.
+   */
+  private JsonFileWinRecordRepository repositoryBehindRegularFile() throws IOException {
+    Path blocker = dir.resolve("blocker");
+    Files.writeString(blocker, "x", StandardCharsets.UTF_8);
+    return new JsonFileWinRecordRepository(blocker.resolve("game_stats.json"));
+  }
+
   // ---- load ----
 
   @Test
@@ -126,6 +136,14 @@ class JsonFileWinRecordRepositoryTest {
 
     WinRecordStorageException e =
         assertThrows(WinRecordStorageException.class, () -> repository().load());
+    assertFalse(e instanceof CorruptedWinRecordsException);
+  }
+
+  @Test
+  void loadReportsFileThatCannotBeLookedUpAsPlainStorageFailure() throws Exception {
+    JsonFileWinRecordRepository repository = repositoryBehindRegularFile();
+
+    WinRecordStorageException e = assertThrows(WinRecordStorageException.class, repository::load);
     assertFalse(e instanceof CorruptedWinRecordsException);
   }
 

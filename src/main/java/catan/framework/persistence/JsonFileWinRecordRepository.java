@@ -8,6 +8,7 @@ import java.io.IOException;
 import java.nio.charset.CharacterCodingException;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
+import java.nio.file.NoSuchFileException;
 import java.nio.file.Path;
 import java.nio.file.StandardCopyOption;
 import java.util.ArrayList;
@@ -40,12 +41,13 @@ public class JsonFileWinRecordRepository implements WinRecordRepository {
 
   @Override
   public List<WinRecord> load() throws WinRecordStorageException {
-    if (!Files.exists(file)) {
-      return new ArrayList<>();
-    }
     String text;
     try {
       text = Files.readString(file, StandardCharsets.UTF_8);
+    } catch (NoSuchFileException e) {
+      // Only a file that is really missing means "no records yet". Any other failure to look the
+      // file up must not be taken for an empty list, or the next save would replace the records.
+      return new ArrayList<>();
     } catch (CharacterCodingException e) {
       throw new CorruptedWinRecordsException("The file is not valid UTF-8: " + file, e);
     } catch (IOException e) {
@@ -113,12 +115,12 @@ public class JsonFileWinRecordRepository implements WinRecordRepository {
 
   @Override
   public void discardCorrupted() throws WinRecordStorageException {
-    if (!Files.exists(file)) {
-      return;
-    }
     Path bak = file.resolveSibling(file.getFileName() + ".bak");
     try {
       Files.move(file, bak, StandardCopyOption.REPLACE_EXISTING);
+    } catch (NoSuchFileException e) {
+      // Nothing to set aside. The record interactor calls this only after load() has read the
+      // file, so the file is only missing if it was removed in between.
     } catch (IOException e) {
       throw new WinRecordStorageException("Cannot set " + file + " aside", e);
     }
