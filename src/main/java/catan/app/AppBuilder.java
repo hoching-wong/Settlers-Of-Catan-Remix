@@ -17,6 +17,7 @@ import catan.interfaceadapter.controller.EndTurnController;
 import catan.interfaceadapter.controller.GenerateBoardController;
 import catan.interfaceadapter.controller.PlaceInitialController;
 import catan.interfaceadapter.controller.RestartGameController;
+import catan.interfaceadapter.controller.RollDiceController;
 import catan.interfaceadapter.controller.SelectStructureController;
 import catan.interfaceadapter.controller.StartGameController;
 import catan.interfaceadapter.controller.ViewGameStatusController;
@@ -27,6 +28,7 @@ import catan.interfaceadapter.presenter.GenerateBoardPresenter;
 import catan.interfaceadapter.presenter.LongestRoadPresenter;
 import catan.interfaceadapter.presenter.PlaceInitialPresenter;
 import catan.interfaceadapter.presenter.RestartGamePresenter;
+import catan.interfaceadapter.presenter.RollDicePresenter;
 import catan.interfaceadapter.presenter.SelectStructurePresenter;
 import catan.interfaceadapter.presenter.StartGamePresenter;
 import catan.interfaceadapter.presenter.ViewGameStatusPresenter;
@@ -46,6 +48,7 @@ import catan.usecase.placeinitial.PlaceInitialInteractor;
 import catan.usecase.port.BoardRepository;
 import catan.usecase.port.GameRepository;
 import catan.usecase.restartgame.RestartGameInteractor;
+import catan.usecase.rolldice.RollDiceInteractor;
 import catan.usecase.selectstructure.SelectStructureInteractor;
 import catan.usecase.startgame.StartGameInteractor;
 import catan.usecase.viewgamestatus.ViewGameStatusInteractor;
@@ -193,6 +196,10 @@ public class AppBuilder {
                                         statusController::execute),
                                 longestRoadInteractor));
 
+        // UC2: the Roll Dice button rolls for the current player and hands out the resources.
+        RollDiceController rollDice = new RollDiceController(
+                new RollDiceInteractor(gameRepository, new RollDicePresenter(game, statusController::execute)));
+
         EndTurnController endTurn =
                 new EndTurnController(
                         new EndTurnInteractor(
@@ -219,6 +226,7 @@ public class AppBuilder {
                 new InitialPlacementClickListener(boardViewModel, placeInitialController));
 
         gameView = new GameView(game, endTurn, longestRoadViewModel);
+        gameView.setRollDiceController(rollDice);
         gameView.setBoardComponent(boardView);
         gameView.setGameStatusPanel(statusPanel);
 
