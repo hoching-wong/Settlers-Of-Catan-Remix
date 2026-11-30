@@ -15,12 +15,9 @@ public class WeatherOutputData {
    *
    * @param city the selected city
    * @param weather the weather data for the city
-   * @param weatherAvailable whether the weather request succeeded
+   * @param weatherAvailable whether the weather request succeeded, even if no bonus applies
    */
-  public WeatherOutputData(
-          CityLocation city,
-          WeatherData weather,
-          boolean weatherAvailable) {
+  public WeatherOutputData(CityLocation city, WeatherData weather, boolean weatherAvailable) {
     this.city = city;
     this.weather = weather;
     this.weatherAvailable = weatherAvailable;
@@ -47,7 +44,7 @@ public class WeatherOutputData {
   /**
    * Returns whether the weather request succeeded.
    *
-   * @return whether weather data is available
+   * @return true if the weather request succeeded; otherwise false
    */
   public boolean isWeatherAvailable() {
     return weatherAvailable;

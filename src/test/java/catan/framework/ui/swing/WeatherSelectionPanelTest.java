@@ -5,60 +5,43 @@ import static org.junit.jupiter.api.Assertions.assertNull;
 
 import java.awt.Component;
 import java.util.List;
-import java.util.concurrent.atomic.AtomicReference;
 import javax.swing.JComboBox;
 import javax.swing.SwingUtilities;
+import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
-/** Tests the WeatherSelectionPanel. */
+/** Tests city selection and reset behavior in the weather selection panel. */
 class WeatherSelectionPanelTest {
+  private static final List<String> CITIES =
+      List.of("Toronto", "London", "Tokyo", "New York", "Paris", "Sydney");
+  private WeatherSelectionPanel panel;
 
-  /**
-   * Tests that the dropdown contains six predefined cities.
-   *
-   * @throws Exception if a Swing operation fails
-   */
+  @BeforeEach
+  void setUp() throws Exception {
+    SwingUtilities.invokeAndWait(() -> panel = new WeatherSelectionPanel(CITIES));
+  }
+
   @Test
   void dropdownContainsSixCities() throws Exception {
-    WeatherSelectionPanel panel = createPanel();
-
     SwingUtilities.invokeAndWait(() -> {
-      JComboBox<?> dropdown = findDropdown(panel);
+      final JComboBox<?> dropdown = findDropdown(panel);
 
-      assertEquals(6, dropdown.getItemCount());
-      assertEquals("Toronto", dropdown.getItemAt(0));
-      assertEquals("London", dropdown.getItemAt(1));
-      assertEquals("Tokyo", dropdown.getItemAt(2));
-      assertEquals("New York", dropdown.getItemAt(3));
-      assertEquals("Paris", dropdown.getItemAt(4));
-      assertEquals("Sydney", dropdown.getItemAt(5));
+      assertEquals("city", dropdown.getName());
+      assertEquals(CITIES.size(), dropdown.getItemCount());
+      for (int index = 0; index < CITIES.size(); index++) {
+        assertEquals(CITIES.get(index), dropdown.getItemAt(index));
+      }
       assertEquals(-1, dropdown.getSelectedIndex());
     });
   }
 
-  /**
-   * Tests that no selected city returns null.
-   *
-   * @throws Exception if a Swing operation fails
-   */
   @Test
   void noCitySelectedReturnsNull() throws Exception {
-    WeatherSelectionPanel panel = createPanel();
-
-    SwingUtilities.invokeAndWait(() -> {
-      assertNull(panel.getSelectedCity());
-    });
+    SwingUtilities.invokeAndWait(() -> assertNull(panel.getSelectedCity()));
   }
 
-  /**
-   * Tests that the selected city is returned correctly.
-   *
-   * @throws Exception if a Swing operation fails
-   */
   @Test
   void selectedCityIsReturnedCorrectly() throws Exception {
-    WeatherSelectionPanel panel = createPanel();
-
     SwingUtilities.invokeAndWait(() -> {
       findDropdown(panel).setSelectedItem("Paris");
 
@@ -66,61 +49,43 @@ class WeatherSelectionPanelTest {
     });
   }
 
-  /**
-   * Tests that clearing the selection removes the selected city.
-   *
-   * @throws Exception if a Swing operation fails
-   */
   @Test
   void clearSelectionRemovesSelectedCity() throws Exception {
-    WeatherSelectionPanel panel = createPanel();
-
     SwingUtilities.invokeAndWait(() -> {
-      findDropdown(panel).setSelectedItem("Toronto");
-
+      final JComboBox<?> dropdown = findDropdown(panel);
+      dropdown.setSelectedItem("Toronto");
       assertEquals("Toronto", panel.getSelectedCity());
 
       panel.clearSelection();
 
       assertNull(panel.getSelectedCity());
-      assertEquals(-1, findDropdown(panel).getSelectedIndex());
+      assertEquals(-1, dropdown.getSelectedIndex());
+
+      dropdown.setSelectedItem("London");
+      assertEquals("London", panel.getSelectedCity());
     });
   }
 
-  /**
-   * Creates a weather selection panel on the Swing event thread.
-   *
-   * @return the created weather selection panel
-   * @throws Exception if a Swing operation fails
-   */
-  private static WeatherSelectionPanel createPanel() throws Exception {
-
-    AtomicReference<WeatherSelectionPanel> panel =
-            new AtomicReference<>();
-
+  @Test
+  void dropdownUsesProvidedCities() throws Exception {
     SwingUtilities.invokeAndWait(() -> {
-      panel.set(new WeatherSelectionPanel(List.of(
-              "Toronto", "London", "Tokyo",
-              "New York", "Paris", "Sydney")));
-    });
+      final WeatherSelectionPanel customPanel =
+          new WeatherSelectionPanel(List.of("Sydney", "Tokyo"));
+      final JComboBox<?> dropdown = findDropdown(customPanel);
 
-    return panel.get();
+      assertEquals(2, dropdown.getItemCount());
+      assertEquals("Sydney", dropdown.getItemAt(0));
+      assertEquals("Tokyo", dropdown.getItemAt(1));
+      assertNull(customPanel.getSelectedCity());
+    });
   }
 
-  /**
-   * Finds the city dropdown in the panel.
-   *
-   * @param panel the weather selection panel
-   * @return the city dropdown
-   */
   private static JComboBox<?> findDropdown(WeatherSelectionPanel panel) {
-
     for (Component component : panel.getComponents()) {
       if (component instanceof JComboBox<?> dropdown) {
         return dropdown;
       }
     }
-
     throw new AssertionError("City dropdown not found");
   }
 }

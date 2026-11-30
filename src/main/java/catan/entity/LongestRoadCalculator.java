@@ -21,6 +21,7 @@ public final class LongestRoadCalculator {
    * @param player the player whose roads are being checked
    * @param board the game board
    * @return the number of roads in the longest continuous path
+   * @throws NullPointerException if the player or board is null
    */
   public static int longestRoadOf(Player player, Board board) {
     Objects.requireNonNull(player);
@@ -51,15 +52,18 @@ public final class LongestRoadCalculator {
   }
 
   /**
-   * Determines which player should hold the Longest Road title.
+   * Determines the Longest Road holder without changing the game state.
+   *
+   * <p>A player needs at least five roads. The current holder keeps the title if tied for the
+   * longest eligible road; otherwise, a tie leaves the title unassigned.
    *
    * @param players the players in the game
    * @param board the game board
    * @param currentHolder the current holder, or null
-   * @return the eligible holder, or null if no player qualifies
+   * @return the eligible holder, or null if no player qualifies or a tie is unresolved
+   * @throws NullPointerException if the players list, a player in the list, or the board is null
    */
   public static Player findHolder(List<Player> players, Board board, Player currentHolder) {
-
     Objects.requireNonNull(players);
     Objects.requireNonNull(board);
 
@@ -79,7 +83,7 @@ public final class LongestRoadCalculator {
         longest = length;
         leader = player;
         tied = false;
-      } else if (length == longest && length > 0) {
+      } else if (length == longest) {
         tied = true;
       }
     }
@@ -111,7 +115,7 @@ public final class LongestRoadCalculator {
   }
 
   /**
-   * Finds the longest path starting from a vertex.
+   * Finds the longest continuation without reusing an edge or crossing an opponent's building.
    *
    * @param player the player
    * @param current the current vertex
@@ -119,16 +123,14 @@ public final class LongestRoadCalculator {
    * @param remainingRoads the number of unused roads owned by the player
    * @return the maximum number of additional roads
    */
-  private static int dfs(
-          Player player, Vertex current, Set<Edge> usedRoads, int remainingRoads) {
-
+  private static int dfs(Player player, Vertex current, Set<Edge> usedRoads, int remainingRoads) {
     if (remainingRoads == 0) {
       return 0;
     }
 
     if (!usedRoads.isEmpty()
-            && current.isOccupied()
-            && current.getBuilding().getOwner() != player) {
+        && current.isOccupied()
+        && current.getBuilding().getOwner() != player) {
       return 0;
     }
 

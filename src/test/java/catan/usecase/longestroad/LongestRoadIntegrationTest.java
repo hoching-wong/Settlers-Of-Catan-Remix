@@ -11,13 +11,24 @@ import catan.entity.Board;
 import catan.entity.Dice;
 import catan.entity.Edge;
 import catan.entity.Game;
+import catan.entity.LongestRoadCalculator;
 import catan.entity.Player;
 import catan.entity.Road;
 import catan.entity.Vertex;
 import catan.entity.WeatherData;
+import catan.framework.persistence.InMemoryGameRepository;
 import catan.framework.ui.swing.LongestRoadPanel;
+import catan.interfaceadapter.controller.BuildController;
+import catan.interfaceadapter.controller.ViewGameStatusController;
+import catan.interfaceadapter.presenter.BuildPresenter;
 import catan.interfaceadapter.presenter.LongestRoadPresenter;
+import catan.interfaceadapter.presenter.ViewGameStatusPresenter;
+import catan.interfaceadapter.viewmodel.BoardViewModel;
+import catan.interfaceadapter.viewmodel.GameStatusViewModel;
 import catan.interfaceadapter.viewmodel.LongestRoadViewModel;
+import catan.usecase.TestGames;
+import catan.usecase.build.BuildInteractor;
+import catan.usecase.viewgamestatus.ViewGameStatusInteractor;
 import java.awt.Component;
 import java.awt.Container;
 import java.util.ArrayList;
@@ -36,25 +47,18 @@ class LongestRoadIntegrationTest {
 
   private final Board board = createBoard();
 
-  private final Game game = new Game(
-          board,
-          List.of(alice, bob),
-          WeatherData.none(),
-          new Dice(new Random(1)));
+  private final Game game =
+      new Game(board, List.of(alice, bob), WeatherData.none(), new Dice(new Random(1)));
 
-  private final LongestRoadViewModel viewModel =
-          new LongestRoadViewModel();
+  private final LongestRoadViewModel viewModel = new LongestRoadViewModel();
 
-  private final LongestRoadPresenter presenter =
-          new LongestRoadPresenter(viewModel);
+  private final LongestRoadPresenter presenter = new LongestRoadPresenter(viewModel);
 
-  private final LongestRoadInteractor interactor =
-          new LongestRoadInteractor();
+  private final LongestRoadInputBoundary interactor = new LongestRoadInteractor();
 
   /** Recalculates the Longest Road and presents the result. */
   private void updateLongestRoad() {
-    LongestRoadOutputData outputData =
-            interactor.execute(new LongestRoadInputData(game));
+    LongestRoadOutputData outputData = interactor.execute(new LongestRoadInputData(game));
 
     presenter.present(outputData);
   }
@@ -73,17 +77,11 @@ class LongestRoadIntegrationTest {
     }
 
     for (int i = 0; i < 6; i++) {
-      edges.add(new Edge(
-              i,
-              vertices.get(i),
-              vertices.get(i + 1)));
+      edges.add(new Edge(i, vertices.get(i), vertices.get(i + 1)));
     }
 
     for (int i = 8; i < 14; i++) {
-      edges.add(new Edge(
-              i,
-              vertices.get(i),
-              vertices.get(i + 1)));
+      edges.add(new Edge(i, vertices.get(i), vertices.get(i + 1)));
     }
 
     return new Board(List.of(), vertices, edges);
@@ -110,11 +108,9 @@ class LongestRoadIntegrationTest {
    * @throws Exception if Swing initialization fails
    */
   private LongestRoadPanel createPanel() throws Exception {
-    AtomicReference<LongestRoadPanel> result =
-            new AtomicReference<>();
+    AtomicReference<LongestRoadPanel> result = new AtomicReference<>();
 
-    SwingUtilities.invokeAndWait(
-            () -> result.set(new LongestRoadPanel(viewModel)));
+    SwingUtilities.invokeAndWait(() -> result.set(new LongestRoadPanel(viewModel)));
 
     return result.get();
   }
@@ -162,9 +158,7 @@ class LongestRoadIntegrationTest {
    * @param name the expected component name
    * @param expected the expected label text
    */
-  private void assertLabelValue(
-          LongestRoadPanel panel, String name, String expected) {
-
+  private void assertLabelValue(LongestRoadPanel panel, String name, String expected) {
     Component component = findNamedComponent(panel, name);
 
     assertNotNull(component);
@@ -181,8 +175,7 @@ class LongestRoadIntegrationTest {
    * @param bonus the expected victory point bonus
    */
   private void assertLongestRoadStatus(
-          LongestRoadPanel panel, String holder, String length, String bonus) {
-
+      LongestRoadPanel panel, String holder, String length, String bonus) {
     assertLabelValue(panel, "longest-road-holder", holder);
     assertLabelValue(panel, "longest-road-length", length);
     assertLabelValue(panel, "longest-road-bonus", bonus);
@@ -222,9 +215,7 @@ class LongestRoadIntegrationTest {
   }
 
   @Test
-  void longerRoadTransfersBonusAndUpdatesGui()
-          throws Exception {
-
+  void longerRoadTransfersBonusAndUpdatesGui() throws Exception {
     final LongestRoadPanel panel = createPanel();
 
     addRoads(alice, 0, 5);
@@ -251,5 +242,90 @@ class LongestRoadIntegrationTest {
     assertEquals(6, viewModel.getRoadLength());
 
     assertLongestRoadStatus(panel, "Bob", "6", "+2 VP");
+  }
+
+  @Test
+  void buildingFifthRoadUpdatesLongestRoadAndGameStatus() throws Exception {
+    final Game playingGame = TestGames.playingGame(4, "Alice", "Bob");
+    final Player player = playingGame.getCurrentPlayer();
+    playingGame.markRolled();
+    TestGames.give(player, 5);
+
+    final Board playingBoard = playingGame.getBoard();
+
+    Vertex end = player.getRoads().getFirst().getLocation().getVertex2();
+
+    for (int i = 0; i < 3; i++) {
+      Edge edge = nextRoad(playingBoard, player, end);
+      playingBoard.placeRoad(edge, new Road(player, edge));
+      end = edge.getOtherVertex(end);
+    }
+
+    assertEquals(4, LongestRoadCalculator.longestRoadOf(player, playingBoard));
+    assertNull(playingGame.getLongestRoadHolder());
+
+    final Edge finalEdge = nextRoad(playingBoard, player, end);
+    final int initialPoints = player.getVictoryPoints();
+
+    final InMemoryGameRepository repository = new InMemoryGameRepository();
+    repository.save(playingGame);
+
+    final GameStatusViewModel statusViewModel = new GameStatusViewModel();
+
+    ViewGameStatusController statusController =
+        new ViewGameStatusController(
+            new ViewGameStatusInteractor(repository, new ViewGameStatusPresenter(statusViewModel)));
+
+    final BoardViewModel boardViewModel = new BoardViewModel();
+    final List<String> recordedWinners = new ArrayList<>();
+
+    BuildPresenter buildPresenter =
+        new BuildPresenter(boardViewModel, presenter, statusController::execute);
+
+    final BuildController buildController =
+        new BuildController(
+            new BuildInteractor(
+                repository,
+                buildPresenter,
+                interactor,
+                data -> recordedWinners.add(data.winnerName())));
+
+    final LongestRoadPanel panel = createPanel();
+
+    statusController.execute();
+
+    assertEquals(initialPoints, statusViewModel.getPlayers().getFirst().victoryPoints());
+    assertLongestRoadStatus(panel, "None", "-", "0 VP");
+
+    SwingUtilities.invokeAndWait(() -> buildController.execute("ROAD", finalEdge.getId()));
+
+    assertFalse(boardViewModel.getState().isError());
+    assertSame(player, finalEdge.getRoad().getOwner());
+    assertSame(player, playingGame.getLongestRoadHolder());
+    assertTrue(player.hasLongestRoad());
+    assertEquals(initialPoints + 2, player.getVictoryPoints());
+
+    assertEquals("Alice", viewModel.getHolderName());
+    assertEquals(5, viewModel.getRoadLength());
+
+    assertEquals(initialPoints + 2, statusViewModel.getPlayers().getFirst().victoryPoints());
+
+    assertTrue(recordedWinners.isEmpty());
+    assertLongestRoadStatus(panel, "Alice", "5", "+2 VP");
+  }
+
+  /**
+   * Finds an unoccupied road that the player can build next to the specified vertex.
+   *
+   * @param board the current board
+   * @param player the player building the road
+   * @param vertex the vertex from which the road extends
+   * @return an edge on which the player can build
+   */
+  private static Edge nextRoad(Board board, Player player, Vertex vertex) {
+    return vertex.getAdjacentEdges().stream()
+        .filter(edge -> board.isValidRoadLocation(edge, player, null))
+        .findFirst()
+        .orElseThrow();
   }
 }

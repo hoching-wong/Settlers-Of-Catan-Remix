@@ -10,36 +10,6 @@ import org.junit.jupiter.api.Test;
 /** Tests the weather conditions and resource bonuses in WeatherData. */
 class WeatherDataTest {
 
-  /**
-   * Checks that a weather code produces the expected resource bonus.
-   *
-   * @param code the WMO weather code
-   * @param expectedType the expected weather condition
-   * @param expectedResource the expected bonus resource
-   */
-  private void assertBonus(int code, WeatherType expectedType, ResourceType expectedResource) {
-
-    WeatherData weather = WeatherData.fromWmoCode(code);
-
-    assertEquals(expectedType, weather.getCondition());
-    assertEquals(expectedResource, weather.getBonusResource());
-    assertEquals(2, weather.getMultiplier());
-    assertTrue(weather.hasBonus());
-  }
-
-  /**
-   * Checks that a weather code does not produce a resource bonus.
-   *
-   * @param code the WMO weather code
-   */
-  private void assertNoBonus(int code) {
-    WeatherData weather = WeatherData.fromWmoCode(code);
-
-    assertFalse(weather.hasBonus());
-    assertNull(weather.getBonusResource());
-    assertEquals(1, weather.getMultiplier());
-  }
-
   @Test
   void testSunnyWeather() {
     for (int code = 0; code <= 1; code++) {
@@ -59,7 +29,6 @@ class WeatherDataTest {
     for (int code = 51; code <= 67; code++) {
       assertBonus(code, WeatherType.RAINY, ResourceType.GRAIN);
     }
-
     for (int code = 80; code <= 82; code++) {
       assertBonus(code, WeatherType.RAINY, ResourceType.GRAIN);
     }
@@ -70,7 +39,6 @@ class WeatherDataTest {
     for (int code = 71; code <= 77; code++) {
       assertBonus(code, WeatherType.SNOWY, ResourceType.WOOL);
     }
-
     for (int code = 85; code <= 86; code++) {
       assertBonus(code, WeatherType.SNOWY, ResourceType.WOOL);
     }
@@ -85,30 +53,55 @@ class WeatherDataTest {
 
   @Test
   void testFogWeather() {
-    WeatherData weather = WeatherData.fromWmoCode(45);
-
-    assertEquals(WeatherType.FOG, weather.getCondition());
-    assertNoBonus(45);
-    assertNoBonus(48);
+    assertNoBonus(WeatherData.fromWmoCode(45), WeatherType.FOG);
+    assertNoBonus(WeatherData.fromWmoCode(48), WeatherType.FOG);
   }
 
   @Test
   void testUnknownWeatherCode() {
-    int[] unknownCodes = {-1, 4, 50, 68, 70, 100};
+    int[] unknownCodes = {
+      Integer.MIN_VALUE,
+      -1,
+      4,
+      44,
+      46,
+      47,
+      49,
+      50,
+      68,
+      70,
+      78,
+      79,
+      83,
+      84,
+      87,
+      94,
+      100,
+      Integer.MAX_VALUE
+    };
 
     for (int code : unknownCodes) {
-      WeatherData weather = WeatherData.fromWmoCode(code);
-
-      assertNull(weather.getCondition());
-      assertNoBonus(code);
+      assertNoBonus(WeatherData.fromWmoCode(code), null);
     }
   }
 
   @Test
   void testNoWeatherData() {
-    WeatherData weather = WeatherData.none();
+    assertNoBonus(WeatherData.none(), null);
+  }
 
-    assertNull(weather.getCondition());
+  private static void assertBonus(
+      int code, WeatherType expectedType, ResourceType expectedResource) {
+    WeatherData weather = WeatherData.fromWmoCode(code);
+
+    assertEquals(expectedType, weather.getCondition());
+    assertEquals(expectedResource, weather.getBonusResource());
+    assertEquals(2, weather.getMultiplier());
+    assertTrue(weather.hasBonus());
+  }
+
+  private static void assertNoBonus(WeatherData weather, WeatherType expectedType) {
+    assertEquals(expectedType, weather.getCondition());
     assertNull(weather.getBonusResource());
     assertEquals(1, weather.getMultiplier());
     assertFalse(weather.hasBonus());

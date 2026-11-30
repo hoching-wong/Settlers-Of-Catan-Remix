@@ -24,18 +24,19 @@ public class OpenMeteoWeatherDataAccessObject implements WeatherDataAccessInterf
   private final HttpClient client;
   private final String apiUrl;
 
-  /** Creates a weather DAO using the real Open-Meteo API. */
+  /** Creates a weather data access object using the real Open-Meteo API. */
   public OpenMeteoWeatherDataAccessObject() {
     this(
-            HttpClient.newBuilder().connectTimeout(Duration.ofSeconds(TIMEOUT_SECONDS)).build(),
-            API_URL);
+        HttpClient.newBuilder().connectTimeout(Duration.ofSeconds(TIMEOUT_SECONDS)).build(),
+        API_URL);
   }
 
   /**
-   * Creates a weather DAO with a configurable API endpoint.
+   * Creates a weather data access object with a configurable API endpoint.
    *
    * @param client the HTTP client used to send requests
    * @param apiUrl the weather API endpoint
+   * @throws NullPointerException if the client or API endpoint is null
    */
   OpenMeteoWeatherDataAccessObject(HttpClient client, String apiUrl) {
     this.client = Objects.requireNonNull(client, "client");
@@ -51,22 +52,21 @@ public class OpenMeteoWeatherDataAccessObject implements WeatherDataAccessInterf
    */
   @Override
   public int fetchWeatherCode(CityLocation city) throws WeatherUnavailableException {
-
     String url =
-            apiUrl
-                    + "?latitude="
-                    + city.getLatitude()
-                    + "&longitude="
-                    + city.getLongitude()
-                    + "&current=weather_code";
+        apiUrl
+            + "?latitude="
+            + city.getLatitude()
+            + "&longitude="
+            + city.getLongitude()
+            + "&current=weather_code";
 
     try {
       HttpRequest request =
-              HttpRequest.newBuilder()
-                      .uri(URI.create(url))
-                      .timeout(Duration.ofSeconds(TIMEOUT_SECONDS))
-                      .GET()
-                      .build();
+          HttpRequest.newBuilder()
+              .uri(URI.create(url))
+              .timeout(Duration.ofSeconds(TIMEOUT_SECONDS))
+              .GET()
+              .build();
 
       HttpResponse<String> response = client.send(request, HttpResponse.BodyHandlers.ofString());
 
@@ -81,10 +81,8 @@ public class OpenMeteoWeatherDataAccessObject implements WeatherDataAccessInterf
       }
 
       return weatherCode.getAsInt();
-
     } catch (IOException | IllegalArgumentException exception) {
       throw new WeatherUnavailableException("Failed to retrieve weather data", exception);
-
     } catch (InterruptedException exception) {
       Thread.currentThread().interrupt();
       throw new WeatherUnavailableException("Weather request interrupted", exception);
@@ -95,9 +93,13 @@ public class OpenMeteoWeatherDataAccessObject implements WeatherDataAccessInterf
    * Extracts the WMO weather code from a JSON response.
    *
    * @param responseBody the JSON response returned by the API
-   * @return the weather code, or an empty result if invalid
+   * @return the weather code, or an empty result if the response is invalid
    */
   static OptionalInt parseWeatherCode(String responseBody) {
+    if (responseBody == null) {
+      return OptionalInt.empty();
+    }
+
     try {
       JSONObject json = new JSONObject(responseBody);
       Object weatherCode = json.getJSONObject("current").get("weather_code");
@@ -107,7 +109,6 @@ public class OpenMeteoWeatherDataAccessObject implements WeatherDataAccessInterf
       }
 
       return OptionalInt.empty();
-
     } catch (JSONException | IllegalArgumentException exception) {
       return OptionalInt.empty();
     }

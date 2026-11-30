@@ -4,10 +4,11 @@ package catan.usecase.longestroad;
 public interface LongestRoadInputBoundary {
 
   /**
-   * Executes the Longest Road use case.
+   * Recalculates the Longest Road holder and updates the associated victory points.
    *
-   * @param inputData the input data
-   * @return the updated Longest Road information
+   * @param inputData the input containing the current game
+   * @return the updated Longest Road information, or an empty result if no holder exists
+   * @throws NullPointerException if inputData is null
    */
   LongestRoadOutputData execute(LongestRoadInputData inputData);
 }

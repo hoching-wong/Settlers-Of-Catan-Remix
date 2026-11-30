@@ -18,14 +18,20 @@ public class ViewGameStatusPresenter implements ViewGameStatusOutputBoundary {
    * Creates a presenter for the game status view.
    *
    * @param viewModel the view model to update
+   * @throws NullPointerException if viewModel is null
    */
   public ViewGameStatusPresenter(GameStatusViewModel viewModel) {
     this.viewModel = Objects.requireNonNull(viewModel);
   }
 
+  /**
+   * Converts the game status snapshot into display data and updates the view model.
+   *
+   * @param outputData the current game status snapshot
+   */
   @Override
   public void prepareSuccessView(ViewGameStatusOutputData outputData) {
-    List<GameStatusViewModel.PlayerStatus> players = new ArrayList<>();
+    final List<GameStatusViewModel.PlayerStatus> players = new ArrayList<>();
 
     for (ViewGameStatusOutputData.PlayerStatus player : outputData.players()) {
       Map<String, Integer> resources = new HashMap<>();
@@ -35,28 +41,33 @@ public class ViewGameStatusPresenter implements ViewGameStatusOutputBoundary {
       }
 
       players.add(
-              new GameStatusViewModel.PlayerStatus(
-                      player.playerName(), player.victoryPoints(), resources));
+          new GameStatusViewModel.PlayerStatus(
+              player.playerName(), player.victoryPoints(), resources));
     }
 
-    String weatherText = "Weather: None";
-    String bonusText = "Bonus: None";
-
-    if (outputData.weatherCondition() != null) {
+    final String weatherText;
+    if (outputData.weatherCondition() == null) {
+      weatherText = "Weather: None";
+    } else {
       weatherText = "Weather: " + Text.title(outputData.weatherCondition());
     }
 
-    if (outputData.bonusResource() != null) {
+    final String bonusText;
+    if (outputData.bonusResource() == null) {
+      bonusText = "Bonus: None";
+    } else {
       bonusText =
-              "Bonus: "
-                      + Text.title(outputData.bonusResource())
-                      + " x"
-                      + outputData.multiplier();
+          "Bonus: " + Text.title(outputData.bonusResource()) + " x" + outputData.multiplier();
     }
 
     viewModel.setStatus(players, outputData.currentPlayerName(), weatherText, bonusText);
   }
 
+  /**
+   * Reports a failure to retrieve the game status without replacing the previous status.
+   *
+   * @param errorMessage the error message to display
+   */
   @Override
   public void prepareFailView(String errorMessage) {
     viewModel.setError(errorMessage);

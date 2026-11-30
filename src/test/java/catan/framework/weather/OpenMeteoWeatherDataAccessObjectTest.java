@@ -1,7 +1,7 @@
 package catan.framework.weather;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertInstanceOf;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
@@ -18,15 +18,16 @@ import java.util.concurrent.atomic.AtomicReference;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Test;
 
-/** Tests JSON parsing and HTTP responses in the Open-Meteo weather DAO. */
+/** Tests JSON parsing and HTTP communication in the weather data access object. */
 class OpenMeteoWeatherDataAccessObjectTest {
 
   private static final int SUCCESS_STATUS = 200;
   private static final int SERVER_ERROR_STATUS = 500;
   private static final String SUNNY_JSON = "{\"current\":{\"weather_code\":0}}";
 
-  private HttpServer server;
+  private final CityLocation city = new CityLocation("Toronto", 43.6532, -79.3832);
   private final AtomicReference<String> requestedQuery = new AtomicReference<>();
+  private HttpServer server;
 
   /** Stops the local HTTP server after each test. */
   @AfterEach
@@ -36,7 +37,20 @@ class OpenMeteoWeatherDataAccessObjectTest {
     }
   }
 
-  /** Tests that weather code 0 is parsed correctly. */
+  @Test
+  void testNullHttpClient() {
+    assertThrows(
+        NullPointerException.class,
+        () -> new OpenMeteoWeatherDataAccessObject(null, "http://127.0.0.1"));
+  }
+
+  @Test
+  void testNullApiUrl() {
+    assertThrows(
+        NullPointerException.class,
+        () -> new OpenMeteoWeatherDataAccessObject(HttpClient.newHttpClient(), null));
+  }
+
   @Test
   void testSunnyWeatherCode() {
     OptionalInt result = OpenMeteoWeatherDataAccessObject.parseWeatherCode(SUNNY_JSON);
@@ -45,7 +59,6 @@ class OpenMeteoWeatherDataAccessObjectTest {
     assertEquals(0, result.getAsInt());
   }
 
-  /** Tests that weather code 95 is parsed correctly. */
   @Test
   void testStormyWeatherCode() {
     String json = "{\"current\":{\"weather_code\":95}}";
@@ -56,91 +69,53 @@ class OpenMeteoWeatherDataAccessObjectTest {
     assertEquals(95, result.getAsInt());
   }
 
-  /** Tests a response with no weather code. */
   @Test
   void testMissingWeatherCode() {
-    String json = "{\"current\":{}}";
-
-    OptionalInt result = OpenMeteoWeatherDataAccessObject.parseWeatherCode(json);
-
-    assertFalse(result.isPresent());
+    assertInvalidResponse("{\"current\":{}}");
   }
 
-  /** Tests a response with no current weather object. */
   @Test
   void testMissingCurrentObject() {
-    String json = "{}";
-
-    OptionalInt result = OpenMeteoWeatherDataAccessObject.parseWeatherCode(json);
-
-    assertFalse(result.isPresent());
+    assertInvalidResponse("{}");
   }
 
-  /** Tests malformed JSON. */
   @Test
   void testInvalidJson() {
-    String json = "invalid json";
-
-    OptionalInt result = OpenMeteoWeatherDataAccessObject.parseWeatherCode(json);
-
-    assertFalse(result.isPresent());
+    assertInvalidResponse("invalid json");
   }
 
-  /** Tests a weather code with an invalid data type. */
   @Test
   void testInvalidWeatherCodeType() {
-    String json = "{\"current\":{\"weather_code\":\"unknown\"}}";
-
-    OptionalInt result = OpenMeteoWeatherDataAccessObject.parseWeatherCode(json);
-
-    assertFalse(result.isPresent());
+    assertInvalidResponse("{\"current\":{\"weather_code\":\"unknown\"}}");
   }
 
-  /** Tests that a decimal weather code is rejected. */
   @Test
   void testDecimalWeatherCode() {
-    String json = "{\"current\":{\"weather_code\":2.5}}";
-
-    OptionalInt result = OpenMeteoWeatherDataAccessObject.parseWeatherCode(json);
-
-    assertFalse(result.isPresent());
+    assertInvalidResponse("{\"current\":{\"weather_code\":2.5}}");
   }
 
-  /** Tests that a numeric string weather code is rejected. */
   @Test
   void testNumericStringWeatherCode() {
-    String json = "{\"current\":{\"weather_code\":\"95\"}}";
-
-    OptionalInt result = OpenMeteoWeatherDataAccessObject.parseWeatherCode(json);
-
-    assertFalse(result.isPresent());
+    assertInvalidResponse("{\"current\":{\"weather_code\":\"95\"}}");
   }
 
-  /** Tests that a null weather code is rejected. */
   @Test
   void testNullWeatherCode() {
-    String json = "{\"current\":{\"weather_code\":null}}";
-
-    OptionalInt result = OpenMeteoWeatherDataAccessObject.parseWeatherCode(json);
-
-    assertFalse(result.isPresent());
+    assertInvalidResponse("{\"current\":{\"weather_code\":null}}");
   }
 
-  /**
-   * Tests a successful HTTP request using city coordinates.
-   *
-   * @throws IOException if the local server cannot start
-   * @throws WeatherUnavailableException if weather retrieval fails
-   */
+  @Test
+  void testNullResponseBody() {
+    assertInvalidResponse(null);
+  }
+
   @Test
   void testSuccessfulWeatherRequest() throws IOException, WeatherUnavailableException {
-
     startFakeServer(SUCCESS_STATUS, SUNNY_JSON);
 
-    OpenMeteoWeatherDataAccessObject dao = createDao();
-    CityLocation city = new CityLocation("Toronto", 43.6532, -79.3832);
+    OpenMeteoWeatherDataAccessObject dataAccess = createDataAccessObject();
 
-    int result = dao.fetchWeatherCode(city);
+    int result = dataAccess.fetchWeatherCode(city);
 
     assertEquals(0, result);
     assertTrue(requestedQuery.get().contains("latitude=43.6532"));
@@ -148,64 +123,95 @@ class OpenMeteoWeatherDataAccessObjectTest {
     assertTrue(requestedQuery.get().contains("current=weather_code"));
   }
 
-  /**
-   * Tests that an HTTP server error causes an exception.
-   *
-   * @throws IOException if the local server cannot start
-   */
   @Test
   void testServerError() throws IOException {
     startFakeServer(SERVER_ERROR_STATUS, "{}");
 
-    OpenMeteoWeatherDataAccessObject dao = createDao();
-    CityLocation city = new CityLocation("Toronto", 43.6532, -79.3832);
+    OpenMeteoWeatherDataAccessObject dataAccess = createDataAccessObject();
 
-    assertThrows(WeatherUnavailableException.class, () -> dao.fetchWeatherCode(city));
+    WeatherUnavailableException exception =
+        assertThrows(WeatherUnavailableException.class, () -> dataAccess.fetchWeatherCode(city));
+
+    assertEquals("Weather API returned HTTP 500", exception.getMessage());
   }
 
-  /**
-   * Tests that invalid JSON causes an exception.
-   *
-   * @throws IOException if the local server cannot start
-   */
   @Test
   void testInvalidApiResponse() throws IOException {
-    startFakeServer(SUCCESS_STATUS, "invalid json");
-
-    OpenMeteoWeatherDataAccessObject dao = createDao();
-    CityLocation city = new CityLocation("Toronto", 43.6532, -79.3832);
-
-    assertThrows(WeatherUnavailableException.class, () -> dao.fetchWeatherCode(city));
+    assertFailedRequest("invalid json");
   }
 
-  /**
-   * Tests that a missing weather code causes an exception.
-   *
-   * @throws IOException if the local server cannot start
-   */
   @Test
   void testMissingApiWeatherCode() throws IOException {
-    startFakeServer(SUCCESS_STATUS, "{\"current\":{}}");
-
-    OpenMeteoWeatherDataAccessObject dao = createDao();
-    CityLocation city = new CityLocation("Toronto", 43.6532, -79.3832);
-
-    assertThrows(WeatherUnavailableException.class, () -> dao.fetchWeatherCode(city));
+    assertFailedRequest("{\"current\":{}}");
   }
 
-  /**
-   * Tests that a decimal weather code causes an exception.
-   *
-   * @throws IOException if the local server cannot start
-   */
   @Test
   void testInvalidApiWeatherCode() throws IOException {
-    startFakeServer(SUCCESS_STATUS, "{\"current\":{\"weather_code\":2.5}}");
+    assertFailedRequest("{\"current\":{\"weather_code\":2.5}}");
+  }
 
-    OpenMeteoWeatherDataAccessObject dao = createDao();
-    CityLocation city = new CityLocation("Toronto", 43.6532, -79.3832);
+  @Test
+  void testConnectionFailure() throws IOException {
+    server = HttpServer.create(new InetSocketAddress("127.0.0.1", 0), 0);
+    server.createContext("/forecast", exchange -> exchange.close());
+    server.start();
 
-    assertThrows(WeatherUnavailableException.class, () -> dao.fetchWeatherCode(city));
+    OpenMeteoWeatherDataAccessObject dataAccess = createDataAccessObject();
+
+    WeatherUnavailableException exception =
+        assertThrows(WeatherUnavailableException.class, () -> dataAccess.fetchWeatherCode(city));
+
+    assertEquals("Failed to retrieve weather data", exception.getMessage());
+    assertInstanceOf(IOException.class, exception.getCause());
+  }
+
+  @Test
+  void testInvalidApiUrl() {
+    OpenMeteoWeatherDataAccessObject dataAccess =
+        new OpenMeteoWeatherDataAccessObject(HttpClient.newHttpClient(), "invalid url");
+
+    WeatherUnavailableException exception =
+        assertThrows(WeatherUnavailableException.class, () -> dataAccess.fetchWeatherCode(city));
+
+    assertEquals("Failed to retrieve weather data", exception.getMessage());
+    assertInstanceOf(IllegalArgumentException.class, exception.getCause());
+  }
+
+  @Test
+  void testInterruptedRequest() throws IOException {
+    startFakeServer(SUCCESS_STATUS, SUNNY_JSON);
+
+    final OpenMeteoWeatherDataAccessObject dataAccess = createDataAccessObject();
+
+    try {
+      Thread.currentThread().interrupt();
+
+      WeatherUnavailableException exception =
+          assertThrows(WeatherUnavailableException.class, () -> dataAccess.fetchWeatherCode(city));
+
+      assertEquals("Weather request interrupted", exception.getMessage());
+      assertInstanceOf(InterruptedException.class, exception.getCause());
+      assertTrue(Thread.currentThread().isInterrupted());
+    } finally {
+      Thread.interrupted();
+    }
+  }
+
+  private static void assertInvalidResponse(String responseBody) {
+    OptionalInt result = OpenMeteoWeatherDataAccessObject.parseWeatherCode(responseBody);
+
+    assertTrue(result.isEmpty());
+  }
+
+  private void assertFailedRequest(String responseBody) throws IOException {
+    startFakeServer(SUCCESS_STATUS, responseBody);
+
+    OpenMeteoWeatherDataAccessObject dataAccess = createDataAccessObject();
+
+    WeatherUnavailableException exception =
+        assertThrows(WeatherUnavailableException.class, () -> dataAccess.fetchWeatherCode(city));
+
+    assertEquals("Invalid weather API response", exception.getMessage());
   }
 
   /**
@@ -216,32 +222,30 @@ class OpenMeteoWeatherDataAccessObjectTest {
    * @throws IOException if the server cannot start
    */
   private void startFakeServer(int statusCode, String responseBody) throws IOException {
-
     server = HttpServer.create(new InetSocketAddress("127.0.0.1", 0), 0);
 
     server.createContext(
-            "/forecast",
-            exchange -> {
-              requestedQuery.set(exchange.getRequestURI().getRawQuery());
+        "/forecast",
+        exchange -> {
+          requestedQuery.set(exchange.getRequestURI().getRawQuery());
 
-              byte[] response = responseBody.getBytes(StandardCharsets.UTF_8);
+          byte[] response = responseBody.getBytes(StandardCharsets.UTF_8);
+          exchange.sendResponseHeaders(statusCode, response.length);
 
-              exchange.sendResponseHeaders(statusCode, response.length);
-
-              try (OutputStream output = exchange.getResponseBody()) {
-                output.write(response);
-              }
-            });
+          try (OutputStream output = exchange.getResponseBody()) {
+            output.write(response);
+          }
+        });
 
     server.start();
   }
 
   /**
-   * Creates a DAO pointing to the local test server.
+   * Creates a weather data access object pointing to the local test server.
    *
-   * @return the weather DAO
+   * @return the weather data access object
    */
-  private OpenMeteoWeatherDataAccessObject createDao() {
+  private OpenMeteoWeatherDataAccessObject createDataAccessObject() {
     String apiUrl = "http://127.0.0.1:" + server.getAddress().getPort() + "/forecast";
 
     return new OpenMeteoWeatherDataAccessObject(HttpClient.newHttpClient(), apiUrl);

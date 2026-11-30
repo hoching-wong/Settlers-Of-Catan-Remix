@@ -4,7 +4,8 @@ package catan.usecase.weather;
 public interface WeatherInputBoundary {
 
   /**
-   * Retrieves weather information for the selected city.
+   * Retrieves weather information for the selected city. Returns weather data without a resource
+   * bonus if the weather request fails.
    *
    * @param inputData the weather use case input data
    * @return the result of the weather lookup

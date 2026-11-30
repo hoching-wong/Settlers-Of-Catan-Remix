@@ -2,7 +2,6 @@ package catan.framework.ui.swing;
 
 import catan.interfaceadapter.viewmodel.GameStatusViewModel;
 import catan.interfaceadapter.viewmodel.StartMenuViewModel;
-import java.awt.BasicStroke;
 import java.awt.BorderLayout;
 import java.awt.Color;
 import java.awt.Component;
@@ -13,7 +12,6 @@ import java.awt.Graphics2D;
 import java.awt.GridLayout;
 import java.awt.RenderingHints;
 import java.awt.geom.Path2D;
-import java.awt.geom.RoundRectangle2D;
 import java.beans.PropertyChangeEvent;
 import java.beans.PropertyChangeListener;
 import java.util.Locale;
@@ -84,6 +82,7 @@ public class GameStatusPanel extends JPanel implements PropertyChangeListener {
    *
    * @param viewModel the game status view model
    * @param startMenuViewModel the start menu view model
+   * @throws NullPointerException if either view model is null
    */
   public GameStatusPanel(GameStatusViewModel viewModel, StartMenuViewModel startMenuViewModel) {
     this.viewModel = Objects.requireNonNull(viewModel);
@@ -93,7 +92,7 @@ public class GameStatusPanel extends JPanel implements PropertyChangeListener {
     setBackground(PANEL_COLOR);
     setBorder(BorderFactory.createEmptyBorder(8, 8, 8, 8));
 
-    JPanel overviewPanel = new JPanel(new BorderLayout(0, 8));
+    final JPanel overviewPanel = new JPanel(new BorderLayout(0, 8));
     overviewPanel.setOpaque(false);
 
     overviewCards.setOpaque(false);
@@ -104,7 +103,7 @@ public class GameStatusPanel extends JPanel implements PropertyChangeListener {
 
     JLabel playersLabel = new JLabel("Players");
 
-    styleLabel(playersLabel, new Color(0x5E5547), Font.BOLD, 15f);
+    UiStyle.styleLabel(playersLabel, new Color(0x5E5547), Font.BOLD, 15f);
     playersLabel.setBorder(BorderFactory.createEmptyBorder(2, 2, 0, 0));
 
     overviewPanel.add(playersLabel, BorderLayout.SOUTH);
@@ -114,7 +113,7 @@ public class GameStatusPanel extends JPanel implements PropertyChangeListener {
     playersPanel.setLayout(new BoxLayout(playersPanel, BoxLayout.Y_AXIS));
     playersPanel.setBackground(PANEL_COLOR);
 
-    JScrollPane scrollPane = new JScrollPane(playersPanel);
+    final JScrollPane scrollPane = new JScrollPane(playersPanel);
 
     scrollPane.setBorder(BorderFactory.createEmptyBorder());
     scrollPane.getViewport().setBackground(PANEL_COLOR);
@@ -137,6 +136,7 @@ public class GameStatusPanel extends JPanel implements PropertyChangeListener {
    * Adds the Longest Road panel between the weather information and player status.
    *
    * @param longestRoadPanel the panel displaying Longest Road information
+   * @throws NullPointerException if longestRoadPanel is null
    */
   public void setLongestRoadPanel(LongestRoadPanel longestRoadPanel) {
     Objects.requireNonNull(longestRoadPanel, "longestRoadPanel");
@@ -156,15 +156,15 @@ public class GameStatusPanel extends JPanel implements PropertyChangeListener {
 
   /** Creates the game overview title. */
   private JPanel createTitlePanel() {
-    RoundedPanel panel = new RoundedPanel(12, null);
+    final RoundedPanel panel = new RoundedPanel(12, null);
 
     panel.setLayout(new BorderLayout());
     panel.setBackground(TITLE_COLOR);
     panel.setBorder(BorderFactory.createEmptyBorder(9, 6, 9, 6));
 
-    JLabel label = new JLabel("Game Overview", SwingConstants.CENTER);
+    final JLabel label = new JLabel("Game Overview", SwingConstants.CENTER);
 
-    styleLabel(label, Color.WHITE, Font.BOLD, 20f);
+    UiStyle.styleLabel(label, Color.WHITE, Font.BOLD, 20f);
 
     panel.add(label, BorderLayout.CENTER);
 
@@ -173,27 +173,27 @@ public class GameStatusPanel extends JPanel implements PropertyChangeListener {
 
   /** Creates the compact city, weather, and bonus panel. */
   private JPanel createWeatherPanel() {
-    RoundedPanel panel = new RoundedPanel(12, BORDER_COLOR);
+    final RoundedPanel panel = new RoundedPanel(12, BORDER_COLOR);
 
     panel.setLayout(new BorderLayout(0, 7));
     panel.setBackground(Color.WHITE);
     panel.setBorder(BorderFactory.createEmptyBorder(9, 9, 9, 9));
 
-    JPanel top = new JPanel(new GridLayout(2, 2, 6, 4));
+    final JPanel top = new JPanel(new GridLayout(2, 2, 6, 4));
     top.setOpaque(false);
 
-    JLabel cityTitle = new JLabel("City");
+    final JLabel cityTitle = new JLabel("City");
 
     cityTitle.setIcon(new LocationIcon());
 
-    styleLabel(cityTitle, WEATHER_HEADING_COLOR, Font.BOLD, 13f);
+    UiStyle.styleLabel(cityTitle, WEATHER_HEADING_COLOR, Font.BOLD, 13f);
     cityTitle.setIconTextGap(5);
 
-    styleLabel(weatherTitle, WEATHER_HEADING_COLOR, Font.BOLD, 13f);
+    UiStyle.styleLabel(weatherTitle, WEATHER_HEADING_COLOR, Font.BOLD, 13f);
     weatherTitle.setIconTextGap(5);
 
-    styleLabel(cityLabel, TEXT_COLOR, Font.PLAIN, 14f);
-    styleLabel(weatherLabel, TEXT_COLOR, Font.PLAIN, 14f);
+    UiStyle.styleLabel(cityLabel, TEXT_COLOR, Font.PLAIN, 14f);
+    UiStyle.styleLabel(weatherLabel, TEXT_COLOR, Font.PLAIN, 14f);
 
     cityLabel.setHorizontalAlignment(SwingConstants.LEFT);
     weatherLabel.setHorizontalAlignment(SwingConstants.LEFT);
@@ -206,22 +206,21 @@ public class GameStatusPanel extends JPanel implements PropertyChangeListener {
     panel.add(top, BorderLayout.NORTH);
 
     // Separates the weather information from the weather bonus.
-    panel.add(createSeparator(), BorderLayout.CENTER);
+    panel.add(UiStyle.createSeparator(SEPARATOR_COLOR, true), BorderLayout.CENTER);
 
-    JPanel bonusRow = new JPanel(new BorderLayout(4, 0));
+    final JPanel bonusRow = new JPanel(new BorderLayout(4, 0));
     bonusRow.setOpaque(false);
 
-    JLabel title = new JLabel("Weather Bonus");
+    final JLabel title = new JLabel("Weather Bonus");
 
-    styleLabel(title, WEATHER_HEADING_COLOR, Font.BOLD, 13f);
+    UiStyle.styleLabel(title, WEATHER_HEADING_COLOR, Font.BOLD, 13f);
 
     bonusRow.add(title, BorderLayout.WEST);
 
-    bonusBlock.setBackground(NO_BONUS_COLOR);
     bonusBlock.setLayout(new BorderLayout());
     bonusBlock.setBorder(BorderFactory.createEmptyBorder(4, 3, 4, 3));
 
-    styleLabel(bonusLabel, TITLE_COLOR, Font.BOLD, 14f);
+    UiStyle.styleLabel(bonusLabel, TITLE_COLOR, Font.BOLD, 14f);
 
     bonusLabel.setHorizontalAlignment(SwingConstants.CENTER);
     bonusLabel.setIconTextGap(3);
@@ -232,23 +231,6 @@ public class GameStatusPanel extends JPanel implements PropertyChangeListener {
     panel.add(bonusRow, BorderLayout.SOUTH);
 
     return panel;
-  }
-
-  /**
-   * Creates a visible horizontal separator.
-   *
-   * @return the separator panel
-   */
-  private JPanel createSeparator() {
-    JPanel separator = new JPanel();
-
-    separator.setOpaque(true);
-    separator.setBackground(SEPARATOR_COLOR);
-    separator.setPreferredSize(new Dimension(1, 1));
-    separator.setMinimumSize(new Dimension(0, 1));
-    separator.setMaximumSize(new Dimension(Integer.MAX_VALUE, 1));
-
-    return separator;
   }
 
   /** Updates the displayed game status. */
@@ -299,9 +281,13 @@ public class GameStatusPanel extends JPanel implements PropertyChangeListener {
       bonusLabel.setText(bonus.replace(" x", " ×"));
       bonusLabel.setForeground(TITLE_COLOR);
 
-      bonusBlock.setBackground(RESOURCE_COLORS.getOrDefault(resource, NO_BONUS_COLOR));
-
-      bonusLabel.setIcon(RESOURCE_COLORS.containsKey(resource) ? new ResourceIcon(resource) : null);
+      if (RESOURCE_COLORS.containsKey(resource)) {
+        bonusBlock.setBackground(RESOURCE_COLORS.get(resource));
+        bonusLabel.setIcon(new ResourceIcon(resource));
+      } else {
+        bonusBlock.setBackground(NO_BONUS_COLOR);
+        bonusLabel.setIcon(null);
+      }
     }
 
     bonusBlock.revalidate();
@@ -321,7 +307,12 @@ public class GameStatusPanel extends JPanel implements PropertyChangeListener {
 
     boolean currentPlayer = player.playerName().equals(viewModel.getCurrentPlayerName());
 
-    RoundedPanel card = new RoundedPanel(14, currentPlayer ? accentColor : BORDER_COLOR);
+    Color outlineColor = BORDER_COLOR;
+    if (currentPlayer) {
+      outlineColor = accentColor;
+    }
+
+    final RoundedPanel card = new RoundedPanel(14, outlineColor);
 
     card.setName("player-card-" + player.playerName());
     card.setBackground(Color.WHITE);
@@ -329,20 +320,20 @@ public class GameStatusPanel extends JPanel implements PropertyChangeListener {
     card.setBorder(BorderFactory.createEmptyBorder(1, 1, 1, 1));
 
     // A thin coloured strip identifies each player.
-    JPanel colourStrip = new JPanel();
+    final JPanel colourStrip = new JPanel();
 
     colourStrip.setBackground(headerColor);
     colourStrip.setPreferredSize(new Dimension(0, 5));
 
     // The player name and current turn label use a white background.
-    JPanel header = new JPanel(new BorderLayout(5, 0));
+    final JPanel header = new JPanel(new BorderLayout(5, 0));
 
     header.setOpaque(false);
     header.setBorder(BorderFactory.createEmptyBorder(10, 10, 5, 10));
 
-    JLabel nameLabel = new JLabel(player.playerName());
+    final JLabel nameLabel = new JLabel(player.playerName());
 
-    styleLabel(nameLabel, TEXT_COLOR, Font.BOLD, 16f);
+    UiStyle.styleLabel(nameLabel, TEXT_COLOR, Font.BOLD, 16f);
 
     nameLabel.setIcon(new DotIcon(accentColor));
     nameLabel.setIconTextGap(7);
@@ -351,21 +342,21 @@ public class GameStatusPanel extends JPanel implements PropertyChangeListener {
     header.add(nameLabel, BorderLayout.CENTER);
 
     if (currentPlayer) {
-      RoundedPanel turnBlock = new RoundedPanel(18, null);
+      final RoundedPanel turnBlock = new RoundedPanel(18, null);
 
       turnBlock.setBackground(TITLE_COLOR);
       turnBlock.setLayout(new BorderLayout());
       turnBlock.setBorder(BorderFactory.createEmptyBorder(4, 8, 4, 8));
 
-      JLabel turnLabel = new JLabel("Current Turn");
+      final JLabel turnLabel = new JLabel("Current Turn");
 
-      styleLabel(turnLabel, Color.WHITE, Font.BOLD, 11f);
+      UiStyle.styleLabel(turnLabel, Color.WHITE, Font.BOLD, 11f);
 
       turnBlock.add(turnLabel, BorderLayout.CENTER);
       header.add(turnBlock, BorderLayout.EAST);
     }
 
-    JPanel headerSection = new JPanel(new BorderLayout());
+    final JPanel headerSection = new JPanel(new BorderLayout());
 
     headerSection.setOpaque(false);
     headerSection.add(colourStrip, BorderLayout.NORTH);
@@ -373,43 +364,43 @@ public class GameStatusPanel extends JPanel implements PropertyChangeListener {
 
     card.add(headerSection, BorderLayout.NORTH);
 
-    JPanel details = new JPanel(new BorderLayout(0, 10));
+    final JPanel details = new JPanel(new BorderLayout(0, 10));
 
     details.setOpaque(false);
     details.setBorder(BorderFactory.createEmptyBorder(5, 10, 10, 10));
 
     // Victory Points remains on a white background.
-    JPanel pointsPanel = new JPanel(new BorderLayout(4, 0));
+    final JPanel pointsPanel = new JPanel(new BorderLayout(4, 0));
 
     pointsPanel.setOpaque(false);
 
-    JLabel pointsLabel = new JLabel("Victory Points");
+    final JLabel pointsLabel = new JLabel("Victory Points");
 
-    styleLabel(pointsLabel, new Color(0x4A4A4A), Font.BOLD, 14f);
+    UiStyle.styleLabel(pointsLabel, new Color(0x4A4A4A), Font.BOLD, 14f);
 
-    pointsLabel.setIcon(new TrophyIcon());
+    pointsLabel.setIcon(new TrophyIcon(20, TROPHY_COLOR, 1.4f));
     pointsLabel.setIconTextGap(7);
 
-    JLabel pointsValue = new JLabel(String.valueOf(player.victoryPoints()));
+    final JLabel pointsValue = new JLabel(String.valueOf(player.victoryPoints()));
 
     pointsValue.setName("victory-points-value");
 
-    styleLabel(pointsValue, POINTS_COLOR, Font.BOLD, 20f);
+    UiStyle.styleLabel(pointsValue, POINTS_COLOR, Font.BOLD, 20f);
 
     pointsPanel.add(pointsLabel, BorderLayout.WEST);
     pointsPanel.add(pointsValue, BorderLayout.EAST);
 
     // Separates the victory points from the resource blocks.
-    JPanel pointsSection = new JPanel(new BorderLayout(0, 3));
+    final JPanel pointsSection = new JPanel(new BorderLayout(0, 3));
 
     pointsSection.setOpaque(false);
     pointsSection.add(pointsPanel, BorderLayout.NORTH);
-    pointsSection.add(createSeparator(), BorderLayout.SOUTH);
+    pointsSection.add(UiStyle.createSeparator(SEPARATOR_COLOR, true), BorderLayout.SOUTH);
 
     details.add(pointsSection, BorderLayout.NORTH);
 
     // Displays the five resources in two columns.
-    JPanel resourcePanel = new JPanel(new GridLayout(0, 2, 5, 5));
+    final JPanel resourcePanel = new JPanel(new GridLayout(0, 2, 5, 5));
 
     resourcePanel.setOpaque(false);
 
@@ -437,7 +428,7 @@ public class GameStatusPanel extends JPanel implements PropertyChangeListener {
    * @return the resource block
    */
   private JPanel createResourceBlock(String resource, int count) {
-    RoundedPanel block = new RoundedPanel(9, null);
+    final RoundedPanel block = new RoundedPanel(9, null);
 
     block.setName("resource-" + resource);
     block.setBackground(RESOURCE_COLORS.get(resource));
@@ -446,18 +437,18 @@ public class GameStatusPanel extends JPanel implements PropertyChangeListener {
 
     String displayName = resource.substring(0, 1) + resource.substring(1).toLowerCase(Locale.ROOT);
 
-    JLabel label = new JLabel(displayName);
+    final JLabel label = new JLabel(displayName);
 
-    styleLabel(label, TEXT_COLOR, Font.PLAIN, 13f);
+    UiStyle.styleLabel(label, TEXT_COLOR, Font.PLAIN, 13f);
 
     label.setIcon(new ResourceIcon(resource));
     label.setIconTextGap(3);
 
-    JLabel countLabel = new JLabel(String.valueOf(count));
+    final JLabel countLabel = new JLabel(String.valueOf(count));
 
     countLabel.setName("resource-count");
 
-    styleLabel(countLabel, TEXT_COLOR, Font.BOLD, 14f);
+    UiStyle.styleLabel(countLabel, TEXT_COLOR, Font.BOLD, 14f);
 
     block.add(label, BorderLayout.CENTER);
     block.add(countLabel, BorderLayout.EAST);
@@ -465,63 +456,6 @@ public class GameStatusPanel extends JPanel implements PropertyChangeListener {
     block.setToolTipText(displayName + ": " + count);
 
     return block;
-  }
-
-  /** Applies consistent font and colour settings to a label. */
-  private static void styleLabel(JLabel label, Color colour, int style, float size) {
-    label.setForeground(colour);
-    label.setFont(label.getFont().deriveFont(style, size));
-  }
-
-  /** A panel with a rounded background and an optional outline. */
-  private static class RoundedPanel extends JPanel {
-    private final int arc;
-    private final Color outline;
-
-    RoundedPanel(int arc, Color outline) {
-      this.arc = arc;
-      this.outline = outline;
-
-      setOpaque(false);
-    }
-
-    @Override
-    protected void paintComponent(Graphics graphics) {
-      super.paintComponent(graphics);
-
-      Graphics2D drawing = (Graphics2D) graphics.create();
-
-      drawing.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
-
-      drawing.setColor(getBackground());
-      drawing.fill(new RoundRectangle2D.Double(0, 0, getWidth(), getHeight(), arc, arc));
-
-      drawing.dispose();
-    }
-
-    @Override
-    protected void paintChildren(Graphics graphics) {
-      Graphics2D drawing = (Graphics2D) graphics.create();
-
-      drawing.clip(new RoundRectangle2D.Double(0, 0, getWidth(), getHeight(), arc, arc));
-
-      super.paintChildren(drawing);
-
-      drawing.dispose();
-
-      if (outline != null) {
-        Graphics2D border = (Graphics2D) graphics.create();
-
-        border.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
-
-        border.setColor(outline);
-
-        border.draw(
-            new RoundRectangle2D.Double(0.5, 0.5, getWidth() - 1.0, getHeight() - 1.0, arc, arc));
-
-        border.dispose();
-      }
-    }
   }
 
   /** A small coloured marker identifying a player. */
@@ -546,7 +480,7 @@ public class GameStatusPanel extends JPanel implements PropertyChangeListener {
 
     @Override
     public void paintIcon(Component component, Graphics graphics, int x, int y) {
-      Graphics2D drawing = (Graphics2D) graphics.create();
+      final Graphics2D drawing = (Graphics2D) graphics.create();
 
       drawing.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
 
@@ -555,19 +489,6 @@ public class GameStatusPanel extends JPanel implements PropertyChangeListener {
 
       drawing.dispose();
     }
-  }
-
-  /** Creates a local, antialiased drawing context for an icon. */
-  private static Graphics2D iconGraphics(Graphics graphics, int x, int y, float stroke) {
-    Graphics2D drawing = (Graphics2D) graphics.create();
-
-    drawing.translate(x, y);
-
-    drawing.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
-
-    drawing.setStroke(new BasicStroke(stroke, BasicStroke.CAP_ROUND, BasicStroke.JOIN_ROUND));
-
-    return drawing;
   }
 
   /** An icon representing the selected city. */
@@ -586,12 +507,12 @@ public class GameStatusPanel extends JPanel implements PropertyChangeListener {
 
     @Override
     public void paintIcon(Component component, Graphics graphics, int x, int y) {
-      Graphics2D drawing = iconGraphics(graphics, x, y, 1.6f);
+      final Graphics2D drawing = UiStyle.iconGraphics(graphics, x, y, 1.6f);
 
       drawing.scale(22.0 / 18.0, 22.0 / 18.0);
       drawing.setColor(TITLE_COLOR);
 
-      Path2D pin = new Path2D.Double();
+      final Path2D pin = new Path2D.Double();
 
       pin.moveTo(9, 16);
       pin.curveTo(6, 12, 3, 10, 3, 6.8);
@@ -602,56 +523,6 @@ public class GameStatusPanel extends JPanel implements PropertyChangeListener {
 
       drawing.draw(pin);
       drawing.drawOval(7, 5, 4, 4);
-
-      drawing.dispose();
-    }
-  }
-
-  /** A trophy icon representing victory points. */
-  private static class TrophyIcon implements Icon {
-    private static final int ICON_SIZE = 20;
-
-    @Override
-    public int getIconWidth() {
-      return ICON_SIZE;
-    }
-
-    @Override
-    public int getIconHeight() {
-      return ICON_SIZE;
-    }
-
-    @Override
-    public void paintIcon(Component component, Graphics graphics, int x, int y) {
-      Graphics2D drawing = iconGraphics(graphics, x, y, 1.4f);
-
-      drawing.scale(20.0 / 18.0, 20.0 / 18.0);
-      drawing.setColor(TROPHY_COLOR);
-
-      Path2D cup = new Path2D.Double();
-
-      cup.moveTo(5, 2);
-      cup.lineTo(13, 2);
-      cup.lineTo(13, 6);
-      cup.curveTo(13, 11, 5, 11, 5, 6);
-      cup.closePath();
-
-      drawing.draw(cup);
-
-      Path2D handles = new Path2D.Double();
-
-      handles.moveTo(5, 4);
-      handles.lineTo(2, 4);
-      handles.curveTo(2, 8, 4, 9, 6, 8);
-
-      handles.moveTo(13, 4);
-      handles.lineTo(16, 4);
-      handles.curveTo(16, 8, 14, 9, 12, 8);
-
-      drawing.draw(handles);
-
-      drawing.drawLine(9, 10, 9, 15);
-      drawing.drawLine(5, 15, 13, 15);
 
       drawing.dispose();
     }
@@ -680,7 +551,7 @@ public class GameStatusPanel extends JPanel implements PropertyChangeListener {
 
     @Override
     public void paintIcon(Component component, Graphics graphics, int x, int y) {
-      Graphics2D drawing = iconGraphics(graphics, x, y, 2f);
+      final Graphics2D drawing = UiStyle.iconGraphics(graphics, x, y, 2f);
 
       double scale = (double) ICON_SIZE / DRAWING_SIZE;
 
@@ -712,7 +583,7 @@ public class GameStatusPanel extends JPanel implements PropertyChangeListener {
 
           drawCloud(drawing);
 
-          Path2D lightning = new Path2D.Double();
+          final Path2D lightning = new Path2D.Double();
 
           lightning.moveTo(17, 17);
           lightning.lineTo(12, 24);
@@ -765,7 +636,7 @@ public class GameStatusPanel extends JPanel implements PropertyChangeListener {
 
     /** Draws the outline of a cloud. */
     private static void drawCloud(Graphics2D drawing) {
-      Path2D cloud = new Path2D.Double();
+      final Path2D cloud = new Path2D.Double();
 
       cloud.moveTo(9, 20);
 
@@ -819,7 +690,7 @@ public class GameStatusPanel extends JPanel implements PropertyChangeListener {
 
     @Override
     public void paintIcon(Component component, Graphics graphics, int x, int y) {
-      Graphics2D drawing = iconGraphics(graphics, x, y, 1.3f);
+      final Graphics2D drawing = UiStyle.iconGraphics(graphics, x, y, 1.3f);
 
       drawing.setColor(RESOURCE_ICON_COLORS.getOrDefault(resource, TEXT_COLOR));
 
@@ -877,7 +748,7 @@ public class GameStatusPanel extends JPanel implements PropertyChangeListener {
 
     /** Draws the wool outline. */
     private static void drawWool(Graphics2D drawing) {
-      Path2D wool = new Path2D.Double();
+      final Path2D wool = new Path2D.Double();
 
       wool.moveTo(4, 13);
 
@@ -902,8 +773,25 @@ public class GameStatusPanel extends JPanel implements PropertyChangeListener {
     }
   }
 
+  /**
+   * Refreshes the panel when a relevant view model property changes.
+   *
+   * @param event the property change notification
+   */
   @Override
   public void propertyChange(PropertyChangeEvent event) {
+    String property = event.getPropertyName();
+    boolean statusChanged =
+        event.getSource() == viewModel
+            && (GameStatusViewModel.STATUS.equals(property)
+                || GameStatusViewModel.ERROR.equals(property));
+    boolean cityChanged =
+        event.getSource() == startMenuViewModel && StartMenuViewModel.SUMMARY.equals(property);
+
+    if (!statusChanged && !cityChanged) {
+      return;
+    }
+
     if (SwingUtilities.isEventDispatchThread()) {
       refresh();
     } else {

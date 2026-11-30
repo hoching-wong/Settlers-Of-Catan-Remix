@@ -1,15 +1,23 @@
 package catan.entity;
 
-import static org.junit.jupiter.api.Assertions.*;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.junit.jupiter.api.Assertions.assertSame;
+import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertTimeoutPreemptively;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.time.Duration;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Random;
 import org.junit.jupiter.api.Test;
 
+/** Tests road traversal, holder selection, and preservation of game state. */
 class LongestRoadCalculatorTest {
   private final Player ann = new Player("Ann");
   private final Player bob = new Player("Bob");
@@ -20,41 +28,45 @@ class LongestRoadCalculatorTest {
   private final Map<String, Edge> edges = new HashMap<>();
   private final List<Edge> edgeList = new ArrayList<>();
 
-  private Vertex v(int id) {
+  private Vertex vertex(int id) {
     return vertices.computeIfAbsent(id, Vertex::new);
   }
 
-  private Edge link(int a, int b) {
-    String key = Math.min(a, b) + "-" + Math.max(a, b);
-    return edges.computeIfAbsent(key, k -> {
-      Edge e = new Edge(edgeList.size(), v(a), v(b));
-      edgeList.add(e);
-      return e;
-    });
+  private Edge link(int firstId, int secondId) {
+    String key = Math.min(firstId, secondId) + "-" + Math.max(firstId, secondId);
+    return edges.computeIfAbsent(
+            key,
+            ignored -> {
+              Edge edge = new Edge(edgeList.size(), vertex(firstId), vertex(secondId));
+              edgeList.add(edge);
+              return edge;
+            });
   }
 
-  /** Roads along consecutive vertex ids, for example path(ann, 0, 1, 2) is two roads. */
-  private void path(Player p, int... ids) {
+  /** Places roads along consecutive vertex IDs, for example {@code path(ann, 0, 1, 2)}. */
+  private void path(Player player, int... ids) {
     for (int i = 0; i + 1 < ids.length; i++) {
-      Edge e = link(ids[i], ids[i + 1]);
-      e.setRoad(new Road(p, e));
+      Edge edge = link(ids[i], ids[i + 1]);
+      edge.setRoad(new Road(player, edge));
     }
   }
 
-  private void settle(Player p, int id) {
-    v(id).setBuilding(new Settlement(p, v(id)));
+  private void settle(Player player, int id) {
+    Vertex vertex = vertex(id);
+    vertex.setBuilding(new Settlement(player, vertex));
   }
 
-  private void city(Player p, int id) {
-    v(id).setBuilding(new City(p, v(id)));
+  private void city(Player player, int id) {
+    Vertex vertex = vertex(id);
+    vertex.setBuilding(new City(player, vertex));
   }
 
   private Board board() {
     return new Board(List.of(), new ArrayList<>(vertices.values()), edgeList);
   }
 
-  private int longest(Player p) {
-    return LongestRoadCalculator.longestRoadOf(p, board());
+  private int longest(Player player) {
+    return LongestRoadCalculator.longestRoadOf(player, board());
   }
 
   private Player holder(Player current, Player... players) {
@@ -123,7 +135,7 @@ class LongestRoadCalculatorTest {
   }
 
   @Test
-  void branchOffTheMiddleOfALine() {
+  void branchOffMiddleOfLine() {
     path(ann, 0, 1, 2, 3, 4); // line of 4
     path(ann, 2, 5); // short spur at the middle
     assertEquals(4, longest(ann));
@@ -144,7 +156,7 @@ class LongestRoadCalculatorTest {
   }
 
   @Test
-  void loopWithATailUsesBoth() {
+  void loopWithTailUsesBoth() {
     path(ann, 0, 1, 2, 3, 0); // loop of 4
     path(ann, 0, 4, 5); // tail of 2
     assertEquals(6, longest(ann));
@@ -158,7 +170,7 @@ class LongestRoadCalculatorTest {
   }
 
   @Test
-  void twoLoopsJoinedByABridge() {
+  void twoLoopsJoinedByBridge() {
     path(ann, 0, 1, 2, 0);
     path(ann, 2, 3);
     path(ann, 3, 4, 5, 3);
@@ -170,12 +182,12 @@ class LongestRoadCalculatorTest {
     path(ann, 0, 1, 2, 3, 0); // loop of 4
     path(ann, 0, 4, 5); // tail at 0
     path(ann, 2, 6, 7); // tail at 2 (opposite corner)
-    // best road: one tail (2), two sides of the loop to the opposite corner (2), other tail (2)
+    // The best road uses one tail (2), two sides of the loop (2), and the other tail (2).
     assertEquals(6, longest(ann));
   }
 
   @Test
-  void opponentSettlementInTheMiddleSplitsALine() {
+  void opponentSettlementInMiddleSplitsLine() {
     path(ann, 0, 1, 2, 3, 4, 5);
     settle(bob, 2);
     assertEquals(3, longest(ann));
@@ -189,7 +201,7 @@ class LongestRoadCalculatorTest {
   }
 
   @Test
-  void ownSettlementOrCityNeverBreaksARoad() {
+  void ownSettlementOrCityNeverBreaksRoad() {
     path(ann, 0, 1, 2, 3, 4, 5);
     settle(ann, 2);
     city(ann, 3);
@@ -197,7 +209,7 @@ class LongestRoadCalculatorTest {
   }
 
   @Test
-  void opponentBuildingAtTheEndOfALineChangesNothing() {
+  void opponentBuildingAtEndOfLineChangesNothing() {
     path(ann, 0, 1, 2, 3, 4, 5);
     settle(bob, 0);
     settle(bob, 5);
@@ -212,7 +224,7 @@ class LongestRoadCalculatorTest {
   }
 
   @Test
-  void breakAtTheCentreOfABranchLeavesTheLongestArm() {
+  void breakAtCentreOfBranchLeavesLongestArm() {
     path(ann, 0, 1, 2, 3);
     path(ann, 0, 4);
     path(ann, 0, 5, 6);
@@ -221,7 +233,7 @@ class LongestRoadCalculatorTest {
   }
 
   @Test
-  void breakInsideALoopTurnsItIntoAChain() {
+  void breakInsideLoopTurnsItIntoChain() {
     path(ann, 0, 1, 2, 3, 4, 5, 0);
     settle(bob, 0);
     // the road runs from the settlement all the way round to it again
@@ -229,7 +241,7 @@ class LongestRoadCalculatorTest {
   }
 
   @Test
-  void breakInsideALoopAwayFromTheTail() {
+  void breakInsideLoopAwayFromTail() {
     path(ann, 0, 1, 2, 3, 0); // loop of 4
     path(ann, 0, 4, 5); // tail
     settle(bob, 2); // opposite corner from the tail junction
@@ -239,7 +251,7 @@ class LongestRoadCalculatorTest {
   }
 
   @Test
-  void breakAtTheJunctionOfALoopAndATail() {
+  void breakAtJunctionOfLoopAndTail() {
     path(ann, 0, 1, 2, 3, 0); // loop of 4
     path(ann, 0, 4, 5); // tail
     settle(bob, 0);
@@ -276,10 +288,18 @@ class LongestRoadCalculatorTest {
   void calculatingChangesNothing() {
     path(ann, 0, 1, 2, 3, 4, 5);
     settle(bob, 2);
+    final List<Road> originalRoads = edgeList.stream().map(Edge::getRoad).toList();
+    final Building originalBuilding = vertex(2).getBuilding();
+
     longest(ann);
     longest(bob);
     holder(null, ann, bob);
+
     assertEquals(5, edgeList.stream().filter(Edge::isOccupied).count());
+    for (int i = 0; i < edgeList.size(); i++) {
+      assertSame(originalRoads.get(i), edgeList.get(i).getRoad());
+    }
+    assertSame(originalBuilding, vertex(2).getBuilding());
     assertFalse(ann.hasLongestRoad());
     assertFalse(bob.hasLongestRoad());
     assertTrue(ann.getRoads().isEmpty(), "player lists are not touched");
@@ -288,11 +308,17 @@ class LongestRoadCalculatorTest {
 
   @Test
   void argumentsMustNotBeNull() {
-    assertThrows(NullPointerException.class, () -> LongestRoadCalculator.longestRoadOf(null, board()));
-    assertThrows(NullPointerException.class, () -> LongestRoadCalculator.longestRoadOf(ann, null));
-    assertThrows(NullPointerException.class,
+    assertThrows(
+            NullPointerException.class,
+            () -> LongestRoadCalculator.longestRoadOf(null, board()));
+    assertThrows(
+            NullPointerException.class,
+            () -> LongestRoadCalculator.longestRoadOf(ann, null));
+    assertThrows(
+            NullPointerException.class,
             () -> LongestRoadCalculator.findHolder(null, board(), null));
-    assertThrows(NullPointerException.class,
+    assertThrows(
+            NullPointerException.class,
             () -> LongestRoadCalculator.findHolder(List.of(ann), null, null));
   }
 
@@ -307,7 +333,7 @@ class LongestRoadCalculatorTest {
   }
 
   @Test
-  void fiveSidesOfAHexAreFiveAndGetTheTitle() {
+  void fiveSidesOfHexAreFiveAndGiveTitle() {
     Board standard = BoardFactory.createStandardBoard(new Random(5));
     Tile centre = standard.getTiles().get(9);
     for (int i = 0; i < 5; i++) {
@@ -319,7 +345,7 @@ class LongestRoadCalculatorTest {
   }
 
   @Test
-  void realSettlementBreaksARealRoad() {
+  void realSettlementBreaksRealRoad() {
     Board standard = BoardFactory.createStandardBoard(new Random(5));
     Tile centre = standard.getTiles().get(9);
     for (int i = 0; i < 5; i++) {
@@ -327,12 +353,14 @@ class LongestRoadCalculatorTest {
       standard.placeRoad(e, new Road(ann, e));
     }
     // the vertex between sides 1 and 2 of the hex
-    Vertex middle = centre.getEdges().get(1).getVertex1() == centre.getEdges().get(2).getVertex1()
-            || centre.getEdges().get(1).getVertex1() == centre.getEdges().get(2).getVertex2()
-            ? centre.getEdges().get(1).getVertex1()
-            : centre.getEdges().get(1).getVertex2();
+    Edge firstEdge = centre.getEdges().get(1);
+    Edge secondEdge = centre.getEdges().get(2);
+    Vertex middle = firstEdge.getVertex1();
+    if (middle != secondEdge.getVertex1() && middle != secondEdge.getVertex2()) {
+      middle = firstEdge.getVertex2();
+    }
     standard.placeBuilding(middle, new Settlement(bob, middle));
-    assertTrue(LongestRoadCalculator.longestRoadOf(ann, standard) < 5);
+    assertEquals(3, LongestRoadCalculator.longestRoadOf(ann, standard));
     assertNull(LongestRoadCalculator.findHolder(List.of(ann, bob), standard, ann));
   }
 
@@ -353,10 +381,12 @@ class LongestRoadCalculatorTest {
     for (Edge e : owned) {
       standard.placeRoad(e, new Road(ann, e));
     }
-    assertTimeoutPreemptively(Duration.ofSeconds(20), () -> {
-      int length = LongestRoadCalculator.longestRoadOf(ann, standard);
-      assertTrue(length >= 5 && length <= owned.size());
-    });
+    int length =
+            assertTimeoutPreemptively(
+                    Duration.ofSeconds(20),
+                    () -> LongestRoadCalculator.longestRoadOf(ann, standard));
+
+    assertTrue(length >= 5 && length <= owned.size());
   }
 
   private static boolean sharesVertexWith(Tile a, Tile b) {
@@ -422,7 +452,7 @@ class LongestRoadCalculatorTest {
   }
 
   @Test
-  void holderLosesTheTitleToALongerRoad() {
+  void holderLosesTitleToLongerRoad() {
     path(ann, 0, 1, 2, 3, 4, 5);
     path(bob, 10, 11, 12, 13, 14, 15, 16);
     assertSame(bob, holder(ann, ann, bob));
@@ -463,14 +493,14 @@ class LongestRoadCalculatorTest {
   }
 
   @Test
-  void noHolderAndATieAtTheTopGivesNobodyTheTitle() {
+  void noHolderAndTieAtTopGivesNobodyTitle() {
     path(ann, 0, 1, 2, 3, 4, 5);
     path(bob, 10, 11, 12, 13, 14, 15);
     assertNull(holder(null, ann, bob));
   }
 
   @Test
-  void noHolderAndAUniqueLeaderTakesTheTitle() {
+  void noHolderAndUniqueLeaderTakesTitle() {
     path(ann, 0, 1, 2, 3, 4, 5);
     path(bob, 10, 11, 12, 13, 14, 15);
     path(cat, 20, 21, 22, 23, 24, 25, 26);
@@ -487,7 +517,7 @@ class LongestRoadCalculatorTest {
 
   @Test
   void breakingTheLongestRoadCanHandTheTitleOver() {
-    // Ann has 7, Bob has 5. Cat's settlement splits Ann's road to 3 and 3.
+    // Ann has 7, Bob has 5. Cat's settlement splits Ann's road into lengths 3 and 4.
     path(ann, 0, 1, 2, 3, 4, 5, 6, 7);
     path(bob, 10, 11, 12, 13, 14, 15);
     assertSame(ann, holder(ann, ann, bob));
@@ -509,7 +539,7 @@ class LongestRoadCalculatorTest {
   }
 
   @Test
-  void loopQualifiesAsALongRoad() {
+  void loopQualifiesAsLongRoad() {
     path(ann, 0, 1, 2, 3, 4, 5, 0);
     assertSame(ann, holder(null, ann, bob));
   }
@@ -551,5 +581,26 @@ class LongestRoadCalculatorTest {
 
     assertEquals(3, longest(ann));
     assertSame(bob, holder(ann, ann, bob, cat));
+  }
+
+  @Test
+  void nullPlayerInListIsRejected() {
+    List<Player> players = Arrays.asList(ann, null);
+    Board board = board();
+
+    assertThrows(
+            NullPointerException.class,
+            () -> LongestRoadCalculator.findHolder(players, board, null));
+  }
+
+  @Test
+  void currentHolderOutsideListCannotBreakTie() {
+    path(ann, 0, 1, 2, 3, 4, 5);
+    path(bob, 10, 11, 12, 13, 14, 15);
+    path(cat, 20, 21, 22, 23, 24, 25);
+
+    Player result = holder(cat, ann, bob);
+
+    assertNull(result);
   }
 }

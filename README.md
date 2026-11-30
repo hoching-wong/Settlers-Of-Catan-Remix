@@ -13,9 +13,13 @@
 ## Project Description
 
 ### Domain
-Our own rendition of the classic board game Settlers of Catan. 
+Our own rendition of the classic board game Settlers of Catan.
 
-A multiplayer strategy board game where players compete to build and expand their civilizations. Place roads, settlements (1 point each) and cities (2 points) and roll dices to gather resources. Build more infrastructure, block other players, and be the first to 10 points!
+A local multiplayer strategy board game where players compete to build and expand their civilizations. Place roads, settlements (1 point each), and cities (2 points each), and roll dice to gather resources. Build more infrastructure, compete for the Longest Road, and be the first to reach 10 victory points!
+
+Our game also incorporates real-world weather conditions to influence resource production.
+
+---
 
 ---
 
@@ -24,8 +28,8 @@ A multiplayer strategy board game where players compete to build and expand thei
 ### 1. Game Setup
 - The game supports 2–4 players playing locally on the same device
 - Each player enters a unique name before starting the game
-- Players select a city from a predefined list to determine the weather conditions for the game
-- A new board is randomly generated for each game: the desert starts on the hex, the other 18 resource hexes and the number tokens are shuffled around it, and the "red" numbers 6 and 8 are never placed on neighbouring hexes.
+- Players select a city from six predefined locations: Toronto, London, Tokyo, New York, Paris, and Sydney
+- A new board is randomly generated for each game. The desert is placed in the centre, while the other 18 resource hexes and number tokens are shuffled. The red numbers (6 and 8) are never placed on neighbouring hexes
 - After the game starts, players take turns placing their initial settlements and roads
 - Initial placement follows a snake order (forward order followed by reverse order):
   - **2 players:** P1 → P2 → P2 → P1
@@ -51,7 +55,8 @@ A multiplayer strategy board game where players compete to build and expand thei
 - Players with settlements or cities adjacent to those tiles receive the corresponding resources:
   - **Settlement:** Produces 1 resource
   - **City:** Produces 2 resources
-- Weather-based production bonuses are applied when applicable
+- Weather-based production bonuses double the production of the corresponding resource for both settlements and cities
+- Weather bonuses apply to dice-based resource production, not to the starting resources received during initial placement
 - If the dice total is 7, no resources are distributed
 - If no players have settlements or cities adjacent to the matching tiles, no resources are distributed
 
@@ -74,23 +79,26 @@ A multiplayer strategy board game where players compete to build and expand thei
 - Each road segment can only be counted once
 - An opponent's settlement or city can interrupt a player's continuous road
 - If another player has a longer qualifying road, the bonus transfers to that player
-- If another player ties with the current holder, the current holder retains the bonus
+- If another player ties with the current holder for the longest qualifying road, the current holder retains the bonus
 - If multiple players tie for the longest qualifying road and none of them is the current holder, no player receives the bonus
 - If no player meets the minimum requirement of 5 segments, the bonus is removed
 - The system recalculates Longest Road after each successful build
+- Longest Road is recalculated before checking the victory condition, allowing a player to win by earning the 2-point Longest Road bonus
 
 ### 6. Weather Bonus
-- When the game starts, the system retrieves the selected city's current weather conditions using the Open-Meteo Weather API
-- The weather conditions remain fixed throughout the game
-- Each weather category doubles the production of one resource:
+- When a new game starts, the system retrieves the selected city's current weather conditions using the Open-Meteo Weather API
+- The weather data is stored in the game and remains fixed throughout the game
+- Each of the following weather categories doubles the production of one resource:
   - **Sunny (WMO codes 0–1):** Lumber ×2
   - **Cloudy (WMO codes 2–3):** Brick ×2
   - **Rainy (WMO codes 51–67, 80–82):** Grain ×2
   - **Snowy (WMO codes 71–77, 85–86):** Wool ×2
   - **Stormy (WMO codes 95–99):** Ore ×2
-- Weather bonuses only apply when the corresponding resource-producing tiles are activated by the dice
-- Other weather conditions, such as fog, do not provide a resource production bonus
-- If the API request fails or the weather condition does not have an assigned bonus, normal resource production applies
+- **Fog (WMO codes 45, 48):** No resource production bonus
+- Weather bonuses apply to all players when the corresponding resource-producing tiles are activated by the dice
+- The selected city, weather condition, and resource production bonus are displayed in the Game Overview panel
+- If the API request fails or the weather code is unclassified, the game continues with normal resource production
+- Weather is retrieved again when a new game is started
 
 ### 7. Victory Conditions
 - Each settlement is worth 1 victory point
@@ -98,6 +106,9 @@ A multiplayer strategy board game where players compete to build and expand thei
 - The player holding the Longest Road bonus receives 2 additional victory points
 - The first player to reach 10 victory points wins the game
 - The game ends once a winner is determined
+- The Game Over screen displays the winner and the final victory points of all players
+- The system records the winner's win in the persistent leaderboard
+- Players can select "Back to Main Menu" to return to the start menu and begin a new game
 
 ---
 
@@ -113,13 +124,13 @@ As a player, I want to roll dice and receive resources based on the board so I c
 As a player, I want to be able to start a game on the same device with 2-4 players and be able to play on the same board, switching turns.
 
 ### User Story 4
-As a player, I want to be able to select a city from the pre-determined list before starting the game so that weather can influence conditions in the game.
+As a player, I want to select a city before starting the game so that its current real-world weather can influence resource production.
 
 ### User Story 5
-As a player, I want to see each player's current victory points and resource inventory, whose turn it is, the selected city, weather conditions, and the associated resource production bonus.
+As a player, I want to view each player's victory points and resources, whose turn it is, and the current weather conditions and resource bonuses so that I can monitor the progress of the game and make informed strategic decisions.
 
 ### User Story 6
-As a player, I want to get the conditional 2 points if I have the longest road (minimum 5 roads).
+As a player, I want to compete for the Longest Road and earn additional victory points so that I can gain a strategic advantage and increase my chances of winning.
 
 ### User Story 7
 As a player, I want to win the game (stop the game) if someone reaches 10 points.
@@ -220,89 +231,94 @@ Post-conditions:
 - The system tracks whose turn it is and switches turns accordingly
 
 ### Use Case 4
-Primary actor: Player
-Goal: Allows players to select a city before starting the game and use its real-time weather conditions to determine resource production bonuses.
+Primary Actor: Player
+
+Goal: Allows players to select a city before starting the game and use its current real-world weather conditions to determine resource production bonuses.
+
 Preconditions:
 - The game has been launched.
 - Players are setting up a new game.
 
-Main path:
+Main Path:
 1. The system displays a predefined list of available cities.
 2. The player selects a city from the list.
 3. The player clicks the Start Game button.
-4. The system retrieves the predefined coordinates of the selected city.
-5. The system sends a request to the Open-Meteo Weather API.
-6. The system receives the current weather code from the API.
-7. The system classifies the weather code and determines the corresponding resource production bonus.
-8. The system displays the selected city, weather conditions, and resource production bonus.
-9. The system saves the weather conditions and production bonus for the entire game.
-10. The game proceeds to the initial settlement and road placement phase.
+4. The system retrieves the current weather information for the selected city.
+5. The system determines the weather condition and the corresponding resource production bonus.
+6. The system saves the weather information and resource production bonus for the game.
+7. The game proceeds to the initial settlement and road placement phase.
+8. The system displays the selected city, weather condition, and resource production bonus.
 
-Alternate path:
-2. If the player does not select a city, the system prompts them to select one before starting the game.
-5. If the API request fails, the system continues without a weather bonus.
-7. If the weather code does not correspond to any predefined weather category, the system applies normal resource production.
+Alternate Paths:
+3a. If the player has not selected a city, the system prompts the player to select one before starting the game.
+4a. If the weather information cannot be retrieved, the system continues without a weather bonus and indicates that weather information is unavailable.
+5a. If the weather condition has no associated resource production bonus, the system applies normal resource production.
+5b. If the weather information cannot be classified, the system continues with normal resource production.
 
 Postconditions:
-- The selected city is saved for the game.
-- The weather conditions and corresponding resource production bonus are determined if weather data is available.
-- The weather bonus remains fixed throughout the game.
-- The game proceeds to the initial placement phase.
+- The selected city is recorded for display during the game.
+- The weather condition and corresponding resource production bonus are determined if available.
+- The weather condition and resource production bonus remain fixed throughout the game.
+- The game proceeds to the initial placement phase, even if weather information is unavailable.
 
 ### Use Case 5
 Primary Actor: Player
 
-Goal: Allows players to view current game state information, including victory points, resource inventories, the active player, the selected city, weather conditions, and the associated resource production bonus.
+Goal: Allows players to view the current game status so that they can monitor the progress of the game and make informed strategic decisions.
 
 Preconditions:
-- The player is in an active game
-- Game board and UI elements are loaded
+- A game has been successfully started.
 
-Main path:
-1. The system continuously displays the game status panel throughout the game
-2. The system displays each player's current total victory points
-3. The system displays the quantity of each resource (Lumber, Brick, Wool, Grain, and Ore) in each player's inventory
-4. The system displays the selected city, weather condition, and associated resource production bonus
-5. The system indicates which player is currently active
-6. The system updates the displayed victory points, resource quantities, and turn indicator whenever the game state changes
+Main Path:
+1. The system displays the current game status throughout the game.
+2. The system displays each player's name and current total victory points.
+3. The system displays the quantity of each resource (Lumber, Brick, Wool, Grain, and Ore) in each player's inventory.
+4. The system indicates whose turn it is.
+5. The system displays the selected city, weather condition, and associated resource production bonus.
+6. The system updates the displayed information after initial placement, resource production, building structures, or ending a turn.
 
-Alternate path:
-4. If the weather API request fails, the system indicates that weather information is unavailable and no resource production bonus applies
-4. If the weather condition does not have an assigned bonus, the system indicates that normal resource production applies
+Alternate Paths:
+- 5a. If weather information is unavailable or unclassified, the system indicates that the weather is unavailable and that no bonus applies.
+- 5b. If the weather condition has no associated resource production bonus, the system displays the weather condition and indicates that no bonus applies.
 
-Post conditions:
-- All players have continuous access to each player's victory points, resource inventory, and active turn indicator
-- The selected city, weather condition, and associated resource production bonus are displayed
-- The displayed information reflects the current game state
+Postconditions:
+- Players can view each player's victory points and resource inventory.
+- Players can identify whose turn it is.
+- The selected city, weather condition, and resource production bonus are displayed.
+- The displayed information reflects the current game state.
 
 ### Use Case 6
 Primary Actor: Player
 
-Goal: Awards 2 conditional victory points to the player holding the longest continuous road of at least 5 segments, and reassigns or removes the bonus when the road network changes.
+Goal: Allows players to compete for the Longest Road and earn 2 additional victory points by holding the longest continuous road of at least 5 segments.
 
 Preconditions:
-- The player is in an active game
-- It is the player's turn
+- A game is in progress.
+- It is the player's turn.
 
-Main path:
-1. The player successfully builds a road, settlement, or city following Use Case 1
-2. The system calculates the longest continuous road of each player
-3. The system compares all players' longest road lengths
-4. The system determines the eligible Longest Road holder based on the minimum requirement of 5 segments
-5. The system awards 2 additional victory points to the Longest Road holder
-6. If the title transfers to another player, the previous holder loses the 2 additional victory points
-7. The system updates the Longest Road information and player victory points
+Main Path:
+1. The player successfully builds a road, settlement, or city following Use Case 1.
+2. The system determines the longest continuous road of each player.
+3. The system compares the road lengths of all players.
+4. The system determines the eligible Longest Road holder based on the minimum requirement of 5 road segments.
+5. The system removes the 2 additional victory points from the previous holder, if any.
+6. The system awards 2 additional victory points to the new holder.
+7. The system checks whether the victory condition has been met using the updated victory points.
+8. The system displays the current Longest Road holder, their road length, and the associated victory point bonus.
+9. The system displays the updated total victory points of each player.
 
-Alternate path:
-4. If no player has a continuous road of at least 5 segments, the title remains unassigned or is removed from the current holder
-4. If multiple players tie for the longest qualifying road and the current holder is among them, the current holder retains the title and the 2 additional victory points
-4. If multiple players tie for the longest qualifying road and none of them is the current holder, no player receives the title
-6. If an opponent's settlement or city interrupts the current holder's continuous road, the system reassigns or removes the title according to the recalculated road lengths
+Alternate Paths:
+- 4a. If no player has a continuous road of at least 5 segments, no player receives the title, and any existing Longest Road bonus is removed.
+- 4b. If multiple players tie for the longest qualifying road and the current holder is among them, the current holder retains the title and the 2 additional victory points.
+- 4c. If multiple players tie for the longest qualifying road and none of them is the current holder, the title remains unassigned or is removed from the previous holder.
+- 5a. If the current holder remains the eligible Longest Road holder, their existing bonus is retained without awarding additional victory points.
+- 8a. If there is no Longest Road holder, the system displays that the title is unassigned and that no victory point bonus applies.
 
-Post conditions:
-- The Longest Road holder is correctly determined
-- The 2 conditional victory points are correctly assigned, transferred, or removed
-- The displayed Longest Road information and player victory points are updated
+Postconditions:
+- The Longest Road holder is correctly determined.
+- The 2 additional victory points are assigned, retained, transferred, or removed according to the game rules.
+- The displayed Longest Road information and player victory points reflect the current game state.
+- The victory condition is evaluated using the updated victory points.
 
 ### Use Case 7
 Primary Actor: Player
@@ -593,12 +609,14 @@ The constructor is `protected` and rejects a null owner or location. `Settlement
 - int multiplier
 
 **Methods**
-- fromWmoCode(int code) (fog codes 45 and 48 give condition FOG with no bonus; a code with no category gives none())
-- none() (no bonus; used when the API fails or the code has no category. The condition and bonus resource are null and the multiplier is 1)
-- getCondition()
-- getBonusResource()
-- getMultiplier()
-- hasBonus()
+- fromWmoCode(int code) (static; classifies the weather code and determines the corresponding resource production bonus)
+- none() (static; returns weather data with no classified condition, no bonus resource, and a multiplier of 1)
+- getCondition() (returns the weather condition, or null if unclassified)
+- getBonusResource() (returns the resource receiving the weather bonus, or null if no bonus applies)
+- getMultiplier() (returns 2 if a weather bonus applies, otherwise 1)
+- hasBonus() (returns whether a resource receives a weather bonus)
+
+WeatherData is immutable and remains unchanged throughout the game. Fog has no resource production bonus. If the weather API request fails or the weather code is unclassified, normal resource production applies.
 
 ### Entity 13: Dice
 **Instance variables**
@@ -620,11 +638,13 @@ The constructor is `protected` and rejects a null owner or location. `Settlement
 - double longitude
 
 **Methods**
-- CityLocation(String name, double latitude, double longitude)
-- defaults() (the predefined city list: Toronto, London, Tokyo, New York, Paris, Sydney)
-- getName()
-- getLatitude()
-- getLongitude()
+- CityLocation(String name, double latitude, double longitude) (validates the city name and geographic coordinates)
+- defaults() (static; returns an unmodifiable list of six predefined cities: Toronto, London, Tokyo, New York, Paris, and Sydney)
+- getName() (returns the city name)
+- getLatitude() (returns the latitude of the city)
+- getLongitude() (returns the longitude of the city)
+
+CityLocation is an immutable entity representing a geographic location used for weather selection. The latitude must be between -90 and 90, and the longitude must be between -180 and 180. Invalid city names or coordinates result in an IllegalArgumentException.
 
 ### Entity 15: BoardFactory
 **Instance variables**
@@ -696,18 +716,25 @@ These hold game rules that do not belong to a single entity. They have no state.
 `distribute` returns an unmodifiable `Map<Player, Map<ResourceType, Integer>>`. Players who receive nothing are not in the map, and a total of 7, no matching tile, or no adjacent building gives an empty map. The weather multiplier applies only to the bonus resource and only for tiles that were rolled. It does not change any player's hand: the roll-dice use case adds the result to each player's `ResourceHand`.
 
 ### Service 2: LongestRoadCalculator
-**Methods**
-- longestRoadOf(Player player, Board board) (static; longest continuous road, not counting paths broken by another player's settlement or city)
-- findHolder(List<Player> players, Board board, Player currentHolder) (static; returns the player who should hold Longest Road, or null; minimum 5 segments, a tie keeps the current holder)
+**Instance variables**
+- No instance variables
 
-`LongestRoadCalculator.MIN_ROAD_LENGTH` is 5. A road is the most of a player's roads that can be walked in one path without using any road twice, so branches count only their two longest arms and loops count every segment. A path cannot pass through a vertex that holds another player's settlement or city, but it may start or end there. A player's own buildings never break their road.
+**Methods**
+- longestRoadOf(Player player, Board board) (static; returns the length of a player's longest continuous road without counting any road segment twice)
+- findHolder(List<Player> players, Board board, Player currentHolder) (static; determines the eligible Longest Road holder, or null if no player qualifies or a tie is unresolved)
+
+Constant: `LongestRoadCalculator.MIN_ROAD_LENGTH` (5).
+
+A continuous road cannot pass through a vertex occupied by another player's settlement or city, but it may start or end at that vertex. A player's own buildings do not interrupt their road.
 
 `findHolder` rules:
-- The current holder keeps the title if their road is at least 5 and no other player's is longer.
-- Otherwise the title goes to the one player with the longest road (at least 5).
-- If the holder is broken or beaten and several other players tie for the longest road, or there is no holder and players tie at the top, nobody holds the title (null).
+- A player must have a continuous road of at least 5 segments to qualify.
+- The current holder retains the title if tied for the longest qualifying road.
+- If another player has a uniquely longest qualifying road, the title transfers to that player.
+- If multiple players tie for the longest qualifying road and none of them is the current holder, the title is unassigned.
+- If no player qualifies, the title is unassigned.
 
-Both methods only calculate. They do not change `Player.hasLongestRoad`, so the use case sets it from the result of `findHolder`, after any build that could change road lengths (a new road, or a settlement or city that breaks an opponent's road).
+Both methods perform calculations without modifying the game state. The Game entity updates the Longest Road holder and the corresponding player bonuses based on the calculation results.
 
 ### Board generation strategies (Strategy pattern)
 
@@ -744,22 +771,37 @@ These are supporting types rather than regular entities.
 
 **Documentation:** https://open-meteo.com/en/docs
 
+**API Endpoint:** https://api.open-meteo.com/v1/forecast
+
 **How it is used in the program:**
 
-Our game uses the Open-Meteo Weather API to retrieve current weather conditions and incorporate them into the gameplay.
+Our game uses the Open-Meteo Weather API to retrieve current real-world weather conditions and incorporate them into resource production.
 
 - The game provides six predefined cities (Toronto, London, Tokyo, New York, Paris, and Sydney) for players to choose from
 - Each city has predefined coordinates (latitude and longitude), which are used to request its current weather conditions from the API
-- The API is called once when the game starts, and the retrieved weather conditions remain fixed throughout the game
-- The program uses the weather code returned by the API to classify the weather into five main categories. Each category doubles the production of one of the five resources:
+- The program sends an HTTP GET request and retrieves the current weather code from the JSON response
+- The API is called once when a new game starts, and the retrieved weather data remains fixed throughout the game
+- The program classifies the returned WMO weather code according to the following weather bonus rules:
   - **Sunny (WMO codes 0–1):** Lumber production ×2
   - **Cloudy (WMO codes 2–3):** Brick production ×2
   - **Rainy (WMO codes 51–67, 80–82):** Grain production ×2
   - **Snowy (WMO codes 71–77, 85–86):** Wool production ×2
   - **Stormy (WMO codes 95–99):** Ore production ×2
-- Other weather conditions, such as fog (WMO codes 45 and 48), do not provide any additional resource bonuses
-- Weather bonuses only apply when the corresponding resource-producing tiles are activated by the dice. Normal resource production remains unchanged for all other resources
-- If the API request fails or returns invalid weather data, the game continues with normal resource production
+  - **Fog (WMO codes 45, 48):** No resource production bonus
+- Weather bonuses apply to both settlements and cities
+- The selected city, weather condition, and associated resource production bonus are displayed in the Game Overview panel
+- If the API request fails, times out, or returns invalid weather data, the game continues with normal resource production
+- Unclassified weather codes do not provide any resource production bonus
+
+**API Status:**
+
+The Open-Meteo Weather API has been successfully called and integrated into the game. The retrieved weather data is used to determine resource production bonuses and is displayed during gameplay.
+
+**API Testing:**
+
+The weather API integration is tested using a local HTTP server to verify successful requests, JSON response parsing, invalid responses, and network failure handling. The weather use case is also tested to ensure that unavailable weather information does not prevent players from starting a game.
+
+---
 
 ---
 
@@ -780,7 +822,7 @@ Our game uses the Open-Meteo Weather API to retrieve current weather conditions 
 - Java Development Kit (JDK 26)
 - IntelliJ IDEA
 - Maven (bundled with IntelliJ IDEA)
-- Internet connection (optional, for retrieving weather data)
+- Internet connection (for downloading Maven dependencies and retrieving real-world weather data)
 
 ### Running the Game
 
@@ -790,14 +832,14 @@ Our game uses the Open-Meteo Weather API to retrieve current weather conditions 
 4. Paste the copied URL into the **URL** field, choose a local directory, and click **Clone**
 5. Wait for IntelliJ IDEA to open the project and load the Maven dependencies
 6. Go to **File → Project Structure → Project** and make sure the Project SDK is set to **JDK 26**
-7. Locate the main Java class containing the `main()` method
+7. Open `src/main/java/catan/app/Main.java`
 8. Run the `main()` method to launch the game in a Java Swing window
 
 ### Starting a Game
 
 1. Select the number of players (2–4)
 2. Enter a unique name for each player
-3. Select a city from the predefined list
+3. Select a city from the predefined list (Toronto, London, Tokyo, New York, Paris, or Sydney)
 4. Click **Start Game**
 5. The system retrieves the weather information, determines the corresponding resource production bonus, and generates a new game board
 6. Players take turns placing their initial settlements and roads
@@ -805,16 +847,28 @@ Our game uses the Open-Meteo Weather API to retrieve current weather conditions 
 
 ### Playing the Game
 
-1. Roll the dice at the beginning of your turn
+1. Click **Roll Dice** at the beginning of your turn
 2. Receive resources based on the dice result and the weather-based production bonus
 3. Build roads, settlements, or cities if you have sufficient resources and the selected locations are valid
-4. View player scores, resource inventories, the current player, and weather information in the game status panel
-5. Click **End Turn** to pass the turn to the next player
-6. The first player to reach 10 victory points wins the game
+4. View each player's victory points, resource inventory, the current player, the selected city, weather condition, and resource production bonus in the Game Overview panel
+5. View the current Longest Road holder, their road length, and the associated victory point bonus
+6. Click **End Turn** to pass the turn to the next player
+7. The first player to reach 10 victory points wins the game
+
+### Ending and Restarting the Game
+
+1. Once a player wins, the Game Over screen displays the winner and the final victory points of all players
+2. Click **Back to Main Menu** to return to the start menu
+3. Set up a new game by selecting the number of players, entering player names, and selecting a city
+
+### Viewing the Leaderboard
+
+1. Click **Leaderboard** on the main menu
+2. View the recorded player names and their total number of wins
 
 ### Weather API
 
-An internet connection is required to retrieve weather data when starting a new game. However, if the API request fails, returns invalid weather data, or the weather condition does not have an assigned bonus, the game continues with normal resource production.
+An internet connection is required to retrieve real-world weather data when starting a new game. However, if the API request fails, returns invalid weather data, or the weather condition does not have an assigned bonus, the game continues with normal resource production.
 
 
 ---
