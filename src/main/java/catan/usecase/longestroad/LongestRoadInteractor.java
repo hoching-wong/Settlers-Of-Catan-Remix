@@ -5,9 +5,7 @@ import catan.entity.LongestRoadCalculator;
 import catan.entity.Player;
 import java.util.Objects;
 
-/**
- * Handles the Longest Road calculation for the current game.
- */
+/** Handles the Longest Road calculation for the current game. */
 public class LongestRoadInteractor implements LongestRoadInputBoundary {
 
   /**
@@ -28,19 +26,12 @@ public class LongestRoadInteractor implements LongestRoadInputBoundary {
 
     Player holder = game.updateLongestRoadHolder();
 
-    String holderName = null;
-    int roadLength = 0;
-
-    if (holder != null) {
-      holderName = holder.getName();
-
-      roadLength = LongestRoadCalculator.longestRoadOf(
-              holder, game.getBoard());
+    if (holder == null) {
+      return new LongestRoadOutputData(null, 0);
     }
 
-    LongestRoadOutputData outputData =
-            new LongestRoadOutputData(holderName, roadLength);
+    int roadLength = LongestRoadCalculator.longestRoadOf(holder, game.getBoard());
 
-    return outputData;
+    return new LongestRoadOutputData(holder.getName(), roadLength);
   }
 }

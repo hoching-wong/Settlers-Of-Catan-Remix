@@ -32,7 +32,12 @@ public class LongestRoadViewModel extends ViewModel {
    */
   public void updateState(String newHolderName, int newRoadLength) {
     holderName = newHolderName;
-    roadLength = newHolderName == null ? 0 : newRoadLength;
+
+    if (newHolderName == null) {
+      roadLength = 0;
+    } else {
+      roadLength = newRoadLength;
+    }
 
     firePropertyChanged("longestRoad", this);
   }

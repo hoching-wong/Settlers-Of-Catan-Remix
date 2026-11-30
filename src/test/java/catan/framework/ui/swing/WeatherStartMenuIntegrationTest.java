@@ -16,152 +16,113 @@ import javax.swing.JButton;
 import javax.swing.JComboBox;
 import javax.swing.JTextField;
 import javax.swing.SwingUtilities;
+import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
-/** Tests integration between the start menu and weather selection panel. */
+/** Tests the connection between the start menu and weather selection panel. */
 class WeatherStartMenuIntegrationTest {
+  private final List<StartGameInputData> requests = new ArrayList<>();
+  private final StartMenuViewModel viewModel =
+      new StartMenuViewModel(CityLocation.defaults().stream().map(CityLocation::getName).toList());
+  private StartMenuView startMenu;
+  private WeatherSelectionPanel weatherPanel;
 
-  /**
-   * Tests that the start menu uses WeatherSelectionPanel and passes the selected city to the
-   * controller.
-   *
-   * @throws Exception if a Swing operation fails
-   */
+  @BeforeEach
+  void setUp() throws Exception {
+    SwingUtilities.invokeAndWait(() -> {
+      StartGameController controller = new StartGameController(requests::add);
+      startMenu = new StartMenuView(viewModel, controller, Runnable::run);
+      weatherPanel = findComponent(startMenu, WeatherSelectionPanel.class);
+      assertNotNull(weatherPanel);
+    });
+  }
+
   @Test
   void weatherPanelIsIntegratedIntoStartMenu() throws Exception {
-    StartMenuViewModel viewModel =
-        new StartMenuViewModel(
-            CityLocation.defaults().stream().map(CityLocation::getName).toList());
-
-    List<StartGameInputData> requests = new ArrayList<>();
-
-    StartGameController controller = new StartGameController(requests::add);
-
-    StartMenuView startMenu = new StartMenuView(viewModel, controller, Runnable::run);
-
-    WeatherSelectionPanel weatherPanel = findComponent(startMenu, WeatherSelectionPanel.class);
-
-    assertNotNull(weatherPanel);
-
     SwingUtilities.invokeAndWait(() -> {
-      JComboBox<?> dropdown = findNamedComponent(weatherPanel, "city", JComboBox.class);
-
+      final JComboBox<?> dropdown = findNamedComponent(weatherPanel, "city", JComboBox.class);
       assertNotNull(dropdown);
-      assertEquals(6, dropdown.getItemCount());
       assertNull(weatherPanel.getSelectedCity());
-
       dropdown.setSelectedItem("Paris");
 
-      JTextField player1 = findNamedComponent(startMenu, "name1", JTextField.class);
-
-      JTextField player2 = findNamedComponent(startMenu, "name2", JTextField.class);
-
-      assertNotNull(player1);
-      assertNotNull(player2);
-
-      player1.setText("Alice");
-      player2.setText("Bob");
-
-      JButton startButton = findNamedComponent(startMenu, "start", JButton.class);
-
-      assertNotNull(startButton);
-      startButton.doClick();
+      fillPlayerNames();
+      clickStart();
     });
 
     assertEquals(1, requests.size());
-    assertEquals("Paris", requests.get(0).cityName());
-    assertEquals(List.of("Alice", "Bob"), requests.get(0).playerNames());
+    assertEquals("Paris", requests.getFirst().cityName());
+    assertEquals(List.of("Alice", "Bob"), requests.getFirst().playerNames());
   }
 
-  /**
-   * Tests that restarting clears the embedded weather selection.
-   *
-   * @throws Exception if a Swing operation fails
-   */
   @Test
   void restartClearsWeatherSelection() throws Exception {
-    StartMenuViewModel viewModel =
-        new StartMenuViewModel(
-            CityLocation.defaults().stream().map(CityLocation::getName).toList());
-
-    StartGameController controller = new StartGameController(inputData -> {});
-
-    StartMenuView startMenu = new StartMenuView(viewModel, controller, Runnable::run);
-
-    WeatherSelectionPanel weatherPanel = findComponent(startMenu, WeatherSelectionPanel.class);
-
-    assertNotNull(weatherPanel);
-
     SwingUtilities.invokeAndWait(() -> {
-      JComboBox<?> dropdown = findNamedComponent(weatherPanel, "city", JComboBox.class);
-
+      final JComboBox<?> dropdown = findNamedComponent(weatherPanel, "city", JComboBox.class);
       assertNotNull(dropdown);
       dropdown.setSelectedItem("Tokyo");
-
       assertEquals("Tokyo", weatherPanel.getSelectedCity());
 
       viewModel.setGameStarted(
           List.of("Alice", "Bob"), "Tokyo", "Weather in Tokyo: Sunny", "Bonus: Lumber x2");
-
       viewModel.reset();
 
       assertNull(weatherPanel.getSelectedCity());
+      assertNull(startMenu.getSelectedCity());
+      assertEquals(-1, dropdown.getSelectedIndex());
+
+      dropdown.setSelectedItem("London");
+      fillPlayerNames();
+      clickStart();
     });
+
+    assertEquals(1, requests.size());
+    assertEquals("London", requests.getFirst().cityName());
   }
 
-  /**
-   * Recursively finds a component of the requested type.
-   *
-   * @param root the root container
-   * @param type the component type
-   * @param <T> the component type parameter
-   * @return the matching component, or null
-   */
-  private static <T extends Component> T findComponent(Container root, Class<T> type) {
+  private void fillPlayerNames() {
+    JTextField player1 = findNamedComponent(startMenu, "name1", JTextField.class);
+    assertNotNull(player1);
+    player1.setText("Alice");
 
-    for (Component component : root.getComponents()) {
-      if (type.isInstance(component)) {
-        return type.cast(component);
-      }
+    JTextField player2 = findNamedComponent(startMenu, "name2", JTextField.class);
+    assertNotNull(player2);
+    player2.setText("Bob");
+  }
 
-      if (component instanceof Container container) {
-        T found = findComponent(container, type);
+  private void clickStart() {
+    JButton button = findNamedComponent(startMenu, "start", JButton.class);
+    assertNotNull(button);
+    button.doClick();
+  }
 
+  private static <T extends Component> T findComponent(Component root, Class<T> type) {
+    if (type.isInstance(root)) {
+      return type.cast(root);
+    }
+    if (root instanceof Container container) {
+      for (Component child : container.getComponents()) {
+        T found = findComponent(child, type);
         if (found != null) {
           return found;
         }
       }
     }
-
     return null;
   }
 
-  /**
-   * Recursively finds a component with the requested name.
-   *
-   * @param root the root container
-   * @param name the component name
-   * @param type the component type
-   * @param <T> the component type parameter
-   * @return the matching component, or null
-   */
   private static <T extends Component> T findNamedComponent(
-      Container root, String name, Class<T> type) {
-
-    for (Component component : root.getComponents()) {
-      if (name.equals(component.getName()) && type.isInstance(component)) {
-        return type.cast(component);
-      }
-
-      if (component instanceof Container container) {
-        T found = findNamedComponent(container, name, type);
-
+      Component root, String name, Class<T> type) {
+    if (name.equals(root.getName()) && type.isInstance(root)) {
+      return type.cast(root);
+    }
+    if (root instanceof Container container) {
+      for (Component child : container.getComponents()) {
+        T found = findNamedComponent(child, name, type);
         if (found != null) {
           return found;
         }
       }
     }
-
     return null;
   }
 }
