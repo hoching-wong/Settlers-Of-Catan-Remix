@@ -5,10 +5,13 @@ import static org.junit.jupiter.api.Assertions.*;
 import catan.entity.Board;
 import catan.entity.Building;
 import catan.entity.City;
+import catan.entity.Edge;
 import catan.entity.Game;
 import catan.entity.GamePhase;
+import catan.entity.LongestRoadCalculator;
 import catan.entity.Player;
 import catan.entity.ResourceType;
+import catan.entity.Road;
 import catan.entity.Settlement;
 import catan.entity.StructureType;
 import catan.entity.Vertex;
@@ -17,6 +20,7 @@ import catan.usecase.TestGames;
 import catan.usecase.boardstate.BoardSnapshot;
 import catan.usecase.build.placement.PlacementStrategies;
 import catan.usecase.longestroad.LongestRoadInteractor;
+import catan.usecase.recordwin.RecordWinInputBoundary;
 import java.util.ArrayList;
 import java.util.EnumMap;
 import java.util.List;
@@ -26,8 +30,10 @@ import org.junit.jupiter.api.Test;
 class BuildInteractorTest {
     private final FakeGameRepository repo = new FakeGameRepository();
     private final Recorder presenter = new Recorder();
+    private final List<String> recordedWinners = new ArrayList<>();
+    private final RecordWinInputBoundary recordWin = data -> recordedWinners.add(data.winnerName());
     private final BuildInteractor interactor =
-            new BuildInteractor(repo, presenter, new LongestRoadInteractor());
+            new BuildInteractor(repo, presenter, new LongestRoadInteractor(), recordWin);
     private final PlacementStrategies placements = PlacementStrategies.standard();
 
     private static class Recorder implements BuildOutputBoundary {
@@ -204,8 +210,8 @@ class BuildInteractorTest {
         assertUnchanged(bobBefore, bob);
     }
 
-    @Test
-    void reachingTenPointsEndsTheGame() {
+    /** Ann has rolled and holds 9 points; upgrading her first settlement wins the game. */
+    private Game gameOneUpgradeFromWinning() {
         Game game = readyGame();
         Player ann = game.getCurrentPlayer();
         Board board = game.getBoard();
@@ -219,14 +225,166 @@ class BuildInteractorTest {
             }
         }
         assertEquals(9, ann.getVictoryPoints());
-        Building settlement = ann.getBuildings().get(0);
-        interactor.execute(new BuildInputData(StructureType.CITY, settlement.getLocation().getId()));
+        return game;
+    }
+
+    private static BuildInputData winningUpgrade(Game game) {
+        Building settlement = game.getCurrentPlayer().getBuildings().get(0);
+        return new BuildInputData(StructureType.CITY, settlement.getLocation().getId());
+    }
+
+    @Test
+    void reachingTenPointsEndsTheGame() {
+        Game game = gameOneUpgradeFromWinning();
+        interactor.execute(winningUpgrade(game));
         assertTrue(presenter.success.gameOver());
         assertEquals("Ann", presenter.success.winnerName());
         assertEquals(GamePhase.GAME_OVER, game.getPhase());
 
         interactor.execute(new BuildInputData(StructureType.ROAD, 0));
         assertEquals("The game is over.", presenter.error);
+        assertEquals(List.of("Ann"), recordedWinners, "a build after the game is over must not record again");
+    }
+
+    // ---- recording the win (UC9) ----
+
+    @Test
+    void aWinIsRecordedOnceWithTheWinnersName() {
+        Game game = gameOneUpgradeFromWinning();
+
+        interactor.execute(winningUpgrade(game));
+
+        assertEquals(List.of("Ann"), recordedWinners);
+    }
+
+    @Test
+    void aBuildThatDoesNotWinRecordsNothing() {
+        Game game = readyGame();
+
+        interactor.execute(new BuildInputData(StructureType.ROAD, firstValid(game, StructureType.ROAD)));
+
+        assertNull(presenter.error);
+        assertFalse(presenter.success.gameOver());
+        assertTrue(recordedWinners.isEmpty());
+    }
+
+    @Test
+    void aFailedBuildRecordsNothing() {
+        readyGame();
+
+        interactor.execute(new BuildInputData(StructureType.ROAD, -1));
+
+        assertNotNull(presenter.error);
+        assertTrue(recordedWinners.isEmpty());
+    }
+
+    @Test
+    void noGameInProgressRecordsNothing() {
+        repo.game = null;
+
+        interactor.execute(new BuildInputData(StructureType.ROAD, 0));
+
+        assertEquals("No game is in progress.", presenter.error);
+        assertTrue(recordedWinners.isEmpty());
+    }
+
+    @Test
+    void theWinIsRecordedAfterTheGameIsSavedAndBeforeTheResultIsPresented() {
+        Game game = gameOneUpgradeFromWinning();
+        List<String> seen = new ArrayList<>();
+        BuildInteractor checking = new BuildInteractor(repo, presenter, new LongestRoadInteractor(), data -> {
+            seen.add("saves=" + repo.gameSaves + ",presented=" + (presenter.success != null));
+        });
+
+        checking.execute(winningUpgrade(game));
+
+        assertEquals(List.of("saves=1,presented=false"), seen);
+        assertNotNull(presenter.success);
+    }
+
+    // ---- Longest Road (UC6) and the win (UC9) together ----
+
+    /**
+     * Ann has rolled and holds the given points from settlements. She has a connected road of 4
+     * segments, so one more road makes 5 and gives her Longest Road (+2 points). Returns the edge
+     * that builds the fifth segment.
+     */
+    private int gameOneRoadFromLongestRoad(int points) {
+        Game game = readyGame();
+        Player ann = game.getCurrentPlayer();
+        Board board = game.getBoard();
+        Vertex end = firstRoadEdgeOf(ann, board).getVertex2();
+        for (int i = 0; i < 3; i++) {
+            Edge next = roadEdgeNextTo(game, end);
+            board.placeRoad(next, new Road(ann, next));
+            end = next.getOtherVertex(end);
+        }
+        for (Vertex v : board.getVertices()) {
+            if (ann.getVictoryPoints() >= points) {
+                break;
+            }
+            if (board.isValidSettlementLocation(v, ann, true)) {
+                board.placeBuilding(v, new Settlement(ann, v));
+            }
+        }
+        assertEquals(points, ann.getVictoryPoints());
+        assertEquals(4, LongestRoadCalculator.longestRoadOf(ann, board));
+        assertFalse(ann.hasLongestRoad());
+        return roadEdgeNextTo(game, end).getId();
+    }
+
+    private static Edge firstRoadEdgeOf(Player player, Board board) {
+        return board.getEdges().stream()
+                .filter(e -> e.isOccupied() && e.getRoad().getOwner() == player)
+                .findFirst().orElseThrow();
+    }
+
+    /** A road Ann may build that starts at the given vertex. */
+    private Edge roadEdgeNextTo(Game game, Vertex vertex) {
+        Board board = game.getBoard();
+        return placements.get(StructureType.ROAD).validLocations(board, game.getCurrentPlayer()).stream()
+                .map(board::getEdge)
+                .filter(e -> e.getVertex1() == vertex || e.getVertex2() == vertex)
+                .findFirst().orElseThrow();
+    }
+
+    @Test
+    void longestRoadBonusThatReachesTenPointsWinsAndIsRecordedOnce() {
+        int lastRoad = gameOneRoadFromLongestRoad(8);
+        Game game = repo.game;
+        Player ann = game.getCurrentPlayer();
+
+        interactor.execute(new BuildInputData(StructureType.ROAD, lastRoad));
+
+        assertNull(presenter.error);
+        assertTrue(ann.hasLongestRoad());
+        assertEquals(10, ann.getVictoryPoints());
+        assertEquals("Ann", presenter.success.longestRoadHolder());
+        assertEquals(10, presenter.success.victoryPoints());
+        assertTrue(presenter.success.gameOver());
+        assertEquals("Ann", presenter.success.winnerName());
+        assertEquals(GamePhase.GAME_OVER, game.getPhase());
+        assertEquals(List.of("Ann"), recordedWinners);
+
+        interactor.execute(new BuildInputData(StructureType.ROAD, 0));
+        assertEquals("The game is over.", presenter.error);
+        assertEquals(List.of("Ann"), recordedWinners, "a build after the win must not record again");
+    }
+
+    @Test
+    void longestRoadBonusThatStaysBelowTenPointsRecordsNothing() {
+        int lastRoad = gameOneRoadFromLongestRoad(7);
+        Game game = repo.game;
+        Player ann = game.getCurrentPlayer();
+
+        interactor.execute(new BuildInputData(StructureType.ROAD, lastRoad));
+
+        assertNull(presenter.error);
+        assertTrue(ann.hasLongestRoad());
+        assertEquals(9, ann.getVictoryPoints());
+        assertFalse(presenter.success.gameOver());
+        assertEquals(GamePhase.PLAYING, game.getPhase());
+        assertTrue(recordedWinners.isEmpty());
     }
 
     @Test
@@ -243,7 +401,7 @@ class BuildInteractorTest {
             assertTrue(game.getBoard().getEdge(edge).isOccupied());
             assertEquals(0, repo.gameSaves);
             return longestRoadInteractor.execute(inputData);
-        });
+        }, recordWin);
 
         buildInteractor.execute(new BuildInputData(StructureType.ROAD, -1));
 
