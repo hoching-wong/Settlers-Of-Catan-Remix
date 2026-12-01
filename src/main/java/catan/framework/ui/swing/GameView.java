@@ -87,11 +87,12 @@ public class GameView extends JPanel implements PropertyChangeListener {
     errorLabel.setForeground(new Color(0xB00020));
 
     rollDiceButton.setName("rollDice");
-    rollDiceButton.addActionListener(e -> {
-      if (rollDiceController != null) {
-        rollDiceController.rollDice();
-      }
-    });
+    rollDiceButton.addActionListener(
+        e -> {
+          if (rollDiceController != null) {
+            rollDiceController.rollDice();
+          }
+        });
 
     shopButton.setName("resourceShop");
     shopButton.setEnabled(false);

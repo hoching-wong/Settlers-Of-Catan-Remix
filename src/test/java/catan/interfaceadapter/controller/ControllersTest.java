@@ -1,6 +1,8 @@
 package catan.interfaceadapter.controller;
 
-import static org.junit.jupiter.api.Assertions.*;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 
 import catan.usecase.endturn.EndTurnInputBoundary;
 import catan.usecase.endturn.EndTurnInputData;
@@ -19,76 +21,76 @@ import org.junit.jupiter.api.Test;
 /** Each controller turns a click into the input data for its use case. */
 class ControllersTest {
 
-    @Test
-    void startGameControllerPassesNamesAndCity() {
-        List<StartGameInputData> received = new ArrayList<>();
-        StartGameInputBoundary boundary = received::add;
+  @Test
+  void startGameControllerPassesNamesAndCity() {
+    List<StartGameInputData> received = new ArrayList<>();
+    StartGameInputBoundary boundary = received::add;
 
-        new StartGameController(boundary).startGame(List.of("Ann", "Bob"), "Toronto");
+    new StartGameController(boundary).startGame(List.of("Ann", "Bob"), "Toronto");
 
-        assertEquals(1, received.size());
-        assertEquals(List.of("Ann", "Bob"), received.get(0).playerNames());
-        assertEquals("Toronto", received.get(0).cityName());
-    }
+    assertEquals(1, received.size());
+    assertEquals(List.of("Ann", "Bob"), received.get(0).playerNames());
+    assertEquals("Toronto", received.get(0).cityName());
+  }
 
-    @Test
-    void startGameControllerPassesAMissingCityOn() {
-        List<StartGameInputData> received = new ArrayList<>();
-        new StartGameController(received::add).startGame(List.of("Ann", "Bob"), null);
-        assertNull(received.get(0).cityName());
-    }
+  @Test
+  void startGameControllerPassesMissingCityOn() {
+    List<StartGameInputData> received = new ArrayList<>();
+    new StartGameController(received::add).startGame(List.of("Ann", "Bob"), null);
+    assertNull(received.get(0).cityName());
+  }
 
-    @Test
-    void placeInitialControllerPassesTheClickedId() {
-        List<PlaceInitialInputData> received = new ArrayList<>();
-        PlaceInitialInputBoundary boundary = received::add;
+  @Test
+  void placeInitialControllerPassesTheClickedId() {
+    List<PlaceInitialInputData> received = new ArrayList<>();
+    PlaceInitialInputBoundary boundary = received::add;
 
-        PlaceInitialController controller = new PlaceInitialController(boundary);
-        controller.place(17);
-        controller.place(0);
+    PlaceInitialController controller = new PlaceInitialController(boundary);
+    controller.place(17);
+    controller.place(0);
 
-        assertEquals(List.of(new PlaceInitialInputData(17), new PlaceInitialInputData(0)), received);
-    }
+    assertEquals(List.of(new PlaceInitialInputData(17), new PlaceInitialInputData(0)), received);
+  }
 
-    @Test
-    void endTurnControllerCallsTheUseCase() {
-        List<EndTurnInputData> received = new ArrayList<>();
-        EndTurnInputBoundary boundary = received::add;
+  @Test
+  void endTurnControllerCallsTheUseCase() {
+    List<EndTurnInputData> received = new ArrayList<>();
+    EndTurnInputBoundary boundary = received::add;
 
-        new EndTurnController(boundary).endTurn();
+    new EndTurnController(boundary).endTurn();
 
-        assertEquals(1, received.size());
-    }
+    assertEquals(1, received.size());
+  }
 
-    @Test
-    void rollDiceControllerCallsTheUseCaseEachTimeItIsPressed() {
-        List<RollDiceInputData> received = new ArrayList<>();
-        RollDiceInputBoundary boundary = received::add;
+  @Test
+  void rollDiceControllerCallsTheUseCaseEachTimeItIsPressed() {
+    List<RollDiceInputData> received = new ArrayList<>();
+    RollDiceInputBoundary boundary = received::add;
 
-        RollDiceController controller = new RollDiceController(boundary);
-        controller.rollDice();
-        assertEquals(1, received.size());
+    RollDiceController controller = new RollDiceController(boundary);
+    controller.rollDice();
+    assertEquals(1, received.size());
 
-        controller.rollDice();
-        assertEquals(List.of(new RollDiceInputData(), new RollDiceInputData()), received);
-    }
+    controller.rollDice();
+    assertEquals(List.of(new RollDiceInputData(), new RollDiceInputData()), received);
+  }
 
-    @Test
-    void restartControllerCallsTheUseCase() {
-        List<RestartGameInputData> received = new ArrayList<>();
-        RestartGameInputBoundary boundary = received::add;
+  @Test
+  void restartControllerCallsTheUseCase() {
+    List<RestartGameInputData> received = new ArrayList<>();
+    RestartGameInputBoundary boundary = received::add;
 
-        new RestartGameController(boundary).returnToMenu();
+    new RestartGameController(boundary).returnToMenu();
 
-        assertEquals(List.of(new RestartGameInputData()), received);
-    }
+    assertEquals(List.of(new RestartGameInputData()), received);
+  }
 
-    @Test
-    void controllersRejectANullUseCase() {
-        assertThrows(NullPointerException.class, () -> new StartGameController(null));
-        assertThrows(NullPointerException.class, () -> new PlaceInitialController(null));
-        assertThrows(NullPointerException.class, () -> new EndTurnController(null));
-        assertThrows(NullPointerException.class, () -> new RollDiceController(null));
-        assertThrows(NullPointerException.class, () -> new RestartGameController(null));
-    }
+  @Test
+  void controllersRejectNullUseCase() {
+    assertThrows(NullPointerException.class, () -> new StartGameController(null));
+    assertThrows(NullPointerException.class, () -> new PlaceInitialController(null));
+    assertThrows(NullPointerException.class, () -> new EndTurnController(null));
+    assertThrows(NullPointerException.class, () -> new RollDiceController(null));
+    assertThrows(NullPointerException.class, () -> new RestartGameController(null));
+  }
 }

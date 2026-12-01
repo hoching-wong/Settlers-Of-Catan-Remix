@@ -35,12 +35,12 @@ class LongestRoadCalculatorTest {
   private Edge link(int firstId, int secondId) {
     String key = Math.min(firstId, secondId) + "-" + Math.max(firstId, secondId);
     return edges.computeIfAbsent(
-            key,
-            ignored -> {
-              Edge edge = new Edge(edgeList.size(), vertex(firstId), vertex(secondId));
-              edgeList.add(edge);
-              return edge;
-            });
+        key,
+        ignored -> {
+          Edge edge = new Edge(edgeList.size(), vertex(firstId), vertex(secondId));
+          edgeList.add(edge);
+          return edge;
+        });
   }
 
   /** Places roads along consecutive vertex IDs, for example {@code path(ann, 0, 1, 2)}. */
@@ -309,17 +309,13 @@ class LongestRoadCalculatorTest {
   @Test
   void argumentsMustNotBeNull() {
     assertThrows(
-            NullPointerException.class,
-            () -> LongestRoadCalculator.longestRoadOf(null, board()));
+        NullPointerException.class, () -> LongestRoadCalculator.longestRoadOf(null, board()));
+    assertThrows(NullPointerException.class, () -> LongestRoadCalculator.longestRoadOf(ann, null));
     assertThrows(
-            NullPointerException.class,
-            () -> LongestRoadCalculator.longestRoadOf(ann, null));
+        NullPointerException.class, () -> LongestRoadCalculator.findHolder(null, board(), null));
     assertThrows(
-            NullPointerException.class,
-            () -> LongestRoadCalculator.findHolder(null, board(), null));
-    assertThrows(
-            NullPointerException.class,
-            () -> LongestRoadCalculator.findHolder(List.of(ann), null, null));
+        NullPointerException.class,
+        () -> LongestRoadCalculator.findHolder(List.of(ann), null, null));
   }
 
   @Test
@@ -382,9 +378,8 @@ class LongestRoadCalculatorTest {
       standard.placeRoad(e, new Road(ann, e));
     }
     int length =
-            assertTimeoutPreemptively(
-                    Duration.ofSeconds(20),
-                    () -> LongestRoadCalculator.longestRoadOf(ann, standard));
+        assertTimeoutPreemptively(
+            Duration.ofSeconds(20), () -> LongestRoadCalculator.longestRoadOf(ann, standard));
 
     assertTrue(length >= 5 && length <= owned.size());
   }
@@ -589,8 +584,7 @@ class LongestRoadCalculatorTest {
     Board board = board();
 
     assertThrows(
-            NullPointerException.class,
-            () -> LongestRoadCalculator.findHolder(players, board, null));
+        NullPointerException.class, () -> LongestRoadCalculator.findHolder(players, board, null));
   }
 
   @Test

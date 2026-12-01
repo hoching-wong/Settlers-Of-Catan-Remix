@@ -368,10 +368,11 @@ public class AppBuilder {
    * @return the executor service
    */
   private static ExecutorService daemonExecutor() {
-    return Executors.newSingleThreadExecutor(task -> {
-      Thread thread = new Thread(task, "start-game");
-      thread.setDaemon(true);
-      return thread;
-    });
+    return Executors.newSingleThreadExecutor(
+        task -> {
+          Thread thread = new Thread(task, "start-game");
+          thread.setDaemon(true);
+          return thread;
+        });
   }
 }

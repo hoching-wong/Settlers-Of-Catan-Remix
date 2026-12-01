@@ -5,5 +5,4 @@ package catan.usecase.placeinitial;
  *
  * @param locationId a vertex id when a settlement is expected, an edge id when a road is expected
  */
-public record PlaceInitialInputData(int locationId) {
-}
+public record PlaceInitialInputData(int locationId) {}

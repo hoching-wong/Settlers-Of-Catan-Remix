@@ -1,6 +1,10 @@
 package catan.usecase.restartgame;
 
-import static org.junit.jupiter.api.Assertions.*;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.junit.jupiter.api.Assertions.assertSame;
+import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import catan.entity.BoardFactory;
 import catan.entity.City;
@@ -17,144 +21,151 @@ import org.junit.jupiter.api.Test;
 
 class RestartGameInteractorTest {
 
-    // ---- fakes ----
+  // ---- fakes ----
 
-    private static class FakeGameRepository implements GameRepository {
-        Game game;
-        int clears;
+  private static class FakeGameRepository implements GameRepository {
+    Game game;
+    int clears;
 
-        @Override
-        public void save(Game game) {
-            this.game = game;
-        }
-
-        @Override
-        public Game get() {
-            return game;
-        }
-
-        @Override
-        public void clear() {
-            game = null;
-            clears++;
-        }
+    @Override
+    public void save(Game game) {
+      this.game = game;
     }
 
-    private static class RecordingPresenter implements RestartGameOutputBoundary {
-        final List<RestartGameOutputData> menus = new ArrayList<>();
-        final List<String> errors = new ArrayList<>();
-
-        @Override
-        public void presentReturnedToMenu(RestartGameOutputData outputData) {
-            menus.add(outputData);
-        }
-
-        @Override
-        public void presentError(String message) {
-            errors.add(message);
-        }
+    @Override
+    public Game get() {
+      return game;
     }
 
-    private final FakeGameRepository repository = new FakeGameRepository();
-    private final RecordingPresenter presenter = new RecordingPresenter();
-    private final RestartGameInteractor interactor = new RestartGameInteractor(repository, presenter);
+    @Override
+    public void clear() {
+      game = null;
+      clears++;
+    }
+  }
 
-    private Game newGame() {
-        Game game = new Game(BoardFactory.createStandardBoard(new Random(1)),
-                List.of(new Player("Ann"), new Player("Bob")), WeatherData.none(), new Dice(new Random(1)));
-        game.startGame();
-        repository.save(game);
-        return game;
+  private static class RecordingPresenter implements RestartGameOutputBoundary {
+    final List<RestartGameOutputData> menus = new ArrayList<>();
+    final List<String> errors = new ArrayList<>();
+
+    @Override
+    public void presentReturnedToMenu(RestartGameOutputData outputData) {
+      menus.add(outputData);
     }
 
-    /** Plays a game to the end by giving the player to move enough cities. */
-    private Game finishedGame() {
-        Game game = newGame();
-        // skip setup by driving it through the entity API
-        while (game.getPhase() == catan.entity.GamePhase.SETUP) {
-            Player p = game.getCurrentPlayer();
-            Vertex spot = game.getBoard().getVertices().stream()
-                    .filter(v -> game.getBoard().isValidSettlementLocation(v, p, true))
-                    .findFirst().orElseThrow();
-            game.getBoard().placeBuilding(spot, new catan.entity.Settlement(p, spot));
-            game.setLastPlacedSettlement(spot);
-            game.advanceSetup();
-            var road = spot.getAdjacentEdges().get(0);
-            game.getBoard().placeRoad(road, new catan.entity.Road(p, road));
-            game.advanceSetup();
-        }
-        Player p = game.getCurrentPlayer();
-        for (int i = 0; i < 4; i++) {
-            p.addBuilding(new City(p, new Vertex(1000 + i)));
-        }
-        assertTrue(game.checkVictory());
-        return game;
+    @Override
+    public void presentError(String message) {
+      errors.add(message);
     }
+  }
 
-    private void restart() {
-        interactor.restartGame(new RestartGameInputData());
+  private final FakeGameRepository repository = new FakeGameRepository();
+  private final RecordingPresenter presenter = new RecordingPresenter();
+  private final RestartGameInteractor interactor = new RestartGameInteractor(repository, presenter);
+
+  private Game newGame() {
+    Game game =
+        new Game(
+            BoardFactory.createStandardBoard(new Random(1)),
+            List.of(new Player("Ann"), new Player("Bob")),
+            WeatherData.none(),
+            new Dice(new Random(1)));
+    game.startGame();
+    repository.save(game);
+    return game;
+  }
+
+  /** Plays a game to the end by giving the player to move enough cities. */
+  private Game finishedGame() {
+    Game game = newGame();
+    // skip setup by driving it through the entity API
+    while (game.getPhase() == catan.entity.GamePhase.SETUP) {
+      Player p = game.getCurrentPlayer();
+      Vertex spot =
+          game.getBoard().getVertices().stream()
+              .filter(v -> game.getBoard().isValidSettlementLocation(v, p, true))
+              .findFirst()
+              .orElseThrow();
+      game.getBoard().placeBuilding(spot, new catan.entity.Settlement(p, spot));
+      game.setLastPlacedSettlement(spot);
+      game.advanceSetup();
+      var road = spot.getAdjacentEdges().get(0);
+      game.getBoard().placeRoad(road, new catan.entity.Road(p, road));
+      game.advanceSetup();
     }
-
-    // ---- success ----
-
-    @Test
-    void clearsTheFinishedGameAndReturnsToTheMenu() {
-        finishedGame();
-        restart();
-
-        assertTrue(presenter.errors.isEmpty());
-        assertNull(repository.get());
-        assertEquals(1, repository.clears);
-        assertEquals(List.of(new RestartGameOutputData()), presenter.menus);
+    Player p = game.getCurrentPlayer();
+    for (int i = 0; i < 4; i++) {
+      p.addBuilding(new City(p, new Vertex(1000 + i)));
     }
+    assertTrue(game.checkVictory());
+    return game;
+  }
 
-    @Test
-    void theResultIsStillAvailableBeforeLeaving() {
-        Game game = finishedGame();
-        GameResult result = GameResult.from(game);
-        restart();
-        assertEquals(game.getWinner().getName(), result.winnerName());
-        assertEquals(2, result.scores().size());
-    }
+  private void restart() {
+    interactor.restartGame(new RestartGameInputData());
+  }
 
-    // ---- refusals ----
+  // ---- success ----
 
-    @Test
-    void noGameToLeave() {
-        restart();
-        assertEquals(List.of("No game is in progress."), presenter.errors);
-        assertTrue(presenter.menus.isEmpty());
-        assertEquals(0, repository.clears);
-    }
+  @Test
+  void clearsTheFinishedGameAndReturnsToTheMenu() {
+    finishedGame();
+    restart();
 
-    @Test
-    void aGameStillInProgressIsKept() {
-        Game game = newGame();
-        restart();
-        restart();
+    assertTrue(presenter.errors.isEmpty());
+    assertNull(repository.get());
+    assertEquals(1, repository.clears);
+    assertEquals(List.of(new RestartGameOutputData()), presenter.menus);
+  }
 
-        assertEquals(List.of("The game is not over yet.", "The game is not over yet."), presenter.errors);
-        assertTrue(presenter.menus.isEmpty());
-        assertSame(game, repository.get());
-        assertEquals(0, repository.clears);
-    }
+  @Test
+  void theResultIsStillAvailableBeforeLeaving() {
+    Game game = finishedGame();
+    GameResult result = GameResult.from(game);
+    restart();
+    assertEquals(game.getWinner().getName(), result.winnerName());
+    assertEquals(2, result.scores().size());
+  }
 
-    @Test
-    void leavingTwiceOnlyWorksOnce() {
-        finishedGame();
-        restart();
-        restart();
-        assertEquals(1, presenter.menus.size());
-        assertEquals(List.of("No game is in progress."), presenter.errors);
-        assertEquals(1, repository.clears);
-    }
+  // ---- refusals ----
 
-    // ---- construction ----
+  @Test
+  void noGameToLeave() {
+    restart();
+    assertEquals(List.of("No game is in progress."), presenter.errors);
+    assertTrue(presenter.menus.isEmpty());
+    assertEquals(0, repository.clears);
+  }
 
-    @Test
-    void constructorAndInputRejectNulls() {
-        assertThrows(NullPointerException.class, () -> new RestartGameInteractor(null, presenter));
-        assertThrows(NullPointerException.class, () -> new RestartGameInteractor(repository, null));
-        assertThrows(NullPointerException.class, () -> interactor.restartGame(null));
-    }
+  @Test
+  void gameStillInProgressIsKept() {
+    final Game game = newGame();
+    restart();
+    restart();
+
+    assertEquals(
+        List.of("The game is not over yet.", "The game is not over yet."), presenter.errors);
+    assertTrue(presenter.menus.isEmpty());
+    assertSame(game, repository.get());
+    assertEquals(0, repository.clears);
+  }
+
+  @Test
+  void leavingTwiceOnlyWorksOnce() {
+    finishedGame();
+    restart();
+    restart();
+    assertEquals(1, presenter.menus.size());
+    assertEquals(List.of("No game is in progress."), presenter.errors);
+    assertEquals(1, repository.clears);
+  }
+
+  // ---- construction ----
+
+  @Test
+  void constructorAndInputRejectNulls() {
+    assertThrows(NullPointerException.class, () -> new RestartGameInteractor(null, presenter));
+    assertThrows(NullPointerException.class, () -> new RestartGameInteractor(repository, null));
+    assertThrows(NullPointerException.class, () -> interactor.restartGame(null));
+  }
 }
