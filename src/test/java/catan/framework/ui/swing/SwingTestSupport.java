@@ -6,11 +6,11 @@ import java.lang.reflect.InvocationTargetException;
 import javax.swing.SwingUtilities;
 
 /** Helpers for tests that drive Swing components without showing a window. */
-final class SwingTestSupport {
+public final class SwingTestSupport {
   private SwingTestSupport() {}
 
   /** The component with this name below root, or null. */
-  static <T extends Component> T find(Container root, String name, Class<T> type) {
+  public static <T extends Component> T find(Container root, String name, Class<T> type) {
     for (Component c : root.getComponents()) {
       if (name.equals(c.getName()) && type.isInstance(c)) {
         return type.cast(c);
@@ -26,7 +26,7 @@ final class SwingTestSupport {
   }
 
   /** Waits for everything already queued on the Swing thread. */
-  static void flush() {
+  public static void flush() {
     try {
       SwingUtilities.invokeAndWait(() -> {});
     } catch (InterruptedException | InvocationTargetException e) {

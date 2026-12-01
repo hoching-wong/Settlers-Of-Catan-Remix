@@ -286,6 +286,17 @@ class BoardPlacementTest {
   }
 
   @Test
+  void upgradeRejectsVertexNotOnBoard() {
+    Vertex foreign = new Vertex(0);
+    Settlement settlement = new Settlement(ann, foreign);
+    foreign.setBuilding(settlement);
+
+    assertThrows(
+        IllegalArgumentException.class, () -> board.upgradeToCity(foreign, new City(ann, foreign)));
+    assertSame(settlement, foreign.getBuilding());
+  }
+
+  @Test
   void upgradeRejectsMismatchedLocation() {
     settle(ann, path.get(0));
     assertThrows(

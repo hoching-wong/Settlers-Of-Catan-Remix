@@ -19,12 +19,6 @@ public class StartGamePresenter implements StartGameOutputBoundary {
   private final LongestRoadViewModel longestRoadViewModel;
   private final Runnable refreshGameStatus;
 
-  /** For a screen without a board view. */
-  public StartGamePresenter(
-      StartMenuViewModel startMenu, GameViewModel game, ViewManagerModel viewManager) {
-    this(startMenu, game, viewManager, new BoardViewModel());
-  }
-
   /**
    * Creates the presenter and also resets the board view model at game start.
    *
@@ -45,26 +39,6 @@ public class StartGamePresenter implements StartGameOutputBoundary {
       ViewManagerModel viewManager,
       LongestRoadViewModel longestRoadViewModel) {
     this(startMenu, game, viewManager, new BoardViewModel(), longestRoadViewModel, () -> {});
-  }
-
-  /** Creates the presenter with a board view and a Longest Road display. */
-  public StartGamePresenter(
-      StartMenuViewModel startMenu,
-      GameViewModel game,
-      ViewManagerModel viewManager,
-      BoardViewModel board,
-      LongestRoadViewModel longestRoadViewModel) {
-    this(startMenu, game, viewManager, board, longestRoadViewModel, () -> {});
-  }
-
-  /** Creates the presenter and also refreshes the game status panel at game start. */
-  public StartGamePresenter(
-      StartMenuViewModel startMenu,
-      GameViewModel game,
-      ViewManagerModel viewManager,
-      BoardViewModel board,
-      Runnable refreshGameStatus) {
-    this(startMenu, game, viewManager, board, new LongestRoadViewModel(), refreshGameStatus);
   }
 
   /** Creates the presenter with every view model it updates. */
