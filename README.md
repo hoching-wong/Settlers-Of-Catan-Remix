@@ -931,6 +931,12 @@ Only the current player can exchange resources. Resource exchanges are not allow
 2. Click **Back to Main Menu** to return to the start menu
 3. Set up a new game by selecting the number of players, entering player names, and selecting a city
 
+### Quitting the Program
+
+1. Click **Quit** in the top-right corner. It is shown on every screen
+2. During a game, confirm with **Yes** when asked "A game is in progress. Quit anyway?", or choose **No** to keep playing
+3. On the main menu and the Game Over screen, the program closes straight away
+
 ### Viewing the Leaderboard
 
 1. Click **Leaderboard** on the main menu
