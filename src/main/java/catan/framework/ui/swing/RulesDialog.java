@@ -34,7 +34,7 @@ public class RulesDialog extends JDialog {
 
       BUILDING
       - Road: 1 Lumber + 1 Brick. It must connect to your roads or buildings.
-      - Settlement: 1 Lumber + 1 Brick + 1 Wool + 1 Grain. It must touch your road.
+      - Settlement: 1 Lumber + 1 Brick + 1 Grain + 1 Wool. It must touch your road.
       - City: 2 Grain + 3 Ore. Upgrades one of your own settlements.
       - A settlement or city must be at least 2 edges from every other one,
         whoever owns it.
@@ -45,10 +45,17 @@ public class RulesDialog extends JDialog {
       - The bonus doubles only that resource, and only when its tile is rolled.
       - If the weather cannot be loaded, production is normal.
 
+      RESOURCE SHOP
+      - On your turn, after rolling, trade 4 of one resource for 1 of a different resource.
+      - You can trade as many times as you can afford. Weather does not change the rate.
+      - Only the current player can trade, and not during setup or after the game ends.
+
       LONGEST ROAD
-      - The first player with an unbroken road of at least 5 segments gets 2 points.
-      - A longer road takes the bonus away. A tie keeps it with the current holder.
-      - An opponent's settlement or city breaks a road.
+      - You need an unbroken road of at least 5 segments to get the bonus of 2 points.
+      - Each road segment counts once. An opponent's settlement or city breaks a road.
+      - A strictly longer road takes the bonus. A tie keeps it with the current holder.
+      - If players tie for the longest road and none of them holds it, nobody gets it.
+      - If nobody has a road of at least 5 segments, nobody holds the bonus.
 
       WINNING
       - Settlement = 1 point, city = 2 points, Longest Road = 2 points.

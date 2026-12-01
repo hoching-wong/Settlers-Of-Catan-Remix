@@ -934,7 +934,7 @@ Only the current player can exchange resources. Resource exchanges are not allow
 ### Reading the Rules
 
 1. Click **Rules** on the main menu
-2. Scroll through a short summary of the game rules: setup, a turn, building costs, the weather bonus, Longest Road and winning
+2. Scroll through a short summary of the game rules: setup, a turn, building costs, the weather bonus, the Resource Shop, Longest Road and winning
 3. Click **Close** to return to the main menu
 
 ### Viewing the Leaderboard
