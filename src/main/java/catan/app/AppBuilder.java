@@ -12,6 +12,8 @@ import catan.framework.ui.swing.GameView;
 import catan.framework.ui.swing.InitialPlacementClickListener;
 import catan.framework.ui.swing.LeaderboardDialog;
 import catan.framework.ui.swing.LeaderboardPanel;
+import catan.framework.ui.swing.ResourceShopDialog;
+import catan.framework.ui.swing.ResourceShopPanel;
 import catan.framework.ui.swing.ScreenSwitcher;
 import catan.framework.ui.swing.StartMenuView;
 import catan.framework.weather.OpenMeteoWeatherDataAccessObject;
@@ -20,6 +22,7 @@ import catan.interfaceadapter.controller.EndTurnController;
 import catan.interfaceadapter.controller.GenerateBoardController;
 import catan.interfaceadapter.controller.LeaderboardController;
 import catan.interfaceadapter.controller.PlaceInitialController;
+import catan.interfaceadapter.controller.ResourceShopController;
 import catan.interfaceadapter.controller.RestartGameController;
 import catan.interfaceadapter.controller.RollDiceController;
 import catan.interfaceadapter.controller.SelectStructureController;
@@ -33,6 +36,7 @@ import catan.interfaceadapter.presenter.LeaderboardPresenter;
 import catan.interfaceadapter.presenter.LongestRoadPresenter;
 import catan.interfaceadapter.presenter.PlaceInitialPresenter;
 import catan.interfaceadapter.presenter.RecordWinPresenter;
+import catan.interfaceadapter.presenter.ResourceShopPresenter;
 import catan.interfaceadapter.presenter.RestartGamePresenter;
 import catan.interfaceadapter.presenter.RollDicePresenter;
 import catan.interfaceadapter.presenter.SelectStructurePresenter;
@@ -44,6 +48,7 @@ import catan.interfaceadapter.viewmodel.GameStatusViewModel;
 import catan.interfaceadapter.viewmodel.GameViewModel;
 import catan.interfaceadapter.viewmodel.LeaderboardViewModel;
 import catan.interfaceadapter.viewmodel.LongestRoadViewModel;
+import catan.interfaceadapter.viewmodel.ResourceShopViewModel;
 import catan.interfaceadapter.viewmodel.StartMenuViewModel;
 import catan.interfaceadapter.viewmodel.ViewManagerModel;
 import catan.usecase.build.BuildInteractor;
@@ -57,6 +62,7 @@ import catan.usecase.port.BoardRepository;
 import catan.usecase.port.GameRepository;
 import catan.usecase.port.WinRecordRepository;
 import catan.usecase.recordwin.RecordWinInteractor;
+import catan.usecase.resourceshop.ResourceShopInteractor;
 import catan.usecase.restartgame.RestartGameInteractor;
 import catan.usecase.rolldice.RollDiceInteractor;
 import catan.usecase.selectstructure.SelectStructureInteractor;
@@ -77,282 +83,295 @@ import java.util.function.BiConsumer;
 import javax.swing.JFrame;
 
 /**
- * The only place where the concrete classes are created and
- * connected to each other. Everything else depends on interfaces.
+ * The only place where the concrete classes are created and connected to each other. Everything
+ * else depends on interfaces.
  */
 public class AppBuilder {
 
-    private final Random random;
-    private final WeatherDataAccessInterface weatherDataAccessObject;
-    private final GameRepository gameRepository;
-    private final WinRecordRepository winRecordRepository;
-    private final Executor backgroundExecutor;
-    private final System.Logger logger = System.getLogger("catan");
-    private BiConsumer<Window, LeaderboardPanel> leaderboardOpener =
-            (window, panel) -> new LeaderboardDialog(window, panel).open();
+  private final Random random;
+  private final WeatherDataAccessInterface weatherDataAccessObject;
+  private final GameRepository gameRepository;
+  private final WinRecordRepository winRecordRepository;
+  private final Executor backgroundExecutor;
+  private final System.Logger logger = System.getLogger("catan");
+  private BiConsumer<Window, LeaderboardPanel> leaderboardOpener =
+      (window, panel) -> new LeaderboardDialog(window, panel).open();
+  private BiConsumer<Window, ResourceShopPanel> resourceShopOpener =
+      (window, panel) -> new ResourceShopDialog(window, panel).open();
 
-    private GameView gameView;
-    private BoardViewModel boardViewModel;
-    private PlaceInitialController placeInitialController;
-    private LongestRoadViewModel longestRoadViewModel;
-    private GameOverPresenter gameOverPresenter;
+  private GameView gameView;
+  private BoardViewModel boardViewModel;
+  private PlaceInitialController placeInitialController;
+  private LongestRoadViewModel longestRoadViewModel;
+  private GameOverPresenter gameOverPresenter;
 
-    /**
-     * Creates the application with the Open-Meteo weather service.
-     */
-    public AppBuilder() {
-        this(new Random(), new OpenMeteoWeatherDataAccessObject(),
-                new InMemoryGameRepository(),
-                new JsonFileWinRecordRepository(Path.of("data", "game_stats.json")), daemonExecutor());
-    }
+  /** Creates the application with the Open-Meteo weather service. */
+  public AppBuilder() {
+    this(
+        new Random(),
+        new OpenMeteoWeatherDataAccessObject(),
+        new InMemoryGameRepository(),
+        new JsonFileWinRecordRepository(Path.of("data", "game_stats.json")),
+        daemonExecutor());
+  }
 
-    /**
-     * Creates the application with configurable dependencies.
-     *
-     * @param random the random number generator
-     * @param weatherDataAccessObject the weather data access object
-     * @param gameRepository the game repository
-     * @param winRecordRepository where the win records are kept
-     * @param backgroundExecutor the background executor
-     */
-    public AppBuilder(
-            Random random,
-            WeatherDataAccessInterface weatherDataAccessObject,
-            GameRepository gameRepository,
-            WinRecordRepository winRecordRepository,
-            Executor backgroundExecutor) {
+  /**
+   * Creates the application with configurable dependencies.
+   *
+   * @param random the random number generator
+   * @param weatherDataAccessObject the weather data access object
+   * @param gameRepository the game repository
+   * @param winRecordRepository where the win records are kept
+   * @param backgroundExecutor the background executor
+   */
+  public AppBuilder(
+      Random random,
+      WeatherDataAccessInterface weatherDataAccessObject,
+      GameRepository gameRepository,
+      WinRecordRepository winRecordRepository,
+      Executor backgroundExecutor) {
 
-        this.random = Objects.requireNonNull(random, "random");
-        this.weatherDataAccessObject = Objects.requireNonNull(
-                weatherDataAccessObject, "weatherDataAccessObject");
-        this.gameRepository = Objects.requireNonNull(
-                gameRepository, "gameRepository");
-        this.winRecordRepository = Objects.requireNonNull(
-                winRecordRepository, "winRecordRepository");
-        this.backgroundExecutor = Objects.requireNonNull(
-                backgroundExecutor, "backgroundExecutor");
-    }
+    this.random = Objects.requireNonNull(random, "random");
+    this.weatherDataAccessObject =
+        Objects.requireNonNull(weatherDataAccessObject, "weatherDataAccessObject");
+    this.gameRepository = Objects.requireNonNull(gameRepository, "gameRepository");
+    this.winRecordRepository = Objects.requireNonNull(winRecordRepository, "winRecordRepository");
+    this.backgroundExecutor = Objects.requireNonNull(backgroundExecutor, "backgroundExecutor");
+  }
 
-    /**
-     * Changes how the leaderboard dialog is opened. Call it before {@link #buildScreens()}. Tests
-     * use it because a modal dialog would wait for a player to close it.
-     */
-    void setLeaderboardOpener(BiConsumer<Window, LeaderboardPanel> opener) {
-        this.leaderboardOpener = Objects.requireNonNull(opener, "opener");
-    }
+  /**
+   * Changes how the leaderboard dialog is opened. Call it before {@link #buildScreens()}. Tests use
+   * it because a modal dialog would wait for a player to close it.
+   */
+  void setLeaderboardOpener(BiConsumer<Window, LeaderboardPanel> opener) {
+    this.leaderboardOpener = Objects.requireNonNull(opener, "opener");
+  }
 
-    /**
-     * Creates every screen and connects the components.
-     *
-     * @return the screen switcher
-     */
-    public ScreenSwitcher buildScreens() {
-        StartMenuViewModel startMenu = new StartMenuViewModel(
-                CityLocation.defaults().stream()
-                        .map(CityLocation::getName)
-                        .toList());
+  /**
+   * Changes how the resource shop dialog is opened. Call before building the screens.
+   *
+   * @param opener the callback that displays the resource shop
+   */
+  void setResourceShopOpener(BiConsumer<Window, ResourceShopPanel> opener) {
+    this.resourceShopOpener = Objects.requireNonNull(opener, "opener");
+  }
 
-        GameViewModel game = new GameViewModel();
-        GameOverViewModel gameOver = new GameOverViewModel();
-        ViewManagerModel viewManager = new ViewManagerModel();
-        longestRoadViewModel = new LongestRoadViewModel();
-        boardViewModel = new BoardViewModel();
-        BoardRepository boardRepository = new InMemoryBoardRepository();
+  /**
+   * Creates every screen and connects the components.
+   *
+   * @return the screen switcher
+   */
+  public ScreenSwitcher buildScreens() {
+    StartMenuViewModel startMenu =
+        new StartMenuViewModel(
+            CityLocation.defaults().stream().map(CityLocation::getName).toList());
 
-        WeatherInputBoundary weatherInteractor =
-                new WeatherInteractor(weatherDataAccessObject);
+    GameViewModel game = new GameViewModel();
+    final GameOverViewModel gameOver = new GameOverViewModel();
+    ViewManagerModel viewManager = new ViewManagerModel();
+    longestRoadViewModel = new LongestRoadViewModel();
+    boardViewModel = new BoardViewModel();
+    BoardRepository boardRepository = new InMemoryBoardRepository();
 
-        // UC5: View Game Status.
-        GameStatusViewModel statusViewModel =
-                new GameStatusViewModel();
+    WeatherInputBoundary weatherInteractor = new WeatherInteractor(weatherDataAccessObject);
 
-        ViewGameStatusPresenter statusPresenter =
-                new ViewGameStatusPresenter(statusViewModel);
+    // UC5: View Game Status.
+    GameStatusViewModel statusViewModel = new GameStatusViewModel();
 
-        ViewGameStatusController statusController =
-                new ViewGameStatusController(
-                        new ViewGameStatusInteractor(
-                                gameRepository, statusPresenter));
+    ViewGameStatusPresenter statusPresenter = new ViewGameStatusPresenter(statusViewModel);
 
-        GameStatusPanel statusPanel =
-                new GameStatusPanel(statusViewModel, startMenu);
+    ViewGameStatusController statusController =
+        new ViewGameStatusController(new ViewGameStatusInteractor(gameRepository, statusPresenter));
 
-        // UC8: Start Game generates the board, and the game is then played on that same board.
-        GenerateBoardController generateBoard = new GenerateBoardController(new GenerateBoardInteractor(
-                gameRepository, boardRepository, new GenerateBoardPresenter(boardViewModel),
+    final GameStatusPanel statusPanel = new GameStatusPanel(statusViewModel, startMenu);
+
+    // UC10: Resource Shop.
+    ResourceShopViewModel resourceShopViewModel =
+        new ResourceShopViewModel(
+            ResourceShopInteractor.OFFERED_AMOUNT, ResourceShopInteractor.REQUESTED_AMOUNT);
+    ResourceShopController resourceShopController =
+        new ResourceShopController(
+            new ResourceShopInteractor(
+                gameRepository,
+                new ResourceShopPresenter(resourceShopViewModel, statusController::execute)));
+    final ResourceShopPanel resourceShopPanel =
+        new ResourceShopPanel(resourceShopController, resourceShopViewModel, statusViewModel);
+
+    // UC8: Start Game generates the board, and the game is then played on that same board.
+    GenerateBoardController generateBoard =
+        new GenerateBoardController(
+            new GenerateBoardInteractor(
+                gameRepository,
+                boardRepository,
+                new GenerateBoardPresenter(boardViewModel),
                 new BalancedLayoutStrategy()));
 
-        StartGameController startGame =
-                new StartGameController(
-                        new StartGameInteractor(
-                                gameRepository,
-                                weatherInteractor,
-                                new StartGamePresenter(
-                                        startMenu,
-                                        game,
-                                        viewManager,
-                                        boardViewModel,
-                                        longestRoadViewModel,
-                                        statusController::execute),
-                                random,
-                                boardRepository));
+    StartGameController startGame =
+        new StartGameController(
+            new StartGameInteractor(
+                gameRepository,
+                weatherInteractor,
+                new StartGamePresenter(
+                    startMenu,
+                    game,
+                    viewManager,
+                    boardViewModel,
+                    longestRoadViewModel,
+                    statusController::execute),
+                random,
+                boardRepository));
 
-        placeInitialController =
-                new PlaceInitialController(
-                        new PlaceInitialInteractor(
-                                gameRepository,
-                                new PlaceInitialPresenter(
-                                        game,
-                                        boardViewModel,
-                                        statusController::execute)));
+    placeInitialController =
+        new PlaceInitialController(
+            new PlaceInitialInteractor(
+                gameRepository,
+                new PlaceInitialPresenter(game, boardViewModel, statusController::execute)));
 
-        // UC1: the build menu highlights where a structure can go, and a click there builds it.
-        SelectStructureController selectStructure = new SelectStructureController(
-                new SelectStructureInteractor(gameRepository, new SelectStructurePresenter(boardViewModel)));
+    // UC1: the build menu highlights where a structure can go, and a click there builds it.
+    final SelectStructureController selectStructure =
+        new SelectStructureController(
+            new SelectStructureInteractor(
+                gameRepository, new SelectStructurePresenter(boardViewModel)));
 
-        LongestRoadInputBoundary longestRoadInteractor =
-                new LongestRoadInteractor();
+    LongestRoadInputBoundary longestRoadInteractor = new LongestRoadInteractor();
 
-        LongestRoadPresenter longestRoadPresenter =
-                new LongestRoadPresenter(longestRoadViewModel);
+    LongestRoadPresenter longestRoadPresenter = new LongestRoadPresenter(longestRoadViewModel);
 
-        BuildController build =
-                new BuildController(
-                        new BuildInteractor(
-                                gameRepository,
-                                new BuildPresenter(
-                                        boardViewModel,
-                                        longestRoadPresenter,
-                                        statusController::execute),
-                                longestRoadInteractor,
-                                new RecordWinInteractor(
-                                        winRecordRepository, new RecordWinPresenter(logger))));
+    final BuildController build =
+        new BuildController(
+            new BuildInteractor(
+                gameRepository,
+                new BuildPresenter(boardViewModel, longestRoadPresenter, statusController::execute),
+                longestRoadInteractor,
+                new RecordWinInteractor(winRecordRepository, new RecordWinPresenter(logger))));
 
-        // UC2: the Roll Dice button rolls for the current player and hands out the resources.
-        RollDiceController rollDice = new RollDiceController(
-                new RollDiceInteractor(gameRepository, new RollDicePresenter(game, statusController::execute)));
+    // UC2: the Roll Dice button rolls for the current player and hands out the resources.
+    final RollDiceController rollDice =
+        new RollDiceController(
+            new RollDiceInteractor(
+                gameRepository, new RollDicePresenter(game, statusController::execute)));
 
-        EndTurnController endTurn =
-                new EndTurnController(
-                        new EndTurnInteractor(
-                                gameRepository,
-                                new EndTurnPresenter(
-                                        game,
-                                        statusController::execute)));
+    final EndTurnController endTurn =
+        new EndTurnController(
+            new EndTurnInteractor(
+                gameRepository, new EndTurnPresenter(game, statusController::execute)));
 
-        RestartGameController restartGame = new RestartGameController(
-                new RestartGameInteractor(
-                        gameRepository,
-                        new RestartGamePresenter(
-                                startMenu, game, gameOver, viewManager)));
+    final RestartGameController restartGame =
+        new RestartGameController(
+            new RestartGameInteractor(
+                gameRepository, new RestartGamePresenter(startMenu, game, gameOver, viewManager)));
 
-        gameOverPresenter = new GameOverPresenter(gameOver, viewManager);
+    gameOverPresenter = new GameOverPresenter(gameOver, viewManager);
 
-        StartMenuView startMenuView = new StartMenuView(startMenu, startGame, backgroundExecutor);
-        startMenuView.setGenerateBoardController(generateBoard);
+    StartMenuView startMenuView = new StartMenuView(startMenu, startGame, backgroundExecutor);
+    startMenuView.setGenerateBoardController(generateBoard);
 
-        // US9: the leaderboard is loaded when its button is pressed, then shown in a dialog.
-        LeaderboardViewModel leaderboardViewModel = new LeaderboardViewModel();
-        LeaderboardPanel leaderboardPanel = new LeaderboardPanel(leaderboardViewModel);
-        LeaderboardController leaderboard = new LeaderboardController(
-                new LeaderboardInteractor(
-                        winRecordRepository, new LeaderboardPresenter(leaderboardViewModel, logger)));
-        startMenuView.setLeaderboard(leaderboard, window -> leaderboardOpener.accept(window, leaderboardPanel));
+    // US9: the leaderboard is loaded when its button is pressed, then shown in a dialog.
+    LeaderboardViewModel leaderboardViewModel = new LeaderboardViewModel();
+    LeaderboardPanel leaderboardPanel = new LeaderboardPanel(leaderboardViewModel);
+    LeaderboardController leaderboard =
+        new LeaderboardController(
+            new LeaderboardInteractor(
+                winRecordRepository, new LeaderboardPresenter(leaderboardViewModel, logger)));
+    startMenuView.setLeaderboard(
+        leaderboard, window -> leaderboardOpener.accept(window, leaderboardPanel));
 
-        BoardView boardView = new BoardView(boardViewModel);
-        boardView.setSelectStructureController(selectStructure);
-        boardView.setBuildController(build);
-        boardView.getBoardPanel().addClickListener(
-                new InitialPlacementClickListener(boardViewModel, placeInitialController));
+    BoardView boardView = new BoardView(boardViewModel);
+    boardView.setSelectStructureController(selectStructure);
+    boardView.setBuildController(build);
+    boardView
+        .getBoardPanel()
+        .addClickListener(
+            new InitialPlacementClickListener(boardViewModel, placeInitialController));
 
-        gameView = new GameView(game, endTurn, longestRoadViewModel);
-        gameView.setRollDiceController(rollDice);
-        gameView.setBoardComponent(boardView);
-        gameView.setGameStatusPanel(statusPanel);
+    gameView = new GameView(game, endTurn, longestRoadViewModel);
+    gameView.setRollDiceController(rollDice);
+    gameView.setBoardComponent(boardView);
+    gameView.setGameStatusPanel(statusPanel);
+    gameView.setResourceShopOpener(window -> resourceShopOpener.accept(window, resourceShopPanel));
 
-        GameOverView gameOverView = new GameOverView(gameOver, restartGame);
+    GameOverView gameOverView = new GameOverView(gameOver, restartGame);
 
-        return new ScreenSwitcher(viewManager, startMenuView, gameView, gameOverView);
+    return new ScreenSwitcher(viewManager, startMenuView, gameView, gameOverView);
+  }
+
+  /**
+   * Creates the application window.
+   *
+   * @return the application frame
+   */
+  public JFrame buildWindow() {
+    JFrame frame = new JFrame("Settlers of Catan Remix");
+    frame.setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
+    frame.setContentPane(buildScreens());
+    frame.setMinimumSize(new Dimension(720, 680));
+    frame.setPreferredSize(new Dimension(1000, 860));
+    frame.pack();
+    frame.setLocationRelativeTo(null);
+    return frame;
+  }
+
+  /**
+   * Returns the game view after the screens are built.
+   *
+   * @return the game view
+   */
+  public GameView getGameView() {
+    return requireBuilt(gameView);
+  }
+
+  /** What presenters that change the board update so the board view redraws. */
+  public BoardViewModel getBoardViewModel() {
+    return requireBuilt(boardViewModel);
+  }
+
+  /** What the board view calls when a vertex or edge is clicked during setup. */
+  public PlaceInitialController getPlaceInitialController() {
+    return requireBuilt(placeInitialController);
+  }
+
+  /**
+   * Returns the view model containing Longest Road information.
+   *
+   * @return the Longest Road view model
+   */
+  public LongestRoadViewModel getLongestRoadViewModel() {
+    return requireBuilt(longestRoadViewModel);
+  }
+
+  /**
+   * Returns the game over presenter.
+   *
+   * @return the game over presenter
+   */
+  public GameOverPresenter getGameOverPresenter() {
+    return requireBuilt(gameOverPresenter);
+  }
+
+  /**
+   * Ensures that a component has been initialized.
+   *
+   * @param part the component
+   * @param <T> the component type
+   * @return the initialized component
+   */
+  private static <T> T requireBuilt(T part) {
+    if (part == null) {
+      throw new IllegalStateException("Call buildScreens() first");
     }
+    return part;
+  }
 
-    /**
-     * Creates the application window.
-     *
-     * @return the application frame
-     */
-    public JFrame buildWindow() {
-        JFrame frame = new JFrame("Settlers of Catan Remix");
-        frame.setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
-        frame.setContentPane(buildScreens());
-        frame.setMinimumSize(new Dimension(720, 680));
-        frame.setPreferredSize(new Dimension(1000, 860));
-        frame.pack();
-        frame.setLocationRelativeTo(null);
-        return frame;
-    }
-
-    /**
-     * Returns the game view after the screens are built.
-     *
-     * @return the game view
-     */
-    public GameView getGameView() {
-        return requireBuilt(gameView);
-    }
-
-    /** What presenters that change the board update so the board view redraws. */
-    public BoardViewModel getBoardViewModel() {
-        return requireBuilt(boardViewModel);
-    }
-
-    /** What the board view calls when a vertex or edge is clicked during setup. */
-    public PlaceInitialController getPlaceInitialController() {
-        return requireBuilt(placeInitialController);
-    }
-
-    /**
-     * Returns the view model containing Longest Road information.
-     *
-     * @return the Longest Road view model
-     */
-    public LongestRoadViewModel getLongestRoadViewModel() {
-        return requireBuilt(longestRoadViewModel);
-    }
-
-    /**
-     * Returns the game over presenter.
-     *
-     * @return the game over presenter
-     */
-    public GameOverPresenter getGameOverPresenter() {
-        return requireBuilt(gameOverPresenter);
-    }
-
-    /**
-     * Ensures that a component has been initialized.
-     *
-     * @param part the component
-     * @param <T> the component type
-     * @return the initialized component
-     */
-    private static <T> T requireBuilt(T part) {
-        if (part == null) {
-            throw new IllegalStateException(
-                    "Call buildScreens() first");
-        }
-        return part;
-    }
-
-    /**
-     * Creates a single-threaded daemon executor.
-     *
-     * @return the executor service
-     */
-    private static ExecutorService daemonExecutor() {
-        return Executors.newSingleThreadExecutor(task -> {
-            Thread thread = new Thread(task, "start-game");
-            thread.setDaemon(true);
-            return thread;
-        });
-    }
+  /**
+   * Creates a single-threaded daemon executor.
+   *
+   * @return the executor service
+   */
+  private static ExecutorService daemonExecutor() {
+    return Executors.newSingleThreadExecutor(task -> {
+      Thread thread = new Thread(task, "start-game");
+      thread.setDaemon(true);
+      return thread;
+    });
+  }
 }

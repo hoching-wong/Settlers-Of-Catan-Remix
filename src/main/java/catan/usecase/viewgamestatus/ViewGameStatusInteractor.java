@@ -6,7 +6,7 @@ import catan.entity.ResourceType;
 import catan.entity.WeatherData;
 import catan.usecase.port.GameRepository;
 import java.util.ArrayList;
-import java.util.EnumMap;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
@@ -40,10 +40,10 @@ public class ViewGameStatusInteractor implements ViewGameStatusInputBoundary {
     List<ViewGameStatusOutputData.PlayerStatus> players = new ArrayList<>();
 
     for (Player player : game.getPlayers()) {
-      Map<ResourceType, Integer> resources = new EnumMap<>(ResourceType.class);
+      Map<String, Integer> resources = new HashMap<>();
 
       for (ResourceType type : ResourceType.values()) {
-        resources.put(type, player.getResources().getResourceCount(type));
+        resources.put(type.name(), player.getResources().getResourceCount(type));
       }
 
       players.add(
@@ -57,10 +57,18 @@ public class ViewGameStatusInteractor implements ViewGameStatusInputBoundary {
         new ViewGameStatusOutputData(
             players,
             game.getCurrentPlayer().getName(),
-            weather.getCondition(),
-            weather.getBonusResource(),
+            nameOrNull(weather.getCondition()),
+            nameOrNull(weather.getBonusResource()),
             weather.getMultiplier());
 
     presenter.prepareSuccessView(outputData);
+  }
+
+  /** Returns an enum name, preserving null for unavailable values. */
+  private static String nameOrNull(Enum<?> value) {
+    if (value == null) {
+      return null;
+    }
+    return value.name();
   }
 }

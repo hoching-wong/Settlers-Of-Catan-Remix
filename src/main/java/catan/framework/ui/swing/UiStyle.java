@@ -6,13 +6,27 @@ import java.awt.Dimension;
 import java.awt.Graphics;
 import java.awt.Graphics2D;
 import java.awt.RenderingHints;
+import java.util.Map;
 import javax.swing.JLabel;
 import javax.swing.JPanel;
 
 /** Shared Swing styling and icon drawing helpers for the overview panels. */
 final class UiStyle {
 
+  private static final Map<String, Color> RESOURCE_COLORS =
+      Map.of(
+          "LUMBER", new Color(0xE8F1DD),
+          "BRICK", new Color(0xF1D3C8),
+          "GRAIN", new Color(0xF8EAB6),
+          "WOOL", new Color(0xF0F1F2),
+          "ORE", new Color(0xE6DDF1));
+
   private UiStyle() {}
+
+  /** Returns the background colour for a resource, or null if it is unknown. */
+  static Color resourceColor(String resource) {
+    return RESOURCE_COLORS.get(resource);
+  }
 
   /** Applies a font style, size, and foreground colour. */
   static void styleLabel(JLabel label, Color colour, int style, float size) {

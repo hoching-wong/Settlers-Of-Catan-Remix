@@ -21,8 +21,6 @@ Our game also incorporates real-world weather conditions to influence resource p
 
 ---
 
----
-
 ## Game Rules
 
 ### 1. Game Setup
@@ -46,6 +44,7 @@ Our game also incorporates real-world weather conditions to influence resource p
 - At the beginning of each turn, the active player rolls 2 six-sided dice once
 - The sum of the 2 dice determines which tiles produce resources
 - After rolling the dice and collecting resources, the active player can build roads, settlements, or cities if they have sufficient resources and the selected locations are valid
+- The active player can exchange resources through the Resource Shop after rolling the dice
 - Once the active player ends their turn, the game proceeds to the next player
 
 ### 3. Resource Production
@@ -110,6 +109,17 @@ Our game also incorporates real-world weather conditions to influence resource p
 - The system records the winner's win in the persistent leaderboard
 - Players can select "Back to Main Menu" to return to the start menu and begin a new game
 
+### 8. Resource Shop
+- Players can exchange resources through the Resource Shop at a fixed 4:1 exchange rate
+- Only the current player can exchange resources
+- Players must complete the initial placement phase and roll the dice before exchanging resources
+- Players must exchange 4 resources of the same type for 1 resource of a different type
+- Players cannot exchange resources if they have insufficient resources
+- Players can perform multiple exchanges during their turn as long as they have sufficient resources
+- Weather bonuses do not affect the resource exchange rate
+- The resource inventory and Game Overview panel are updated immediately after each successful exchange
+- Resource exchanges are not allowed after the game ends
+
 ---
 
 ## User Stories
@@ -141,7 +151,11 @@ As a player, I want the game board to be randomly generated at the start of each
 ### User Story 9
 As a player, I want the ability to check a leaderboard in which player names and their total games won are permanently tracked and stored.
 
---
+### User Story 10
+As a player, I want to exchange resources through a resource shop so that I can obtain the resources I need to build structures and expand my civilization.
+
+---
+
 
 ## Use Cases
 
@@ -218,8 +232,8 @@ Main path:
 5. The system initializes a shared game board
 6. The system establishes the initial placement order using a snake order (forward order followed by reverse order), and each player places one settlement and one adjacent road during each placement turn. After a player places their second settlement, the system gives them 1 resource for each resource tile adjacent to it (the desert gives nothing).
 7. Once all players have placed two settlements and two roads, regular gameplay begins with Player 1, following the player order (P1 → P2 → P3 → P4, depending on the number of players).
-8. The system displays the game board and indicates which player's turn it is 
-9. Players take turns interacting with the same board 
+8. The system displays the game board and indicates which player's turn it is
+9. Players take turns interacting with the same board
 10. After a player's turn ends, the system switches control to the next player
 
 Alternate path:
@@ -230,7 +244,7 @@ Alternate path:
 
 Post-conditions:
 - A game with 2–4 players is successfully initialized
-- All players share the same game board 
+- All players share the same game board
 - The system tracks whose turn it is and switches turns accordingly
 
 ### Use Case 4
@@ -253,10 +267,10 @@ Main Path:
 8. The system displays the selected city, weather condition, and resource production bonus.
 
 Alternate Paths:
-3a. If the player has not selected a city, the system prompts the player to select one before starting the game.
-4a. If the weather information cannot be retrieved, the system continues without a weather bonus and indicates that weather information is unavailable.
-5a. If the weather condition has no associated resource production bonus, the system applies normal resource production.
-5b. If the weather information cannot be classified, the system continues with normal resource production.
+- 3a. If the player has not selected a city, the system prompts the player to select one before starting the game.
+- 4a. If the weather information cannot be retrieved, the system continues without a weather bonus and indicates that weather information is unavailable.
+- 5a. If the weather condition has no associated resource production bonus, the system applies normal resource production.
+- 5b. If the weather information cannot be classified, the system continues with normal resource production.
 
 Postconditions:
 - The selected city is recorded for display during the game.
@@ -278,7 +292,7 @@ Main Path:
 3. The system displays the quantity of each resource (Lumber, Brick, Wool, Grain, and Ore) in each player's inventory.
 4. The system indicates whose turn it is.
 5. The system displays the selected city, weather condition, and associated resource production bonus.
-6. The system updates the displayed information after initial placement, resource production, building structures, or ending a turn.
+6. The system updates the displayed information after initial placement, resource production, building structures, successful resource exchanges, or ending a turn.
 
 Alternate Paths:
 - 5a. If weather information is unavailable or unclassified, the system indicates that the weather is unavailable and that no bonus applies.
@@ -332,10 +346,10 @@ Preconditions:
 
 Main path:
 1. A player completes an action that increases their total victory points (e.g., building a settlement/city or securing Longest Road)
-2. The system recalculates the player's total victory points 
-3. The system checks whether the player's total victory points have reached or exceeded the winning threshold of 10 points 
-4. The system triggers the game-over sequence and stops further gameplay actions 
-5. The system displays a victory screen naming the winning player and showing final player scores and statistics 
+2. The system recalculates the player's total victory points
+3. The system checks whether the player's total victory points have reached or exceeded the winning threshold of 10 points
+4. The system triggers the game-over sequence and stops further gameplay actions
+5. The system displays a victory screen naming the winning player and showing final player scores and statistics
 6. The system offers options to restart a new game or exit to the main menu
 
 Alternate path:
@@ -348,7 +362,7 @@ Post conditions:
 - Option to restart the game or exit to main menu is displayed
 
 ### Use Case 8
-Primary actor: Player 
+Primary actor: Player
 Goal: Allows the system to generate a new randomized game board at the start of each new game
 Preconditions:
 - Players have completed the setup phase (entered names and selected a city)
@@ -407,6 +421,44 @@ Post conditions:
 - Unreadable stored data is set aside as a backup instead of being lost
 - Viewing the leaderboard never changes the stored data
 
+
+### Use Case 10
+Primary actor: Player
+
+Goal: Exchange surplus resources for another resource through the Resource Shop.
+
+Preconditions:
+- A game is in progress
+- The initial placement phase has been completed
+- The player is the current player
+- The player has rolled the dice during the current turn
+
+Main path:
+1. The player clicks the **Shop** button
+2. The system opens the Resource Shop dialog and displays the current player's resource inventory
+3. The player selects the resource they want to give
+4. The player selects a different resource they want to receive
+5. The player clicks **Exchange Resources**
+6. The system validates the selected resources and checks whether the player has sufficient resources
+7. The system deducts 4 units of the offered resource and adds 1 unit of the requested resource
+8. The system displays a success message and updates the resource inventory in both the Resource Shop and the Game Overview panel
+9. The player can perform another exchange or close the Resource Shop
+
+Alternate path:
+- 6a. If no game is in progress or the game has ended, the system displays an error message
+- 6b. If the initial placement phase has not been completed, the system displays an error message
+- 6c. If the player has not rolled the dice during the current turn, the system displays an error message
+- 6d. If either resource has not been selected, the system displays an error message
+- 6e. If the selected resources are of the same type, the system displays an error message
+- 6f. If the player has fewer than 4 units of the offered resource, the system displays an error message
+- In all unsuccessful exchanges, the players' resource inventories remain unchanged
+
+Post conditions:
+- The current player's resource inventory is updated after a successful exchange
+- The resource inventories of other players remain unchanged
+- The Resource Shop and Game Overview panel reflect the updated resource inventory
+- The current player retains control of the turn
+
 ---
 
 ## Minimal Viable Product (MVP)
@@ -416,7 +468,7 @@ Post conditions:
 | Alison Cai | Use Case 1, 8 |
 | Taito Sugiyama | Use Case 2, 9 |
 | James Wong | Use Case 3, 7 |
-| Chuqian Xiao | Use Case 4, 5, 6  |
+| Chuqian Xiao | Use Case 4, 5, 6, 10  |
 
 ---
 
@@ -669,7 +721,7 @@ BoardFactory only builds the geometry. What goes on each tile is decided by a Bo
 **Methods**
 - of(StructureType type) (returns the Map<ResourceType, Integer> cost)
 
-### Entity 17: HexCoordinate 
+### Entity 17: HexCoordinate
 **Instance variables**
 - int q
 - int r
@@ -808,8 +860,6 @@ The weather API integration is tested using a local HTTP server to verify succes
 
 ---
 
----
-
 ## Design Diagrams
 
 ### UML Class Diagram
@@ -827,7 +877,7 @@ The weather API integration is tested using a local HTTP server to verify succes
 - Java Development Kit (JDK 26)
 - IntelliJ IDEA
 - Maven (bundled with IntelliJ IDEA)
-- Internet connection (for downloading Maven dependencies and retrieving real-world weather data)
+- Internet connection (for downloading Maven dependencies and retrieving real-world weather data; gameplay can continue without weather data)
 
 ### Running the Game
 
@@ -854,11 +904,26 @@ The weather API integration is tested using a local HTTP server to verify succes
 
 1. Click **Roll Dice** at the beginning of your turn
 2. Receive resources based on the dice result and the weather-based production bonus
-3. Build roads, settlements, or cities if you have sufficient resources: select **Road**, **Settlement** or **City** from the Build menu above the board, then click one of the highlighted locations. Click **Cancel** to stop building
-4. View each player's victory points, resource inventory, the current player, the selected city, weather condition, and resource production bonus in the Game Overview panel
-5. View the current Longest Road holder, their road length, and the associated victory point bonus
-6. Click **End Turn** to pass the turn to the next player
-7. The first player to reach 10 victory points wins the game
+3. Click **Shop** to exchange resources if needed
+4. Build roads, settlements, or cities if you have sufficient resources: select **Road**, **Settlement** or **City** from the Build menu above the board, then click one of the highlighted locations. Click **Cancel** to stop building
+5. View each player's victory points, resource inventory, the current player, the selected city, weather condition, and resource production bonus in the Game Overview panel
+6. View the current Longest Road holder, their road length, and the associated victory point bonus
+7. Click **End Turn** to pass the turn to the next player
+8. The first player to reach 10 victory points wins the game
+
+### Using the Resource Shop
+
+1. Roll the dice during your turn
+2. Click **Shop** to open the Resource Shop dialog
+3. View your current resource inventory
+4. Select the resource you want to give
+5. Select a different resource you want to receive
+6. Click **Exchange Resources** to exchange 4 units of the offered resource for 1 unit of the requested resource
+7. View the updated resource inventory in both the Resource Shop and the Game Overview panel
+8. Perform additional exchanges if needed and if you have sufficient resources
+9. Close the dialog to return to the game
+
+Only the current player can exchange resources. Resource exchanges are not allowed during the initial placement phase, before rolling the dice, or after the game ends.
 
 ### Ending and Restarting the Game
 
@@ -875,13 +940,11 @@ The weather API integration is tested using a local HTTP server to verify succes
 
 An internet connection is required to retrieve real-world weather data when starting a new game. However, if the API request fails, returns invalid weather data, or the weather condition does not have an assigned bonus, the game continues with normal resource production.
 
-### Code Style
+---
+
+## Code Style
 
 The code follows the Google Java Style Guide and is checked with Checkstyle. The configuration is in `checkstyle/google_checks.xml`. To check the code in IntelliJ IDEA, install the **CheckStyle-IDEA** plugin, add `checkstyle/google_checks.xml` as a configuration in **Settings → Tools → Checkstyle**, and run it from the **CheckStyle** tab.
 
 
 ---
-
-## Notes
-
-[Any additional project information.]
