@@ -15,20 +15,24 @@ public class BuildPresenter implements BuildOutputBoundary {
   private final LongestRoadOutputBoundary longestRoadPresenter;
   private final Runnable refreshGameStatus;
 
+  /** Creates a presenter that only updates the board. */
   public BuildPresenter(BoardViewModel viewModel) {
     this(viewModel, outputData -> {}, () -> {});
   }
 
+  /** Creates a presenter that also refreshes the game status after each build. */
   public BuildPresenter(BoardViewModel viewModel,
               Runnable refreshGameStatus) {
     this(viewModel, outputData -> {}, refreshGameStatus);
   }
 
+  /** Creates a presenter that also passes Longest Road results to this presenter. */
   public BuildPresenter(BoardViewModel viewModel,
               LongestRoadOutputBoundary longestRoadPresenter) {
     this(viewModel, longestRoadPresenter, () -> {});
   }
 
+  /** Creates a presenter that passes on Longest Road results and refreshes the game status. */
   public BuildPresenter(BoardViewModel viewModel,
               LongestRoadOutputBoundary longestRoadPresenter,
               Runnable refreshGameStatus) {

@@ -8,11 +8,16 @@ import catan.usecase.selectstructure.SelectStructureInputData;
 public class SelectStructureController {
   private final SelectStructureInputBoundary interactor;
 
+  /** Creates a controller that sends the chosen structure to this interactor. */
   public SelectStructureController(SelectStructureInputBoundary interactor) {
     this.interactor = interactor;
   }
 
-  /** @param structure "ROAD", "SETTLEMENT" or "CITY" */
+  /**
+   * Asks where the current player can build the chosen structure.
+   *
+   * @param structure "ROAD", "SETTLEMENT" or "CITY"
+   */
   public void execute(String structure) {
     interactor.execute(new SelectStructureInputData(StructureType.valueOf(structure)));
   }

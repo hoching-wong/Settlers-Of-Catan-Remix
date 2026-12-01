@@ -7,6 +7,7 @@ import catan.usecase.generateboard.GenerateBoardInputData;
 public class GenerateBoardController {
   private final GenerateBoardInputBoundary interactor;
 
+  /** Creates a controller that asks this interactor for new boards. */
   public GenerateBoardController(GenerateBoardInputBoundary interactor) {
     this.interactor = interactor;
   }

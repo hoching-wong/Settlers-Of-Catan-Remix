@@ -38,13 +38,14 @@ public final class BoardStateMapper {
 
     List<VertexView> vertices = new ArrayList<>();
     for (BoardSnapshot.VertexData v : snapshot.vertices()) {
-      vertices.add(new VertexView(v.id(), vertexPositions.get(v.id()), v.building(), v.ownerIndex()));
+      vertices.add(new VertexView(
+          v.id(), vertexPositions.get(v.id()), v.building(), v.ownerIndex()));
     }
 
     List<EdgeView> edges = new ArrayList<>();
     for (BoardSnapshot.EdgeData e : snapshot.edges()) {
-      edges.add(new EdgeView(e.id(), vertexPositions.get(e.vertex1Id()), vertexPositions.get(e.vertex2Id()),
-          e.ownerIndex()));
+      edges.add(new EdgeView(e.id(), vertexPositions.get(e.vertex1Id()),
+          vertexPositions.get(e.vertex2Id()), e.ownerIndex()));
     }
 
     state.setTiles(tiles);

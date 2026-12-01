@@ -1,6 +1,10 @@
 package catan.interfaceadapter.presenter;
 
-import static org.junit.jupiter.api.Assertions.*;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import catan.entity.BoardFactory;
 import catan.interfaceadapter.viewmodel.BoardPoint;
@@ -22,7 +26,8 @@ import org.junit.jupiter.api.Test;
 class BoardPresentersTest {
   private final BoardViewModel vm = new BoardViewModel();
   private final LongestRoadViewModel longestRoadViewModel = new LongestRoadViewModel();
-  private final BoardSnapshot snapshot = BoardSnapshot.of(BoardFactory.createStandardBoard(new Random(3)), List.of());
+  private final BoardSnapshot snapshot =
+      BoardSnapshot.of(BoardFactory.createStandardBoard(new Random(3)), List.of());
   private int fired;
 
   BoardPresentersTest() {

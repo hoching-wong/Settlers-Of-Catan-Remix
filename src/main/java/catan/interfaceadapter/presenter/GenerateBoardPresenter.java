@@ -9,6 +9,7 @@ import catan.usecase.generateboard.GenerateBoardOutputData;
 public class GenerateBoardPresenter implements GenerateBoardOutputBoundary {
   private final BoardViewModel viewModel;
 
+  /** Creates a presenter that puts new boards in this view model. */
   public GenerateBoardPresenter(BoardViewModel viewModel) {
     this.viewModel = viewModel;
   }

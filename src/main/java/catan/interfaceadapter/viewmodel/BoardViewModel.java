@@ -22,14 +22,17 @@ public class BoardViewModel {
     this.state = state;
   }
 
+  /** Tells the listening views that the board state has changed. */
   public void firePropertyChanged() {
     support.firePropertyChange(STATE_PROPERTY, null, state);
   }
 
+  /** Adds a view that is told whenever the board state changes. */
   public void addPropertyChangeListener(PropertyChangeListener listener) {
     support.addPropertyChangeListener(listener);
   }
 
+  /** Stops telling this view about changes. */
   public void removePropertyChangeListener(PropertyChangeListener listener) {
     support.removePropertyChangeListener(listener);
   }

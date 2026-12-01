@@ -71,7 +71,8 @@ public class BoardState {
   public void select(String structure, String kind, Set<Integer> highlightedIds) {
     this.selectedStructure = structure;
     this.targetKind = kind;
-    this.highlightedVertexIds = VERTEX.equals(kind) ? new HashSet<>(highlightedIds) : new HashSet<>();
+    this.highlightedVertexIds =
+        VERTEX.equals(kind) ? new HashSet<>(highlightedIds) : new HashSet<>();
     this.highlightedEdgeIds = EDGE.equals(kind) ? new HashSet<>(highlightedIds) : new HashSet<>();
   }
 
@@ -103,6 +104,7 @@ public class BoardState {
     return error;
   }
 
+  /** Sets the message under the board, and whether it is an error. */
   public void setMessage(String message, boolean error) {
     this.message = message == null ? "" : message;
     this.error = error;

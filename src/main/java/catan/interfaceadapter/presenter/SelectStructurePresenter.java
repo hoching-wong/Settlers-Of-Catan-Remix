@@ -11,6 +11,7 @@ import java.util.Locale;
 public class SelectStructurePresenter implements SelectStructureOutputBoundary {
   private final BoardViewModel viewModel;
 
+  /** Creates a presenter that highlights locations in this view model. */
   public SelectStructurePresenter(BoardViewModel viewModel) {
     this.viewModel = viewModel;
   }
@@ -18,11 +19,12 @@ public class SelectStructurePresenter implements SelectStructureOutputBoundary {
   @Override
   public void prepareSuccessView(SelectStructureOutputData outputData) {
     BoardState state = viewModel.getState();
-    state.select(outputData.structure(), outputData.locationKind(), new HashSet<>(outputData.validLocationIds()));
+    state.select(outputData.structure(), outputData.locationKind(),
+        new HashSet<>(outputData.validLocationIds()));
     String what = outputData.structure().toLowerCase(Locale.ROOT);
     String where = BoardState.EDGE.equals(outputData.locationKind()) ? "edge" : "corner";
-    state.setMessage(outputData.playerName() + ": click a highlighted " + where + " to build a " + what + ".",
-        false);
+    state.setMessage(outputData.playerName() + ": click a highlighted " + where
+        + " to build a " + what + ".", false);
     viewModel.firePropertyChanged();
   }
 
