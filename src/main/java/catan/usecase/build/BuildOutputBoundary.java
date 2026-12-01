@@ -2,7 +2,9 @@ package catan.usecase.build;
 
 /** Implemented by the presenter that shows the result of a build. */
 public interface BuildOutputBoundary {
-    void prepareSuccessView(BuildOutputData outputData);
+  /** Shows the board and the player's state after a successful build. */
+  void prepareSuccessView(BuildOutputData outputData);
 
-    void prepareFailView(String errorMessage);
+  /** Shows why the build was not allowed. */
+  void prepareFailView(String errorMessage);
 }

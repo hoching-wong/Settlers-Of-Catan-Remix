@@ -11,12 +11,12 @@ import java.util.Random;
  * up side by side.
  */
 public class RandomLayoutStrategy implements BoardLayoutStrategy {
-    @Override
-    public BoardLayout createLayout(Random random) {
-        Objects.requireNonNull(random, "random");
-        List<TerrainType> terrains = StandardPieces.shuffledTerrainsWithDesertInCentre(random);
-        List<Integer> tokens = StandardPieces.tokenPool();
-        Collections.shuffle(tokens, random);
-        return BoardLayout.assignTokens(terrains, tokens);
-    }
+  @Override
+  public BoardLayout createLayout(Random random) {
+    Objects.requireNonNull(random, "random");
+    List<TerrainType> terrains = StandardPieces.shuffledTerrainsWithDesertInCentre(random);
+    List<Integer> tokens = StandardPieces.tokenPool();
+    Collections.shuffle(tokens, random);
+    return BoardLayout.assignTokens(terrains, tokens);
+  }
 }

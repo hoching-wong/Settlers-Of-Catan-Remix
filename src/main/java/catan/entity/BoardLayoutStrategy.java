@@ -11,6 +11,6 @@ import java.util.Random;
  * same layout.
  */
 public interface BoardLayoutStrategy {
-    /** A layout for the 19 tiles of the standard board, in tile-id order. */
-    BoardLayout createLayout(Random random);
+  /** A layout for the 19 tiles of the standard board, in tile-id order. */
+  BoardLayout createLayout(Random random);
 }

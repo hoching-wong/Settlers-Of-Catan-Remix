@@ -9,9 +9,9 @@ import catan.entity.Board;
  */
 public interface BoardRepository {
 
-    /** Stores the board generated for the next game, replacing any earlier one. */
-    void saveBoard(Board board);
+  /** Stores the board generated for the next game, replacing any earlier one. */
+  void saveBoard(Board board);
 
-    /** The board generated for the next game, or null if none has been generated yet. */
-    Board getBoard();
+  /** The board generated for the next game, or null if none has been generated yet. */
+  Board getBoard();
 }
