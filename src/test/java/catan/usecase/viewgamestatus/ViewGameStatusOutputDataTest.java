@@ -4,11 +4,9 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 
-import catan.entity.ResourceType;
-import catan.entity.WeatherType;
 import catan.usecase.viewgamestatus.ViewGameStatusOutputData.PlayerStatus;
 import java.util.ArrayList;
-import java.util.EnumMap;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import org.junit.jupiter.api.Test;
@@ -18,28 +16,27 @@ class ViewGameStatusOutputDataTest {
 
   @Test
   void storesGameStatusInformation() {
-    PlayerStatus player = new PlayerStatus("Alice", 3, Map.of(ResourceType.LUMBER, 4));
+    PlayerStatus player = new PlayerStatus("Alice", 3, Map.of("LUMBER", 4));
 
     ViewGameStatusOutputData outputData =
-        new ViewGameStatusOutputData(
-            List.of(player), "Alice", WeatherType.SUNNY, ResourceType.LUMBER, 2);
+        new ViewGameStatusOutputData(List.of(player), "Alice", "SUNNY", "LUMBER", 2);
 
     assertEquals(List.of(player), outputData.players());
     assertEquals("Alice", outputData.currentPlayerName());
-    assertEquals(WeatherType.SUNNY, outputData.weatherCondition());
-    assertEquals(ResourceType.LUMBER, outputData.bonusResource());
+    assertEquals("SUNNY", outputData.weatherCondition());
+    assertEquals("LUMBER", outputData.bonusResource());
     assertEquals(2, outputData.multiplier());
   }
 
   @Test
   void storesPlayerStatusInformation() {
-    Map<ResourceType, Integer> resources =
+    Map<String, Integer> resources =
         Map.of(
-            ResourceType.LUMBER, 3,
-            ResourceType.BRICK, 2,
-            ResourceType.GRAIN, 1,
-            ResourceType.WOOL, 4,
-            ResourceType.ORE, 5);
+            "LUMBER", 3,
+            "BRICK", 2,
+            "GRAIN", 1,
+            "WOOL", 4,
+            "ORE", 5);
 
     PlayerStatus player = new PlayerStatus("Alice", 4, resources);
 
@@ -83,24 +80,23 @@ class ViewGameStatusOutputDataTest {
 
   @Test
   void resourceMapIsDefensivelyCopied() {
-    Map<ResourceType, Integer> resources = new EnumMap<>(ResourceType.class);
-    resources.put(ResourceType.LUMBER, 3);
+    Map<String, Integer> resources = new HashMap<>();
+    resources.put("LUMBER", 3);
 
     PlayerStatus player = new PlayerStatus("Alice", 2, resources);
 
-    resources.put(ResourceType.LUMBER, 7);
+    resources.put("LUMBER", 7);
 
-    assertEquals(Map.of(ResourceType.LUMBER, 3), player.resources());
+    assertEquals(Map.of("LUMBER", 3), player.resources());
   }
 
   @Test
   void resourceMapCannotBeModified() {
-    PlayerStatus player = new PlayerStatus("Alice", 2, Map.of(ResourceType.LUMBER, 3));
+    PlayerStatus player = new PlayerStatus("Alice", 2, Map.of("LUMBER", 3));
 
-    assertThrows(
-        UnsupportedOperationException.class, () -> player.resources().put(ResourceType.LUMBER, 7));
+    assertThrows(UnsupportedOperationException.class, () -> player.resources().put("LUMBER", 7));
 
-    assertEquals(Map.of(ResourceType.LUMBER, 3), player.resources());
+    assertEquals(Map.of("LUMBER", 3), player.resources());
   }
 
   @Test

@@ -7,8 +7,8 @@ package catan.usecase.generateboard;
  *             gives the same board, which is useful for tests and for replaying a layout.
  */
 public record GenerateBoardInputData(Long seed) {
-    /** A new random board. */
-    public static GenerateBoardInputData random() {
-        return new GenerateBoardInputData(null);
-    }
+  /** A new random board. */
+  public static GenerateBoardInputData random() {
+    return new GenerateBoardInputData(null);
+  }
 }

@@ -5,5 +5,6 @@ package catan.usecase.selectstructure;
  * where it can go, so the board can highlight those places before the player clicks.
  */
 public interface SelectStructureInputBoundary {
-    void execute(SelectStructureInputData inputData);
+  /** Finds every location where the current player can build the chosen structure. */
+  void execute(SelectStructureInputData inputData);
 }

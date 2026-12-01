@@ -9,9 +9,11 @@ import java.awt.Color;
 import java.awt.Dimension;
 import java.awt.FlowLayout;
 import java.awt.Font;
+import java.awt.Window;
 import java.beans.PropertyChangeEvent;
 import java.beans.PropertyChangeListener;
 import java.util.Objects;
+import java.util.function.Consumer;
 import javax.swing.BorderFactory;
 import javax.swing.BoxLayout;
 import javax.swing.JButton;
@@ -23,14 +25,15 @@ import javax.swing.SwingUtilities;
 
 /**
  * The game screen: whose turn it is and what they should do, the weather and its bonus, the latest
- * message, and the Roll Dice and End Turn buttons. The board goes in the middle once there is a
- * board view: see {@link #setBoardComponent(JComponent)}.
+ * message, and the game action buttons. The board goes in the middle: see {@link
+ * #setBoardComponent(JComponent)}.
  */
 public class GameView extends JPanel implements PropertyChangeListener {
   private final GameViewModel viewModel;
   private final EndTurnController endTurnController;
   private RollDiceController rollDiceController;
   private final LongestRoadPanel longestRoadPanel;
+  private Consumer<Window> resourceShopOpener;
 
   private final JLabel turnLabel = new JLabel(" ");
   private final JLabel instructionLabel = new JLabel(" ");
@@ -39,11 +42,17 @@ public class GameView extends JPanel implements PropertyChangeListener {
   private final JLabel messageLabel = new JLabel(" ", SwingConstants.CENTER);
   private final JLabel errorLabel = new JLabel(" ", SwingConstants.CENTER);
   private final JButton rollDiceButton = new JButton("Roll Dice");
+  private final JButton shopButton = new JButton("Shop");
   private final JButton endTurnButton = new JButton("End Turn");
   private final JPanel boardSlot = new JPanel(new BorderLayout());
   private final JPanel sidePanel = new JPanel(new BorderLayout(0, 8));
 
-  /** Creates the game screen and listens for changes to its view model. */
+  /**
+   * Creates a game view without a Longest Road panel.
+   *
+   * @param viewModel the view model containing the game state
+   * @param endTurnController the controller for ending the current turn
+   */
   public GameView(GameViewModel viewModel, EndTurnController endTurnController) {
     this(viewModel, endTurnController, null);
   }
@@ -76,6 +85,7 @@ public class GameView extends JPanel implements PropertyChangeListener {
     messageLabel.setName("message");
     errorLabel.setName("gameError");
     errorLabel.setForeground(new Color(0xB00020));
+
     rollDiceButton.setName("rollDice");
     rollDiceButton.addActionListener(
         e -> {
@@ -83,6 +93,11 @@ public class GameView extends JPanel implements PropertyChangeListener {
             rollDiceController.rollDice();
           }
         });
+
+    shopButton.setName("resourceShop");
+    shopButton.setEnabled(false);
+    shopButton.addActionListener(event -> openResourceShop());
+
     endTurnButton.setName("endTurn");
     endTurnButton.addActionListener(e -> endTurnController.endTurn());
 
@@ -111,10 +126,14 @@ public class GameView extends JPanel implements PropertyChangeListener {
     footer.setLayout(new BoxLayout(footer, BoxLayout.Y_AXIS));
     messageLabel.setAlignmentX(CENTER_ALIGNMENT);
     errorLabel.setAlignmentX(CENTER_ALIGNMENT);
+
     JPanel buttons = new JPanel(new FlowLayout(FlowLayout.CENTER));
     buttons.setAlignmentX(CENTER_ALIGNMENT);
+
     buttons.add(rollDiceButton);
+    buttons.add(shopButton);
     buttons.add(endTurnButton);
+
     footer.add(messageLabel);
     footer.add(errorLabel);
     footer.add(buttons);
@@ -124,6 +143,23 @@ public class GameView extends JPanel implements PropertyChangeListener {
   /** What the Roll Dice button calls. Until it is set, the button does nothing. */
   public void setRollDiceController(RollDiceController controller) {
     this.rollDiceController = Objects.requireNonNull(controller, "controller");
+  }
+
+  /**
+   * Connects the Shop button to the resource shop dialog.
+   *
+   * @param opener the callback that opens the resource shop over the game window
+   */
+  public void setResourceShopOpener(Consumer<Window> opener) {
+    this.resourceShopOpener = Objects.requireNonNull(opener, "opener");
+    shopButton.setEnabled(true);
+  }
+
+  /** Opens the resource shop over the current game window. */
+  private void openResourceShop() {
+    if (resourceShopOpener != null) {
+      resourceShopOpener.accept(SwingUtilities.getWindowAncestor(this));
+    }
   }
 
   /** Puts the board view in the middle of the screen, in place of the placeholder. */

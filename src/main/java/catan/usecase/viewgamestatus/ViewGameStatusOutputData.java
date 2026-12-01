@@ -1,7 +1,5 @@
 package catan.usecase.viewgamestatus;
 
-import catan.entity.ResourceType;
-import catan.entity.WeatherType;
 import java.util.List;
 import java.util.Map;
 
@@ -10,15 +8,15 @@ import java.util.Map;
  *
  * @param players the status of each player in game order
  * @param currentPlayerName the name of the player whose turn it is
- * @param weatherCondition the classified weather condition, or null if unclassified
- * @param bonusResource the resource receiving a weather bonus, or null if none applies
+ * @param weatherCondition the name of the classified weather condition, or null if unclassified
+ * @param bonusResource the name of the resource receiving a weather bonus, or null if none applies
  * @param multiplier the resource production multiplier
  */
 public record ViewGameStatusOutputData(
     List<PlayerStatus> players,
     String currentPlayerName,
-    WeatherType weatherCondition,
-    ResourceType bonusResource,
+    String weatherCondition,
+    String bonusResource,
     int multiplier) {
 
   /**
@@ -35,10 +33,9 @@ public record ViewGameStatusOutputData(
    *
    * @param playerName the player's name
    * @param victoryPoints the player's total victory points
-   * @param resources the player's resource counts by resource type
+   * @param resources the player's resource counts by resource name
    */
-  public record PlayerStatus(
-      String playerName, int victoryPoints, Map<ResourceType, Integer> resources) {
+  public record PlayerStatus(String playerName, int victoryPoints, Map<String, Integer> resources) {
 
     /**
      * Creates a snapshot with an unmodifiable copy of the resource map.

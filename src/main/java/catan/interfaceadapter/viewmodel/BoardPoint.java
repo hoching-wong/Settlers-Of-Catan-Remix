@@ -5,7 +5,8 @@ package catan.interfaceadapter.viewmodel;
  * corner and (0, 0) is the centre of the board. The Swing view scales these to pixels.
  */
 public record BoardPoint(double x, double y) {
-    public BoardPoint midpoint(BoardPoint other) {
-        return new BoardPoint((x + other.x) / 2, (y + other.y) / 2);
-    }
+  /** Returns the point halfway between this point and the other one. */
+  public BoardPoint midpoint(BoardPoint other) {
+    return new BoardPoint((x + other.x) / 2, (y + other.y) / 2);
+  }
 }
