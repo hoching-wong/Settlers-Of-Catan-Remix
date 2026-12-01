@@ -42,6 +42,7 @@ public class BuildInteractor implements BuildInputBoundary {
         BuildRules.forPlacing(), longestRoadInteractor, recordWin);
   }
 
+  /** Uses the given placement and build rules, for example in tests. */
   public BuildInteractor(GameRepository repository, BuildOutputBoundary presenter,
                PlacementStrategies placements, BuildRule rules,
                LongestRoadInputBoundary longestRoadInteractor,

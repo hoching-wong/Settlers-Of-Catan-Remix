@@ -8,6 +8,7 @@ import java.util.Map;
 public class PlacementStrategies {
   private final Map<StructureType, PlacementStrategy> byType = new EnumMap<>(StructureType.class);
 
+  /** Creates a lookup with one placement rule per structure type. */
   public PlacementStrategies(PlacementStrategy... strategies) {
     for (PlacementStrategy s : strategies) {
       byType.put(s.structureType(), s);
@@ -16,9 +17,11 @@ public class PlacementStrategies {
 
   /** Road, settlement and city with the normal rules. */
   public static PlacementStrategies standard() {
-    return new PlacementStrategies(new RoadPlacement(), new SettlementPlacement(), new CityPlacement());
+    return new PlacementStrategies(
+        new RoadPlacement(), new SettlementPlacement(), new CityPlacement());
   }
 
+  /** Returns the placement rule for this structure type. */
   public PlacementStrategy get(StructureType type) {
     PlacementStrategy s = byType.get(type);
     if (s == null) {

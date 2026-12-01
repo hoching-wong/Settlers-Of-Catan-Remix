@@ -1,6 +1,9 @@
 package catan.usecase.selectstructure;
 
-import static org.junit.jupiter.api.Assertions.*;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import catan.entity.Building;
 import catan.entity.Game;
@@ -15,7 +18,8 @@ import org.junit.jupiter.api.Test;
 class SelectStructureInteractorTest {
   private final FakeGameRepository repo = new FakeGameRepository();
   private final Recorder presenter = new Recorder();
-  private final SelectStructureInteractor interactor = new SelectStructureInteractor(repo, presenter);
+  private final SelectStructureInteractor interactor =
+      new SelectStructureInteractor(repo, presenter);
 
   private static class Recorder implements SelectStructureOutputBoundary {
     SelectStructureOutputData success;
@@ -42,16 +46,18 @@ class SelectStructureInteractorTest {
 
   @Test
   void roadHighlightsExactlyTheValidEdges() {
-    Game game = ready();
+    final Game game = ready();
     interactor.execute(new SelectStructureInputData(StructureType.ROAD));
     assertNull(presenter.error);
     assertEquals("EDGE", presenter.success.locationKind());
     assertEquals("ROAD", presenter.success.structure());
-    List<Integer> expected = new RoadPlacement().validLocations(game.getBoard(), game.getCurrentPlayer());
+    List<Integer> expected =
+        new RoadPlacement().validLocations(game.getBoard(), game.getCurrentPlayer());
     assertEquals(expected, presenter.success.validLocationIds());
     assertFalse(expected.isEmpty());
     for (int id : presenter.success.validLocationIds()) {
-      assertTrue(game.getBoard().isValidRoadLocation(game.getBoard().getEdge(id), game.getCurrentPlayer(), null));
+      assertTrue(game.getBoard().isValidRoadLocation(game.getBoard().getEdge(id),
+          game.getCurrentPlayer(), null));
     }
   }
 
@@ -61,7 +67,8 @@ class SelectStructureInteractorTest {
     Player ann = game.getCurrentPlayer();
     interactor.execute(new SelectStructureInputData(StructureType.CITY));
     assertEquals("VERTEX", presenter.success.locationKind());
-    List<Integer> own = ann.getBuildings().stream().map(Building::getLocation).map(v -> v.getId()).sorted().toList();
+    List<Integer> own = ann.getBuildings().stream().map(Building::getLocation)
+        .map(v -> v.getId()).sorted().toList();
     assertEquals(own, presenter.success.validLocationIds());
   }
 

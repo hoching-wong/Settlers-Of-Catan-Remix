@@ -27,8 +27,8 @@ public final class TestGames {
     for (String n : names) {
       players.add(new Player(n));
     }
-    Game game = new Game(BoardFactory.createStandardBoard(new Random(seed)), players, WeatherData.none(),
-        new Dice(new Random(seed)));
+    Game game = new Game(BoardFactory.createStandardBoard(new Random(seed)), players,
+        WeatherData.none(), new Dice(new Random(seed)));
     game.startGame();
     return game;
   }
@@ -53,6 +53,7 @@ public final class TestGames {
     return game;
   }
 
+  /** Gives the player this many of every resource. */
   public static void give(Player p, int each) {
     for (ResourceType t : ResourceType.values()) {
       p.getResources().addResource(t, each);

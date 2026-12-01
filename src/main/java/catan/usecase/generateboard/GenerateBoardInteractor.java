@@ -25,6 +25,7 @@ public class GenerateBoardInteractor implements GenerateBoardInputBoundary {
   private final GenerateBoardOutputBoundary presenter;
   private final BoardLayoutStrategy layoutStrategy;
 
+  /** Creates the interactor with the layout rule used for every new board. */
   public GenerateBoardInteractor(GameRepository gameRepository, BoardRepository boardRepository,
                    GenerateBoardOutputBoundary presenter, BoardLayoutStrategy layoutStrategy) {
     this.gameRepository = Objects.requireNonNull(gameRepository, "gameRepository");

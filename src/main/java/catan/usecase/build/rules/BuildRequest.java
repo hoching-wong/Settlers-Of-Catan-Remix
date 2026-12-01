@@ -14,10 +14,12 @@ import catan.usecase.build.placement.PlacementStrategy;
 public record BuildRequest(Game game, PlacementStrategy placement, int locationId) {
   public static final int NO_LOCATION = -1;
 
+  /** Returns the player who is building, which is the current player. */
   public Player player() {
     return game.getCurrentPlayer();
   }
 
+  /** Returns the structure being built. */
   public StructureType structureType() {
     return placement.structureType();
   }

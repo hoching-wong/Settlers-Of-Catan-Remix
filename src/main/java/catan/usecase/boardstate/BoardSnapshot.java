@@ -34,6 +34,8 @@ public record BoardSnapshot(List<TileData> tiles, List<VertexData> vertices, Lis
   public static final String CITY = "CITY";
 
   /**
+   * One tile of the board.
+   *
    * @param q               axial column of the tile ({@link HexCoordinate})
    * @param r               axial row of the tile
    * @param terrain         terrain name, for example "FOREST"
@@ -44,12 +46,21 @@ public record BoardSnapshot(List<TileData> tiles, List<VertexData> vertices, Lis
   public record TileData(int id, int q, int r, String terrain, String resource, int numberToken,
                List<Integer> cornerVertexIds) {}
 
-  /** @param ownerIndex index of the owner in the game's player list, or {@link #NO_OWNER} */
+  /**
+   * One vertex of the board and the building on it.
+   *
+   * @param ownerIndex index of the owner in the game's player list, or {@link #NO_OWNER}
+   */
   public record VertexData(int id, String building, int ownerIndex) {}
 
-  /** @param ownerIndex index of the road's owner in the player list, or {@link #NO_OWNER} */
+  /**
+   * One edge of the board and the road on it.
+   *
+   * @param ownerIndex index of the road's owner in the player list, or {@link #NO_OWNER}
+   */
   public record EdgeData(int id, int vertex1Id, int vertex2Id, int ownerIndex) {}
 
+  /** Copies the lists so the snapshot cannot be changed later. */
   public BoardSnapshot {
     tiles = List.copyOf(tiles);
     vertices = List.copyOf(vertices);

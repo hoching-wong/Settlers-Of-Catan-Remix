@@ -21,12 +21,16 @@ public class SelectStructureInteractor implements SelectStructureInputBoundary {
   private final PlacementStrategies placements;
   private final BuildRule rules;
 
-  public SelectStructureInteractor(GameRepository repository, SelectStructureOutputBoundary presenter) {
-    this(repository, presenter, PlacementStrategies.standard(), BuildRules.beforeChoosingLocation());
+  /** Uses the normal road, settlement and city rules. */
+  public SelectStructureInteractor(GameRepository repository,
+      SelectStructureOutputBoundary presenter) {
+    this(repository, presenter, PlacementStrategies.standard(),
+        BuildRules.beforeChoosingLocation());
   }
 
-  public SelectStructureInteractor(GameRepository repository, SelectStructureOutputBoundary presenter,
-                   PlacementStrategies placements, BuildRule rules) {
+  /** Uses the given placement and build rules, for example in tests. */
+  public SelectStructureInteractor(GameRepository repository,
+      SelectStructureOutputBoundary presenter, PlacementStrategies placements, BuildRule rules) {
     this.repository = Objects.requireNonNull(repository, "repository");
     this.presenter = Objects.requireNonNull(presenter, "presenter");
     this.placements = Objects.requireNonNull(placements, "placements");
@@ -41,7 +45,8 @@ public class SelectStructureInteractor implements SelectStructureInputBoundary {
       return;
     }
     PlacementStrategy placement = placements.get(inputData.structure());
-    Optional<String> error = rules.check(new BuildRequest(game, placement, BuildRequest.NO_LOCATION));
+    Optional<String> error =
+        rules.check(new BuildRequest(game, placement, BuildRequest.NO_LOCATION));
     if (error.isPresent()) {
       presenter.prepareFailView(error.get());
       return;

@@ -1,6 +1,9 @@
 package catan.usecase.generateboard;
 
-import static org.junit.jupiter.api.Assertions.*;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import catan.entity.BalancedLayoutStrategy;
 import catan.entity.RandomLayoutStrategy;
@@ -29,7 +32,7 @@ class GenerateBoardInteractorTest {
   }
 
   @Test
-  void generatesAndSavesABoardAndShowsIt() {
+  void generatesSavesAndShowsBoard() {
     RecordingPresenter presenter = new RecordingPresenter();
     new GenerateBoardInteractor(repo, repo, presenter, new BalancedLayoutStrategy())
         .execute(GenerateBoardInputData.random());
@@ -51,13 +54,15 @@ class GenerateBoardInteractorTest {
   void sameSeedGivesSameBoard() {
     RecordingPresenter a = new RecordingPresenter();
     RecordingPresenter b = new RecordingPresenter();
-    new GenerateBoardInteractor(repo, repo, a, new RandomLayoutStrategy()).execute(new GenerateBoardInputData(12L));
-    new GenerateBoardInteractor(repo, repo, b, new RandomLayoutStrategy()).execute(new GenerateBoardInputData(12L));
+    new GenerateBoardInteractor(repo, repo, a, new RandomLayoutStrategy())
+        .execute(new GenerateBoardInputData(12L));
+    new GenerateBoardInteractor(repo, repo, b, new RandomLayoutStrategy())
+        .execute(new GenerateBoardInputData(12L));
     assertEquals(a.success.board().tiles(), b.success.board().tiles());
   }
 
   @Test
-  void refusesWhileAGameIsInProgress() {
+  void refusesWhileGameIsInProgress() {
     repo.game = TestGames.playingGame(1, "Ann", "Bob");
     RecordingPresenter presenter = new RecordingPresenter();
     new GenerateBoardInteractor(repo, repo, presenter, new RandomLayoutStrategy())

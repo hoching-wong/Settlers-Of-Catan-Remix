@@ -1,6 +1,7 @@
 package catan.usecase.build;
 
-import static org.junit.jupiter.api.Assertions.*;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import catan.entity.Game;
 import catan.entity.StructureType;
@@ -25,9 +26,11 @@ class BuildRuleChainTest {
   void firstFailingRuleWins() {
     Game game = TestGames.playingGame(2, "Ann", "Bob");
     // not rolled AND no resources: the dice message comes first
-    assertEquals(Optional.of("Roll the dice before building."), BuildRules.beforeChoosingLocation().check(road(game)));
+    assertEquals(Optional.of("Roll the dice before building."),
+        BuildRules.beforeChoosingLocation().check(road(game)));
     game.markRolled();
-    assertTrue(BuildRules.beforeChoosingLocation().check(road(game)).orElseThrow().startsWith("Not enough resources"));
+    assertTrue(BuildRules.beforeChoosingLocation().check(road(game)).orElseThrow()
+        .startsWith("Not enough resources"));
     TestGames.give(game.getCurrentPlayer(), 1);
     assertEquals(Optional.empty(), BuildRules.beforeChoosingLocation().check(road(game)));
   }
@@ -35,7 +38,8 @@ class BuildRuleChainTest {
   @Test
   void setupPhaseIsRejected() {
     Game game = TestGames.setupGame(2, "Ann", "Bob");
-    assertTrue(BuildRules.forPlacing().check(road(game)).orElseThrow().contains("starting settlements"));
+    assertTrue(BuildRules.forPlacing().check(road(game)).orElseThrow()
+        .contains("starting settlements"));
   }
 
   @Test
@@ -65,6 +69,7 @@ class BuildRuleChainTest {
         return pass ? Optional.empty() : Optional.of(name);
       }
     }
+
     BuildRule head = new Named("a", true);
     head.linkWith(new Named("b", false)).linkWith(new Named("c", true));
     assertEquals(Optional.of("b"), head.check(null));

@@ -15,8 +15,10 @@ import java.util.List;
  * {@code usecase.build.rules}.
  */
 public interface PlacementStrategy {
+  /** Returns the structure this rule places. */
   StructureType structureType();
 
+  /** Returns whether this structure goes on a vertex or an edge. */
   LocationKind locationKind();
 
   /** Whether the player may put this structure on the vertex or edge with this id. */
@@ -31,7 +33,9 @@ public interface PlacementStrategy {
   /** Every vertex or edge id the player could build on right now. */
   default List<Integer> validLocations(Board board, Player player) {
     List<Integer> result = new ArrayList<>();
-    int count = locationKind() == LocationKind.VERTEX ? board.getVertices().size() : board.getEdges().size();
+    int count = locationKind() == LocationKind.VERTEX
+        ? board.getVertices().size()
+        : board.getEdges().size();
     for (int id = 0; id < count; id++) {
       if (isValidLocation(board, player, id)) {
         result.add(id);
