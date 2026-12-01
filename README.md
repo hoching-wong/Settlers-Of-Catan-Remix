@@ -931,6 +931,12 @@ Only the current player can exchange resources. Resource exchanges are not allow
 2. Click **Back to Main Menu** to return to the start menu
 3. Set up a new game by selecting the number of players, entering player names, and selecting a city
 
+### Reading the Rules
+
+1. Click **Rules** on the main menu
+2. Scroll through a short summary of the game rules: setup, a turn, building costs, the weather bonus, Longest Road and winning
+3. Click **Close** to return to the main menu
+
 ### Viewing the Leaderboard
 
 1. Click **Leaderboard** on the main menu
