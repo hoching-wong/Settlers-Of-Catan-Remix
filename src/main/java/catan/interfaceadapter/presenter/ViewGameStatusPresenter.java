@@ -1,13 +1,10 @@
 package catan.interfaceadapter.presenter;
 
-import catan.entity.ResourceType;
 import catan.interfaceadapter.viewmodel.GameStatusViewModel;
 import catan.usecase.viewgamestatus.ViewGameStatusOutputBoundary;
 import catan.usecase.viewgamestatus.ViewGameStatusOutputData;
 import java.util.ArrayList;
-import java.util.HashMap;
 import java.util.List;
-import java.util.Map;
 import java.util.Objects;
 
 /** Converts game status output data into displayable information. */
@@ -34,15 +31,9 @@ public class ViewGameStatusPresenter implements ViewGameStatusOutputBoundary {
     final List<GameStatusViewModel.PlayerStatus> players = new ArrayList<>();
 
     for (ViewGameStatusOutputData.PlayerStatus player : outputData.players()) {
-      Map<String, Integer> resources = new HashMap<>();
-
-      for (Map.Entry<ResourceType, Integer> entry : player.resources().entrySet()) {
-        resources.put(entry.getKey().name(), entry.getValue());
-      }
-
       players.add(
           new GameStatusViewModel.PlayerStatus(
-              player.playerName(), player.victoryPoints(), resources));
+              player.playerName(), player.victoryPoints(), player.resources()));
     }
 
     final String weatherText;

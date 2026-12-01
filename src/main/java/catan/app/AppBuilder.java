@@ -13,6 +13,8 @@ import catan.framework.ui.swing.InitialPlacementClickListener;
 import catan.framework.ui.swing.LeaderboardDialog;
 import catan.framework.ui.swing.LeaderboardPanel;
 import catan.framework.ui.swing.QuitBar;
+import catan.framework.ui.swing.ResourceShopDialog;
+import catan.framework.ui.swing.ResourceShopPanel;
 import catan.framework.ui.swing.ScreenSwitcher;
 import catan.framework.ui.swing.StartMenuView;
 import catan.framework.weather.OpenMeteoWeatherDataAccessObject;
@@ -21,6 +23,7 @@ import catan.interfaceadapter.controller.EndTurnController;
 import catan.interfaceadapter.controller.GenerateBoardController;
 import catan.interfaceadapter.controller.LeaderboardController;
 import catan.interfaceadapter.controller.PlaceInitialController;
+import catan.interfaceadapter.controller.ResourceShopController;
 import catan.interfaceadapter.controller.RestartGameController;
 import catan.interfaceadapter.controller.RollDiceController;
 import catan.interfaceadapter.controller.SelectStructureController;
@@ -34,6 +37,7 @@ import catan.interfaceadapter.presenter.LeaderboardPresenter;
 import catan.interfaceadapter.presenter.LongestRoadPresenter;
 import catan.interfaceadapter.presenter.PlaceInitialPresenter;
 import catan.interfaceadapter.presenter.RecordWinPresenter;
+import catan.interfaceadapter.presenter.ResourceShopPresenter;
 import catan.interfaceadapter.presenter.RestartGamePresenter;
 import catan.interfaceadapter.presenter.RollDicePresenter;
 import catan.interfaceadapter.presenter.SelectStructurePresenter;
@@ -45,6 +49,7 @@ import catan.interfaceadapter.viewmodel.GameStatusViewModel;
 import catan.interfaceadapter.viewmodel.GameViewModel;
 import catan.interfaceadapter.viewmodel.LeaderboardViewModel;
 import catan.interfaceadapter.viewmodel.LongestRoadViewModel;
+import catan.interfaceadapter.viewmodel.ResourceShopViewModel;
 import catan.interfaceadapter.viewmodel.StartMenuViewModel;
 import catan.interfaceadapter.viewmodel.ViewManagerModel;
 import catan.usecase.build.BuildInteractor;
@@ -58,6 +63,7 @@ import catan.usecase.port.BoardRepository;
 import catan.usecase.port.GameRepository;
 import catan.usecase.port.WinRecordRepository;
 import catan.usecase.recordwin.RecordWinInteractor;
+import catan.usecase.resourceshop.ResourceShopInteractor;
 import catan.usecase.restartgame.RestartGameInteractor;
 import catan.usecase.rolldice.RollDiceInteractor;
 import catan.usecase.selectstructure.SelectStructureInteractor;
@@ -95,6 +101,8 @@ public class AppBuilder {
   private final System.Logger logger = System.getLogger("catan");
   private BiConsumer<Window, LeaderboardPanel> leaderboardOpener =
       (window, panel) -> new LeaderboardDialog(window, panel).open();
+  private BiConsumer<Window, ResourceShopPanel> resourceShopOpener =
+      (window, panel) -> new ResourceShopDialog(window, panel).open();
 
   private GameView gameView;
   private BoardViewModel boardViewModel;
@@ -146,6 +154,15 @@ public class AppBuilder {
   }
 
   /**
+   * Changes how the resource shop dialog is opened. Call before building the screens.
+   *
+   * @param opener the callback that displays the resource shop
+   */
+  void setResourceShopOpener(BiConsumer<Window, ResourceShopPanel> opener) {
+    this.resourceShopOpener = Objects.requireNonNull(opener, "opener");
+  }
+
+  /**
    * Creates every screen and connects the components.
    *
    * @return the screen switcher
@@ -173,6 +190,18 @@ public class AppBuilder {
         new ViewGameStatusController(new ViewGameStatusInteractor(gameRepository, statusPresenter));
 
     final GameStatusPanel statusPanel = new GameStatusPanel(statusViewModel, startMenu);
+
+    // UC10: Resource Shop.
+    ResourceShopViewModel resourceShopViewModel =
+        new ResourceShopViewModel(
+            ResourceShopInteractor.OFFERED_AMOUNT, ResourceShopInteractor.REQUESTED_AMOUNT);
+    ResourceShopController resourceShopController =
+        new ResourceShopController(
+            new ResourceShopInteractor(
+                gameRepository,
+                new ResourceShopPresenter(resourceShopViewModel, statusController::execute)));
+    final ResourceShopPanel resourceShopPanel =
+        new ResourceShopPanel(resourceShopController, resourceShopViewModel, statusViewModel);
 
     // UC8: Start Game generates the board, and the game is then played on that same board.
     GenerateBoardController generateBoard =
@@ -265,6 +294,7 @@ public class AppBuilder {
     gameView.setRollDiceController(rollDice);
     gameView.setBoardComponent(boardView);
     gameView.setGameStatusPanel(statusPanel);
+    gameView.setResourceShopOpener(window -> resourceShopOpener.accept(window, resourceShopPanel));
 
     GameOverView gameOverView = new GameOverView(gameOver, restartGame);
 

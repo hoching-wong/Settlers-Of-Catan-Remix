@@ -2,7 +2,9 @@ package catan.usecase.selectstructure;
 
 /** Implemented by the presenter that highlights the valid locations. */
 public interface SelectStructureOutputBoundary {
-    void prepareSuccessView(SelectStructureOutputData outputData);
+  /** Highlights the locations where the player can build. */
+  void prepareSuccessView(SelectStructureOutputData outputData);
 
-    void prepareFailView(String errorMessage);
+  /** Shows why the player cannot build that structure now. */
+  void prepareFailView(String errorMessage);
 }
