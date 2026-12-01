@@ -12,6 +12,7 @@ import catan.framework.ui.swing.GameView;
 import catan.framework.ui.swing.InitialPlacementClickListener;
 import catan.framework.ui.swing.LeaderboardDialog;
 import catan.framework.ui.swing.LeaderboardPanel;
+import catan.framework.ui.swing.QuitBar;
 import catan.framework.ui.swing.ScreenSwitcher;
 import catan.framework.ui.swing.StartMenuView;
 import catan.framework.weather.OpenMeteoWeatherDataAccessObject;
@@ -65,8 +66,10 @@ import catan.usecase.viewgamestatus.ViewGameStatusInteractor;
 import catan.usecase.weather.WeatherDataAccessInterface;
 import catan.usecase.weather.WeatherInputBoundary;
 import catan.usecase.weather.WeatherInteractor;
+import java.awt.BorderLayout;
 import java.awt.Dimension;
 import java.awt.Window;
+import java.awt.event.WindowEvent;
 import java.nio.file.Path;
 import java.util.Objects;
 import java.util.Random;
@@ -74,7 +77,9 @@ import java.util.concurrent.Executor;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 import java.util.function.BiConsumer;
+import javax.swing.JComponent;
 import javax.swing.JFrame;
+import javax.swing.JPanel;
 
 /**
  * The only place where the concrete classes are created and connected to each other. Everything
@@ -96,6 +101,7 @@ public class AppBuilder {
   private PlaceInitialController placeInitialController;
   private LongestRoadViewModel longestRoadViewModel;
   private GameOverPresenter gameOverPresenter;
+  private ViewManagerModel viewManager;
 
   /** Creates the application with the Open-Meteo weather service. */
   public AppBuilder() {
@@ -145,13 +151,13 @@ public class AppBuilder {
    * @return the screen switcher
    */
   public ScreenSwitcher buildScreens() {
-    StartMenuViewModel startMenu =
+    final StartMenuViewModel startMenu =
         new StartMenuViewModel(
             CityLocation.defaults().stream().map(CityLocation::getName).toList());
 
-    GameViewModel game = new GameViewModel();
+    final GameViewModel game = new GameViewModel();
     final GameOverViewModel gameOver = new GameOverViewModel();
-    ViewManagerModel viewManager = new ViewManagerModel();
+    viewManager = new ViewManagerModel();
     longestRoadViewModel = new LongestRoadViewModel();
     boardViewModel = new BoardViewModel();
     BoardRepository boardRepository = new InMemoryBoardRepository();
@@ -266,6 +272,20 @@ public class AppBuilder {
   }
 
   /**
+   * Builds the screens with a Quit button above them that stays on every screen.
+   *
+   * @param quit what the Quit button does once the player has agreed to quit
+   * @return the window's content
+   */
+  JComponent buildContent(Runnable quit) {
+    ScreenSwitcher screens = buildScreens();
+    JPanel content = new JPanel(new BorderLayout());
+    content.add(new QuitBar(viewManager, quit), BorderLayout.NORTH);
+    content.add(screens, BorderLayout.CENTER);
+    return content;
+  }
+
+  /**
    * Creates the application window.
    *
    * @return the application frame
@@ -273,7 +293,10 @@ public class AppBuilder {
   public JFrame buildWindow() {
     JFrame frame = new JFrame("Settlers of Catan Remix");
     frame.setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
-    frame.setContentPane(buildScreens());
+    // The Quit button closes the window the same way its X button does.
+    frame.setContentPane(
+        buildContent(
+            () -> frame.dispatchEvent(new WindowEvent(frame, WindowEvent.WINDOW_CLOSING))));
     frame.setMinimumSize(new Dimension(720, 680));
     frame.setPreferredSize(new Dimension(1000, 860));
     frame.pack();

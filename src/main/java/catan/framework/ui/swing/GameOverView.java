@@ -20,7 +20,7 @@ import javax.swing.JPanel;
 import javax.swing.SwingConstants;
 import javax.swing.SwingUtilities;
 
-/** The victory screen: the winner, everyone's final score, and the New Game and Exit buttons. */
+/** The victory screen: the winner, everyone's final score, and the Back to Main Menu button. */
 public class GameOverView extends JPanel implements PropertyChangeListener {
   private final GameOverViewModel viewModel;
 
