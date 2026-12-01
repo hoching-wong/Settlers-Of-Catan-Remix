@@ -22,4 +22,9 @@ public abstract class ViewModel {
   protected void firePropertyChanged(String propertyName, Object newValue) {
     support.firePropertyChange(new PropertyChangeEvent(this, propertyName, null, newValue));
   }
+
+  /** Returns the text, or an empty string for null, so views never have to check for null. */
+  protected static String orEmpty(String text) {
+    return text == null ? "" : text;
+  }
 }

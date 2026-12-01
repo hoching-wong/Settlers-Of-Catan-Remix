@@ -1,5 +1,7 @@
 package catan.framework.ui.swing;
 
+import static catan.framework.ui.swing.SwingTestSupport.find;
+import static catan.framework.ui.swing.SwingTestSupport.flush;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertNull;
@@ -18,16 +20,12 @@ import catan.usecase.startgame.StartGameInteractor;
 import catan.usecase.weather.WeatherDataAccessInterface;
 import catan.usecase.weather.WeatherInteractor;
 import catan.usecase.weather.WeatherUnavailableException;
-import java.awt.Component;
-import java.awt.Container;
-import java.lang.reflect.InvocationTargetException;
 import java.util.List;
 import java.util.Random;
 import javax.swing.JButton;
 import javax.swing.JComboBox;
 import javax.swing.JLabel;
 import javax.swing.JTextField;
-import javax.swing.SwingUtilities;
 import org.junit.jupiter.api.Test;
 
 /** The start menu wired to the real use case, as the application will wire it. */
@@ -58,29 +56,6 @@ class StartMenuFlowTest {
                   new StartGamePresenter(startMenu, game, viewManager, longestRoadViewModel),
                   new Random(1))),
           Runnable::run);
-
-  private static <T extends Component> T find(Container root, String name, Class<T> type) {
-    for (Component c : root.getComponents()) {
-      if (name.equals(c.getName()) && type.isInstance(c)) {
-        return type.cast(c);
-      }
-      if (c instanceof Container inner) {
-        T found = find(inner, name, type);
-        if (found != null) {
-          return found;
-        }
-      }
-    }
-    return null;
-  }
-
-  private static void flush() {
-    try {
-      SwingUtilities.invokeAndWait(() -> {});
-    } catch (InterruptedException | InvocationTargetException e) {
-      throw new AssertionError(e);
-    }
-  }
 
   private void fill(String city, String... names) {
     find(view, "playerCount", JComboBox.class).setSelectedItem(names.length);

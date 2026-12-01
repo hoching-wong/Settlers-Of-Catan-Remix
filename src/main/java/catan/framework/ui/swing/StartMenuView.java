@@ -275,11 +275,7 @@ public class StartMenuView extends JPanel implements PropertyChangeListener {
   public void propertyChange(PropertyChangeEvent event) {
     String property = event.getPropertyName();
 
-    if (SwingUtilities.isEventDispatchThread()) {
-      handle(property);
-    } else {
-      SwingUtilities.invokeLater(() -> handle(property));
-    }
+    SwingThread.run(() -> handle(property));
   }
 
   /**

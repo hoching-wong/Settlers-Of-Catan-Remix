@@ -211,12 +211,7 @@ public class GameView extends JPanel implements PropertyChangeListener {
 
   @Override
   public void propertyChange(PropertyChangeEvent event) {
-    // Presenters may run on a background thread, so always update on the Swing thread.
-    if (SwingUtilities.isEventDispatchThread()) {
-      refresh();
-    } else {
-      SwingUtilities.invokeLater(this::refresh);
-    }
+    SwingThread.run(this::refresh);
   }
 
   private void refresh() {
