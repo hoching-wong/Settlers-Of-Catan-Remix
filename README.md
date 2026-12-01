@@ -151,13 +151,14 @@ Goal: Allows a player to build roads, settlements, and cities to expand their ci
 Preconditions:
 - The player is in an active game
 - It is their turn
+- They have rolled the dice this turn
 - Sufficient resources to build the selected structure
 
 Main path:
-1. The player opens the building menu
-2. The system displays the available structures (roads, settlements, and cities) and their resource costs
-3. The player selects the structure they want to build
-4. The system checks whether the player has enough resources
+1. The player selects Road, Settlement or City from the Build menu above the board (hovering over a button shows its resource cost)
+2. The system checks that the game is in progress, the player has rolled the dice, and the player has enough resources
+3. The system highlights every valid location: edges for a road, corners for a settlement, and the player's own settlements for a city
+4. The player clicks a highlighted location
 5. The system checks whether the selected location is valid according to the game rules
 6. The system deducts the required resources from the player's inventory
 7. The system places the structure on the board
@@ -165,7 +166,9 @@ Main path:
 9. The system updates the board to display the newly built structure
 
 Alternate path:
-4. If the player does not have enough resources, the system displays an error message and the player cannot build
+2. If the player has not rolled the dice yet, the system displays "Roll the dice before building." and nothing is highlighted
+2. If the player does not have enough resources, the system displays an error message with the structure's cost and the player cannot build
+4. If the player clicks Cancel, the system leaves build mode without building anything
 5. If the selected location is invalid, the system displays an error message and allows the player to select another location
 5. If the player attempts to build a city without an existing settlement at the selected location, the system rejects the action
 
@@ -346,20 +349,22 @@ Post conditions:
 
 ### Use Case 8
 Primary actor: Player 
-Goal: Allows the system to sequentially generate a randomized game board tile-by-tile at the start of each new game using a deterministic single-pass shuffle
+Goal: Allows the system to generate a new randomized game board at the start of each new game
 Preconditions:
 - Players have completed the setup phase (entered names and selected a city)
 
 Main path:
-1. The player clicks the button to begin the game after setup
+1. The player clicks **Start Game** after setup
 2. The system initializes the fixed standard terrain pool (4 forest, 3 hills, 4 fields, 4 pasture, 3 mountains, 1 desert) and standard number tokens (2, 3, 3, 4, 4, 5, 5, 6, 6, 8, 8, 9, 9, 10, 10, 11, 11, 12, and 0 for the desert)
-3. The system forces the desert to start at the center of the board when reaching the 10th tile
-4. The system assigns sequential IDs from 0 through 18, instantiates 19 Tile objects, and populates the board's 54 vertices and 72 edges while wiring up full geometric adjacencies
-5. The system receives the generated Board instance and binds it to the active Game instance 
-6. The game renders the complete randomized board layout on the screen
+3. The system places the desert on the centre tile (tile 9) and shuffles the other 18 terrains onto the remaining tiles
+4. The system shuffles the number tokens onto the 18 resource tiles, reshuffling until no 6 or 8 is next to another 6 or 8
+5. The system assigns sequential IDs from 0 through 18, instantiates 19 Tile objects, and populates the board's 54 vertices and 72 edges while wiring up full geometric adjacencies
+6. The system stores the generated board, and the new game is started on that board
+7. The game renders the complete randomized board layout on the screen
 
 Alternate path:
-N/A
+1. If a game is already in progress, the system does not change the board and displays "A game is already in progress, so the board cannot be changed."
+6. If no board has been generated, the system creates a random board when the game starts
 
 Post conditions:
 - A new, randomized game board (Board) containing all 19 tiles, vertices, and edges is generated and locked in for the match
@@ -842,14 +847,14 @@ The weather API integration is tested using a local HTTP server to verify succes
 3. Select a city from the predefined list (Toronto, London, Tokyo, New York, Paris, or Sydney)
 4. Click **Start Game**
 5. The system retrieves the weather information, determines the corresponding resource production bonus, and generates a new game board
-6. Players take turns placing their initial settlements and roads
+6. Players take turns placing their initial settlements and roads: click a corner of the board to place a settlement, then click an edge next to it to place a road
 7. Once all players have placed two settlements and two roads, regular gameplay begins
 
 ### Playing the Game
 
 1. Click **Roll Dice** at the beginning of your turn
 2. Receive resources based on the dice result and the weather-based production bonus
-3. Build roads, settlements, or cities if you have sufficient resources and the selected locations are valid
+3. Build roads, settlements, or cities if you have sufficient resources: select **Road**, **Settlement** or **City** from the Build menu above the board, then click one of the highlighted locations. Click **Cancel** to stop building
 4. View each player's victory points, resource inventory, the current player, the selected city, weather condition, and resource production bonus in the Game Overview panel
 5. View the current Longest Road holder, their road length, and the associated victory point bonus
 6. Click **End Turn** to pass the turn to the next player
@@ -869,6 +874,10 @@ The weather API integration is tested using a local HTTP server to verify succes
 ### Weather API
 
 An internet connection is required to retrieve real-world weather data when starting a new game. However, if the API request fails, returns invalid weather data, or the weather condition does not have an assigned bonus, the game continues with normal resource production.
+
+### Code Style
+
+The code follows the Google Java Style Guide and is checked with Checkstyle. The configuration is in `checkstyle/google_checks.xml`. To check the code in IntelliJ IDEA, install the **CheckStyle-IDEA** plugin, add `checkstyle/google_checks.xml` as a configuration in **Settings → Tools → Checkstyle**, and run it from the **CheckStyle** tab.
 
 
 ---
