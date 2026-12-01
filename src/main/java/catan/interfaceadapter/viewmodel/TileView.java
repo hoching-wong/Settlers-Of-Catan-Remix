@@ -11,13 +11,15 @@ import java.util.List;
  * @param pips        how many dots go under the number (more dots = rolled more often)
  * @param red         true for 6 and 8, which are drawn in red
  */
-public record TileView(int id, BoardPoint centre, List<BoardPoint> corners, String terrain, String label,
-                       int numberToken, int pips, boolean red) {
-    public TileView {
-        corners = List.copyOf(corners);
-    }
+public record TileView(int id, BoardPoint centre, List<BoardPoint> corners, String terrain,
+    String label, int numberToken, int pips, boolean red) {
+  /** Copies the corners so the tile cannot be changed later. */
+  public TileView {
+    corners = List.copyOf(corners);
+  }
 
-    public boolean hasNumberToken() {
-        return numberToken != 0;
-    }
+  /** Returns whether the tile has a number token, which the desert does not. */
+  public boolean hasNumberToken() {
+    return numberToken != 0;
+  }
 }

@@ -9,28 +9,31 @@ import java.beans.PropertyChangeSupport;
  * is told and redraws. Presenters never need to know which views exist.
  */
 public class BoardViewModel {
-    public static final String STATE_PROPERTY = "boardState";
+  public static final String STATE_PROPERTY = "boardState";
 
-    private final PropertyChangeSupport support = new PropertyChangeSupport(this);
-    private BoardState state = new BoardState();
+  private final PropertyChangeSupport support = new PropertyChangeSupport(this);
+  private BoardState state = new BoardState();
 
-    public BoardState getState() {
-        return state;
-    }
+  public BoardState getState() {
+    return state;
+  }
 
-    public void setState(BoardState state) {
-        this.state = state;
-    }
+  public void setState(BoardState state) {
+    this.state = state;
+  }
 
-    public void firePropertyChanged() {
-        support.firePropertyChange(STATE_PROPERTY, null, state);
-    }
+  /** Tells the listening views that the board state has changed. */
+  public void firePropertyChanged() {
+    support.firePropertyChange(STATE_PROPERTY, null, state);
+  }
 
-    public void addPropertyChangeListener(PropertyChangeListener listener) {
-        support.addPropertyChangeListener(listener);
-    }
+  /** Adds a view that is told whenever the board state changes. */
+  public void addPropertyChangeListener(PropertyChangeListener listener) {
+    support.addPropertyChangeListener(listener);
+  }
 
-    public void removePropertyChangeListener(PropertyChangeListener listener) {
-        support.removePropertyChangeListener(listener);
-    }
+  /** Stops telling this view about changes. */
+  public void removePropertyChangeListener(PropertyChangeListener listener) {
+    support.removePropertyChangeListener(listener);
+  }
 }

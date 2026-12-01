@@ -16,7 +16,6 @@ import catan.entity.Road;
 import catan.entity.Settlement;
 import catan.entity.Vertex;
 import catan.entity.WeatherData;
-import catan.entity.WeatherType;
 import catan.framework.persistence.InMemoryGameRepository;
 import catan.usecase.port.GameRepository;
 import java.util.List;
@@ -91,8 +90,8 @@ class ViewGameStatusInteractorTest {
     assertEquals("Bob", result.players().get(1).playerName());
     assertEquals(0, result.players().get(1).victoryPoints());
     assertEquals(resources(0, 0, 0, 0, 0), result.players().get(1).resources());
-    assertEquals(WeatherType.SUNNY, result.weatherCondition());
-    assertEquals(ResourceType.LUMBER, result.bonusResource());
+    assertEquals("SUNNY", result.weatherCondition());
+    assertEquals("LUMBER", result.bonusResource());
     assertEquals(2, result.multiplier());
   }
 
@@ -178,7 +177,7 @@ class ViewGameStatusInteractorTest {
         result.players().stream().map(ViewGameStatusOutputData.PlayerStatus::playerName).toList());
     assertEquals("Alice", result.currentPlayerName());
     assertEquals(resources(0, 0, 5, 0, 0), result.players().get(3).resources());
-    assertEquals(WeatherType.FOG, result.weatherCondition());
+    assertEquals("FOG", result.weatherCondition());
     assertNull(result.bonusResource());
     assertEquals(1, result.multiplier());
   }
@@ -206,13 +205,13 @@ class ViewGameStatusInteractorTest {
   }
 
   /** Creates the expected counts for all five resource types. */
-  private static Map<ResourceType, Integer> resources(
+  private static Map<String, Integer> resources(
       int lumber, int brick, int grain, int wool, int ore) {
     return Map.of(
-        ResourceType.LUMBER, lumber,
-        ResourceType.BRICK, brick,
-        ResourceType.GRAIN, grain,
-        ResourceType.WOOL, wool,
-        ResourceType.ORE, ore);
+        "LUMBER", lumber,
+        "BRICK", brick,
+        "GRAIN", grain,
+        "WOOL", wool,
+        "ORE", ore);
   }
 }

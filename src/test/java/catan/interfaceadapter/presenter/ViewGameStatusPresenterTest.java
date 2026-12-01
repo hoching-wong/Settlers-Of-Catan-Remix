@@ -3,8 +3,6 @@ package catan.interfaceadapter.presenter;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 
-import catan.entity.ResourceType;
-import catan.entity.WeatherType;
 import catan.interfaceadapter.viewmodel.GameStatusViewModel;
 import catan.usecase.viewgamestatus.ViewGameStatusOutputBoundary;
 import catan.usecase.viewgamestatus.ViewGameStatusOutputData;
@@ -31,17 +29,16 @@ class ViewGameStatusPresenterTest {
             "Alice",
             3,
             Map.of(
-                ResourceType.LUMBER, 4,
-                ResourceType.BRICK, 2,
-                ResourceType.GRAIN, 1,
-                ResourceType.WOOL, 5,
-                ResourceType.ORE, 0));
+                "LUMBER", 4,
+                "BRICK", 2,
+                "GRAIN", 1,
+                "WOOL", 5,
+                "ORE", 0));
 
-    final PlayerStatus bob = new PlayerStatus("Bob", 2, Map.of(ResourceType.ORE, 3));
+    final PlayerStatus bob = new PlayerStatus("Bob", 2, Map.of("ORE", 3));
 
     ViewGameStatusOutputData outputData =
-        new ViewGameStatusOutputData(
-            List.of(alice, bob), "Bob", WeatherType.SUNNY, ResourceType.LUMBER, 2);
+        new ViewGameStatusOutputData(List.of(alice, bob), "Bob", "SUNNY", "LUMBER", 2);
 
     presenter.prepareSuccessView(outputData);
 
@@ -83,7 +80,7 @@ class ViewGameStatusPresenterTest {
     PlayerStatus player = new PlayerStatus("Alice", 0, Map.of());
 
     ViewGameStatusOutputData outputData =
-        new ViewGameStatusOutputData(List.of(player), "Alice", WeatherType.FOG, null, 1);
+        new ViewGameStatusOutputData(List.of(player), "Alice", "FOG", null, 1);
 
     presenter.prepareSuccessView(outputData);
 
@@ -93,11 +90,10 @@ class ViewGameStatusPresenterTest {
 
   @Test
   void failurePreservesPreviousStatus() {
-    final PlayerStatus player = new PlayerStatus("Alice", 2, Map.of(ResourceType.BRICK, 3));
+    final PlayerStatus player = new PlayerStatus("Alice", 2, Map.of("BRICK", 3));
 
     presenter.prepareSuccessView(
-        new ViewGameStatusOutputData(
-            List.of(player), "Alice", WeatherType.CLOUDY, ResourceType.BRICK, 2));
+        new ViewGameStatusOutputData(List.of(player), "Alice", "CLOUDY", "BRICK", 2));
 
     final List<GameStatusViewModel.PlayerStatus> previousPlayers = viewModel.getPlayers();
 
@@ -114,11 +110,10 @@ class ViewGameStatusPresenterTest {
   void successfulUpdateClearsPreviousError() {
     presenter.prepareFailView("No game is in progress.");
 
-    PlayerStatus player = new PlayerStatus("Bob", 4, Map.of(ResourceType.ORE, 2));
+    PlayerStatus player = new PlayerStatus("Bob", 4, Map.of("ORE", 2));
 
     ViewGameStatusOutputData outputData =
-        new ViewGameStatusOutputData(
-            List.of(player), "Bob", WeatherType.STORMY, ResourceType.ORE, 2);
+        new ViewGameStatusOutputData(List.of(player), "Bob", "STORMY", "ORE", 2);
 
     presenter.prepareSuccessView(outputData);
 

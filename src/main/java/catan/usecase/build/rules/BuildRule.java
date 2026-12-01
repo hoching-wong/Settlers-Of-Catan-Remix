@@ -12,23 +12,23 @@ import java.util.Optional;
  * {@link BuildRules}. No existing rule or interactor has to change.
  */
 public abstract class BuildRule {
-    private BuildRule next;
+  private BuildRule next;
 
-    /** Sets the rule that runs after this one and returns it, so calls can be chained. */
-    public BuildRule linkWith(BuildRule nextRule) {
-        this.next = nextRule;
-        return nextRule;
+  /** Sets the rule that runs after this one and returns it, so calls can be chained. */
+  public BuildRule linkWith(BuildRule nextRule) {
+    this.next = nextRule;
+    return nextRule;
+  }
+
+  /** Runs this rule and, if it passes, the rest of the chain. Empty means every rule passed. */
+  public final Optional<String> check(BuildRequest request) {
+    Optional<String> error = checkThis(request);
+    if (error.isPresent() || next == null) {
+      return error;
     }
+    return next.check(request);
+  }
 
-    /** Runs this rule and, if it passes, the rest of the chain. Empty means every rule passed. */
-    public final Optional<String> check(BuildRequest request) {
-        Optional<String> error = checkThis(request);
-        if (error.isPresent() || next == null) {
-            return error;
-        }
-        return next.check(request);
-    }
-
-    /** This rule only. Empty if it passes, otherwise the message to show the player. */
-    protected abstract Optional<String> checkThis(BuildRequest request);
+  /** This rule only. Empty if it passes, otherwise the message to show the player. */
+  protected abstract Optional<String> checkThis(BuildRequest request);
 }
