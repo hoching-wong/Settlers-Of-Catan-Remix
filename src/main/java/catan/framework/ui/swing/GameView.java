@@ -22,177 +22,184 @@ import javax.swing.SwingConstants;
 import javax.swing.SwingUtilities;
 
 /**
- * The game screen: whose turn it is and what they should do, the weather and its bonus, the
- * latest message, and the Roll Dice and End Turn buttons. The board goes in the middle once there is a board
- * view: see {@link #setBoardComponent(JComponent)}.
+ * The game screen: whose turn it is and what they should do, the weather and its bonus, the latest
+ * message, and the Roll Dice and End Turn buttons. The board goes in the middle once there is a
+ * board view: see {@link #setBoardComponent(JComponent)}.
  */
 public class GameView extends JPanel implements PropertyChangeListener {
-    private final GameViewModel viewModel;
-    private final EndTurnController endTurnController;
-    private RollDiceController rollDiceController;
-    private final LongestRoadPanel longestRoadPanel;
+  private final GameViewModel viewModel;
+  private final EndTurnController endTurnController;
+  private RollDiceController rollDiceController;
+  private final LongestRoadPanel longestRoadPanel;
 
-    private final JLabel turnLabel = new JLabel(" ");
-    private final JLabel instructionLabel = new JLabel(" ");
-    private final JLabel playersLabel = new JLabel(" ");
-    private final JLabel weatherLabel = new JLabel(" ");
-    private final JLabel messageLabel = new JLabel(" ", SwingConstants.CENTER);
-    private final JLabel errorLabel = new JLabel(" ", SwingConstants.CENTER);
-    private final JButton rollDiceButton = new JButton("Roll Dice");
-    private final JButton endTurnButton = new JButton("End Turn");
-    private final JPanel boardSlot = new JPanel(new BorderLayout());
-    private final JPanel sidePanel = new JPanel(new BorderLayout(0, 8));
+  private final JLabel turnLabel = new JLabel(" ");
+  private final JLabel instructionLabel = new JLabel(" ");
+  private final JLabel playersLabel = new JLabel(" ");
+  private final JLabel weatherLabel = new JLabel(" ");
+  private final JLabel messageLabel = new JLabel(" ", SwingConstants.CENTER);
+  private final JLabel errorLabel = new JLabel(" ", SwingConstants.CENTER);
+  private final JButton rollDiceButton = new JButton("Roll Dice");
+  private final JButton endTurnButton = new JButton("End Turn");
+  private final JPanel boardSlot = new JPanel(new BorderLayout());
+  private final JPanel sidePanel = new JPanel(new BorderLayout(0, 8));
 
-    public GameView(GameViewModel viewModel, EndTurnController endTurnController) {
-        this(viewModel, endTurnController, null);
-    }
+  /** Creates the game screen and listens for changes to its view model. */
+  public GameView(GameViewModel viewModel, EndTurnController endTurnController) {
+    this(viewModel, endTurnController, null);
+  }
 
-    /** Creates a game view with a Longest Road status panel. */
-    public GameView(GameViewModel viewModel, EndTurnController endTurnController,
-                    LongestRoadViewModel longestRoadViewModel) {
-        this.viewModel = Objects.requireNonNull(viewModel, "viewModel");
-        this.endTurnController = Objects.requireNonNull(endTurnController, "endTurnController");
-        this.longestRoadPanel = longestRoadViewModel == null
-                ? null : new LongestRoadPanel(longestRoadViewModel);
+  /** Creates a game view with a Longest Road status panel. */
+  public GameView(
+      GameViewModel viewModel,
+      EndTurnController endTurnController,
+      LongestRoadViewModel longestRoadViewModel) {
+    this.viewModel = Objects.requireNonNull(viewModel, "viewModel");
+    this.endTurnController = Objects.requireNonNull(endTurnController, "endTurnController");
+    this.longestRoadPanel =
+        longestRoadViewModel == null ? null : new LongestRoadPanel(longestRoadViewModel);
 
-        buildLayout();
-        viewModel.addPropertyChangeListener(this);
-        refresh();
-    }
+    buildLayout();
+    viewModel.addPropertyChangeListener(this);
+    refresh();
+  }
 
-    private void buildLayout() {
-        setLayout(new BorderLayout(8, 8));
-        setBorder(BorderFactory.createEmptyBorder(12, 16, 12, 16));
+  private void buildLayout() {
+    setLayout(new BorderLayout(8, 8));
+    setBorder(BorderFactory.createEmptyBorder(12, 16, 12, 16));
 
-        turnLabel.setName("turn");
-        turnLabel.setFont(turnLabel.getFont().deriveFont(Font.BOLD, 22f));
-        instructionLabel.setName("instruction");
-        instructionLabel.setFont(instructionLabel.getFont().deriveFont(Font.PLAIN, 16f));
-        playersLabel.setName("players");
-        weatherLabel.setName("weather");
-        messageLabel.setName("message");
-        errorLabel.setName("gameError");
-        errorLabel.setForeground(new Color(0xB00020));
-        rollDiceButton.setName("rollDice");
-        rollDiceButton.addActionListener(e -> {
-            if (rollDiceController != null) {
-                rollDiceController.rollDice();
-            }
+    turnLabel.setName("turn");
+    turnLabel.setFont(turnLabel.getFont().deriveFont(Font.BOLD, 22f));
+    instructionLabel.setName("instruction");
+    instructionLabel.setFont(instructionLabel.getFont().deriveFont(Font.PLAIN, 16f));
+    playersLabel.setName("players");
+    weatherLabel.setName("weather");
+    messageLabel.setName("message");
+    errorLabel.setName("gameError");
+    errorLabel.setForeground(new Color(0xB00020));
+    rollDiceButton.setName("rollDice");
+    rollDiceButton.addActionListener(
+        e -> {
+          if (rollDiceController != null) {
+            rollDiceController.rollDice();
+          }
         });
-        endTurnButton.setName("endTurn");
-        endTurnButton.addActionListener(e -> endTurnController.endTurn());
+    endTurnButton.setName("endTurn");
+    endTurnButton.addActionListener(e -> endTurnController.endTurn());
 
-        JPanel header = new JPanel();
-        header.setLayout(new BoxLayout(header, BoxLayout.Y_AXIS));
-        header.add(turnLabel);
-        header.add(instructionLabel);
-        header.add(playersLabel);
-        header.add(weatherLabel);
-        add(header, BorderLayout.NORTH);
+    JPanel header = new JPanel();
+    header.setLayout(new BoxLayout(header, BoxLayout.Y_AXIS));
+    header.add(turnLabel);
+    header.add(instructionLabel);
+    header.add(playersLabel);
+    header.add(weatherLabel);
+    add(header, BorderLayout.NORTH);
 
-        JLabel placeholder = new JLabel("The board will appear here", SwingConstants.CENTER);
-        placeholder.setName("boardPlaceholder");
-        boardSlot.setName("boardSlot");
-        boardSlot.setBorder(BorderFactory.createLineBorder(Color.GRAY));
-        boardSlot.add(placeholder, BorderLayout.CENTER);
-        add(boardSlot, BorderLayout.CENTER);
+    JLabel placeholder = new JLabel("The board will appear here", SwingConstants.CENTER);
+    placeholder.setName("boardPlaceholder");
+    boardSlot.setName("boardSlot");
+    boardSlot.setBorder(BorderFactory.createLineBorder(Color.GRAY));
+    boardSlot.add(placeholder, BorderLayout.CENTER);
+    add(boardSlot, BorderLayout.CENTER);
 
-        if (longestRoadPanel != null) {
-            longestRoadPanel.setPreferredSize(new Dimension(320, 150));
-            sidePanel.add(longestRoadPanel, BorderLayout.NORTH);
-            add(sidePanel, BorderLayout.EAST);
-        }
-
-        JPanel footer = new JPanel();
-        footer.setLayout(new BoxLayout(footer, BoxLayout.Y_AXIS));
-        messageLabel.setAlignmentX(CENTER_ALIGNMENT);
-        errorLabel.setAlignmentX(CENTER_ALIGNMENT);
-        JPanel buttons = new JPanel(new FlowLayout(FlowLayout.CENTER));
-        buttons.setAlignmentX(CENTER_ALIGNMENT);
-        buttons.add(rollDiceButton);
-        buttons.add(endTurnButton);
-        footer.add(messageLabel);
-        footer.add(errorLabel);
-        footer.add(buttons);
-        add(footer, BorderLayout.SOUTH);
+    if (longestRoadPanel != null) {
+      longestRoadPanel.setPreferredSize(new Dimension(320, 150));
+      sidePanel.add(longestRoadPanel, BorderLayout.NORTH);
+      add(sidePanel, BorderLayout.EAST);
     }
 
-    /** What the Roll Dice button calls. Until it is set, the button does nothing. */
-    public void setRollDiceController(RollDiceController controller) {
-        this.rollDiceController = Objects.requireNonNull(controller, "controller");
+    JPanel footer = new JPanel();
+    footer.setLayout(new BoxLayout(footer, BoxLayout.Y_AXIS));
+    messageLabel.setAlignmentX(CENTER_ALIGNMENT);
+    errorLabel.setAlignmentX(CENTER_ALIGNMENT);
+    JPanel buttons = new JPanel(new FlowLayout(FlowLayout.CENTER));
+    buttons.setAlignmentX(CENTER_ALIGNMENT);
+    buttons.add(rollDiceButton);
+    buttons.add(endTurnButton);
+    footer.add(messageLabel);
+    footer.add(errorLabel);
+    footer.add(buttons);
+    add(footer, BorderLayout.SOUTH);
+  }
+
+  /** What the Roll Dice button calls. Until it is set, the button does nothing. */
+  public void setRollDiceController(RollDiceController controller) {
+    this.rollDiceController = Objects.requireNonNull(controller, "controller");
+  }
+
+  /** Puts the board view in the middle of the screen, in place of the placeholder. */
+  public void setBoardComponent(JComponent board) {
+    Objects.requireNonNull(board, "board");
+    boardSlot.removeAll();
+    boardSlot.add(board, BorderLayout.CENTER);
+    boardSlot.revalidate();
+    boardSlot.repaint();
+  }
+
+  /**
+   * Adds the game status panel to the right side of the game screen. Embeds the Longest Road panel
+   * into the game overview when available.
+   *
+   * @param statusPanel the panel displaying the current game status
+   */
+  public void setGameStatusPanel(JComponent statusPanel) {
+    Objects.requireNonNull(statusPanel, "statusPanel");
+
+    statusPanel.setPreferredSize(new Dimension(320, 520));
+
+    JComponent previousPanel =
+        (JComponent) ((BorderLayout) sidePanel.getLayout()).getLayoutComponent(BorderLayout.CENTER);
+
+    if (previousPanel != null) {
+      sidePanel.remove(previousPanel);
     }
 
-    /** Puts the board view in the middle of the screen, in place of the placeholder. */
-    public void setBoardComponent(JComponent board) {
-        Objects.requireNonNull(board, "board");
-        boardSlot.removeAll();
-        boardSlot.add(board, BorderLayout.CENTER);
-        boardSlot.revalidate();
-        boardSlot.repaint();
+    if (longestRoadPanel != null) {
+      if (statusPanel instanceof GameStatusPanel gameStatusPanel) {
+        longestRoadPanel.setPreferredSize(null);
+        gameStatusPanel.setLongestRoadPanel(longestRoadPanel);
+      } else {
+        longestRoadPanel.setPreferredSize(new Dimension(320, 150));
+        sidePanel.add(longestRoadPanel, BorderLayout.NORTH);
+      }
     }
 
-    /**
-     * Adds the game status panel to the right side of the game screen.
-     * Embeds the Longest Road panel into the game overview when available.
-     *
-     * @param statusPanel the panel displaying the current game status
-     */
-    public void setGameStatusPanel(JComponent statusPanel) {
-        Objects.requireNonNull(statusPanel, "statusPanel");
+    sidePanel.add(statusPanel, BorderLayout.CENTER);
 
-        statusPanel.setPreferredSize(new Dimension(320, 520));
-
-        JComponent previousPanel = (JComponent)
-                ((BorderLayout) sidePanel.getLayout())
-                        .getLayoutComponent(BorderLayout.CENTER);
-
-        if (previousPanel != null) {
-            sidePanel.remove(previousPanel);
-        }
-
-        if (longestRoadPanel != null) {
-            if (statusPanel instanceof GameStatusPanel gameStatusPanel) {
-                longestRoadPanel.setPreferredSize(null);
-                gameStatusPanel.setLongestRoadPanel(longestRoadPanel);
-            } else {
-                longestRoadPanel.setPreferredSize(new Dimension(320, 150));
-                sidePanel.add(longestRoadPanel, BorderLayout.NORTH);
-            }
-        }
-
-        sidePanel.add(statusPanel, BorderLayout.CENTER);
-
-        if (sidePanel.getParent() != this) {
-            add(sidePanel, BorderLayout.EAST);
-        }
-
-        revalidate();
-        repaint();
+    if (sidePanel.getParent() != this) {
+      add(sidePanel, BorderLayout.EAST);
     }
 
-    @Override
-    public void propertyChange(PropertyChangeEvent event) {
-        // Presenters may run on a background thread, so always update on the Swing thread.
-        if (SwingUtilities.isEventDispatchThread()) {
-            refresh();
-        } else {
-            SwingUtilities.invokeLater(this::refresh);
-        }
-    }
+    revalidate();
+    repaint();
+  }
 
-    private void refresh() {
-        String current = viewModel.getCurrentPlayerName();
-        turnLabel.setText(current.isEmpty() ? " " : "Current turn: " + current);
-        instructionLabel.setText(orSpace(viewModel.getInstruction()));
-        playersLabel.setText(viewModel.getPlayerNames().isEmpty()
-                ? " " : "Players: " + String.join(", ", viewModel.getPlayerNames()));
-        weatherLabel.setText(viewModel.getWeatherText().isEmpty()
-                ? " " : viewModel.getWeatherText() + "   |   " + viewModel.getBonusText());
-        messageLabel.setText(orSpace(viewModel.getMessage()));
-        errorLabel.setText(orSpace(viewModel.getErrorMessage()));
+  @Override
+  public void propertyChange(PropertyChangeEvent event) {
+    // Presenters may run on a background thread, so always update on the Swing thread.
+    if (SwingUtilities.isEventDispatchThread()) {
+      refresh();
+    } else {
+      SwingUtilities.invokeLater(this::refresh);
     }
+  }
 
-    private static String orSpace(String text) {
-        return text.isEmpty() ? " " : text;
-    }
+  private void refresh() {
+    String current = viewModel.getCurrentPlayerName();
+    turnLabel.setText(current.isEmpty() ? " " : "Current turn: " + current);
+    instructionLabel.setText(orSpace(viewModel.getInstruction()));
+    playersLabel.setText(
+        viewModel.getPlayerNames().isEmpty()
+            ? " "
+            : "Players: " + String.join(", ", viewModel.getPlayerNames()));
+    weatherLabel.setText(
+        viewModel.getWeatherText().isEmpty()
+            ? " "
+            : viewModel.getWeatherText() + "   |   " + viewModel.getBonusText());
+    messageLabel.setText(orSpace(viewModel.getMessage()));
+    errorLabel.setText(orSpace(viewModel.getErrorMessage()));
+  }
+
+  private static String orSpace(String text) {
+    return text.isEmpty() ? " " : text;
+  }
 }

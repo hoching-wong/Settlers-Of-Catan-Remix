@@ -19,12 +19,11 @@ import java.util.Map;
  * @param board the board after the placement, for redrawing
  */
 public record PlaceInitialOutputData(
-        SetupStep placed,
-        String playerName,
-        int locationId,
-        Map<ResourceType, Integer> resourcesGained,
-        boolean setupComplete,
-        String nextPlayerName,
-        SetupStep nextStep,
-        BoardSnapshot board) {
-}
+    SetupStep placed,
+    String playerName,
+    int locationId,
+    Map<ResourceType, Integer> resourcesGained,
+    boolean setupComplete,
+    String nextPlayerName,
+    SetupStep nextStep,
+    BoardSnapshot board) {}
