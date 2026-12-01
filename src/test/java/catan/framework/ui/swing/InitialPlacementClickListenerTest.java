@@ -1,6 +1,8 @@
 package catan.framework.ui.swing;
 
-import static org.junit.jupiter.api.Assertions.*;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import catan.interfaceadapter.controller.PlaceInitialController;
 import catan.interfaceadapter.viewmodel.BoardState;
@@ -19,28 +21,28 @@ class InitialPlacementClickListenerTest {
       new InitialPlacementClickListener(viewModel, controller);
 
   @Test
-  void whileASettlementIsExpectedACornerClickPlacesIt() {
+  void whileSettlementIsExpectedCornerClickPlacesIt() {
     viewModel.getState().setSetupTarget(BoardState.VERTEX);
     listener.vertexClicked(12);
     assertEquals(List.of(12), placed);
   }
 
   @Test
-  void whileASettlementIsExpectedAnEdgeClickIsIgnored() {
+  void whileSettlementIsExpectedEdgeClickIsIgnored() {
     viewModel.getState().setSetupTarget(BoardState.VERTEX);
     listener.edgeClicked(40);
     assertTrue(placed.isEmpty(), "an edge id must never be taken for a vertex id");
   }
 
   @Test
-  void whileARoadIsExpectedAnEdgeClickPlacesIt() {
+  void whileRoadIsExpectedEdgeClickPlacesIt() {
     viewModel.getState().setSetupTarget(BoardState.EDGE);
     listener.edgeClicked(40);
     assertEquals(List.of(40), placed);
   }
 
   @Test
-  void whileARoadIsExpectedACornerClickIsIgnored() {
+  void whileRoadIsExpectedCornerClickIsIgnored() {
     viewModel.getState().setSetupTarget(BoardState.EDGE);
     listener.vertexClicked(12);
     assertTrue(placed.isEmpty());
@@ -66,7 +68,9 @@ class InitialPlacementClickListenerTest {
 
   @Test
   void rejectsNulls() {
-    assertThrows(NullPointerException.class, () -> new InitialPlacementClickListener(null, controller));
-    assertThrows(NullPointerException.class, () -> new InitialPlacementClickListener(viewModel, null));
+    assertThrows(NullPointerException.class,
+        () -> new InitialPlacementClickListener(null, controller));
+    assertThrows(NullPointerException.class,
+        () -> new InitialPlacementClickListener(viewModel, null));
   }
 }

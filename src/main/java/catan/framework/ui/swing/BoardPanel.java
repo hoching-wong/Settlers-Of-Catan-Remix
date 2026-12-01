@@ -42,6 +42,7 @@ public class BoardPanel extends JPanel {
   private int hoverVertex = -1;
   private int hoverEdge = -1;
 
+  /** Creates the panel and redraws it whenever the view model changes. */
   public BoardPanel(BoardViewModel viewModel) {
     this.viewModel = viewModel;
     setPreferredSize(new Dimension(720, 640));
@@ -70,6 +71,7 @@ public class BoardPanel extends JPanel {
     addMouseMotionListener(mouse);
   }
 
+  /** Adds a listener that is told about vertex and edge clicks. */
   public void addClickListener(BoardClickListener listener) {
     listeners.add(listener);
   }
@@ -165,7 +167,8 @@ public class BoardPanel extends JPanel {
     super.paintComponent(graphics);
     Graphics2D g = (Graphics2D) graphics.create();
     g.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
-    g.setRenderingHint(RenderingHints.KEY_TEXT_ANTIALIASING, RenderingHints.VALUE_TEXT_ANTIALIAS_ON);
+    g.setRenderingHint(RenderingHints.KEY_TEXT_ANTIALIASING,
+        RenderingHints.VALUE_TEXT_ANTIALIAS_ON);
     BoardState state = viewModel.getState();
     double s = scale();
 
@@ -279,7 +282,8 @@ public class BoardPanel extends JPanel {
     Point2D.Double b = toScreen(shrink(edge.to(), edge.from()));
     float width = (float) (s * (hover ? 0.17 : 0.11));
     g.setColor(BoardColors.OUTLINE);
-    g.setStroke(new BasicStroke(width + (float) (s * 0.05), BasicStroke.CAP_ROUND, BasicStroke.JOIN_ROUND));
+    g.setStroke(new BasicStroke(width + (float) (s * 0.05), BasicStroke.CAP_ROUND,
+        BasicStroke.JOIN_ROUND));
     g.draw(new Line2D.Double(a, b));
     g.setColor(hover ? BoardColors.HIGHLIGHT_HOVER : BoardColors.HIGHLIGHT);
     g.setStroke(new BasicStroke(width, BasicStroke.CAP_ROUND, BasicStroke.JOIN_ROUND));
@@ -297,7 +301,8 @@ public class BoardPanel extends JPanel {
     g.draw(ring);
   }
 
-  private void drawBuilding(Graphics2D g, VertexView vertex, double s, boolean highlighted, boolean hover) {
+  private void drawBuilding(Graphics2D g, VertexView vertex, double s, boolean highlighted,
+      boolean hover) {
     Point2D.Double p = toScreen(vertex.position());
     boolean city = "CITY".equals(vertex.building());
     if (highlighted) {
@@ -344,7 +349,8 @@ public class BoardPanel extends JPanel {
     return city;
   }
 
-  private static void drawCentredText(Graphics2D g, String text, double cx, double cy, Color color, int offset) {
+  private static void drawCentredText(Graphics2D g, String text, double cx, double cy,
+      Color color, int offset) {
     FontMetrics fm = g.getFontMetrics();
     int x = (int) Math.round(cx - fm.stringWidth(text) / 2.0) + offset;
     int y = (int) Math.round(cy + (fm.getAscent() - fm.getDescent()) / 2.0) + offset;

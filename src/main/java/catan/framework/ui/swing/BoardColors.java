@@ -32,10 +32,12 @@ public final class BoardColors {
   private BoardColors() {
   }
 
+  /** Returns the colour for this terrain name, or grey if it is unknown. */
   public static Color terrain(String terrain) {
     return TERRAIN.getOrDefault(terrain, Color.GRAY);
   }
 
+  /** Returns the colour for the player at this index, or grey for no player. */
   public static Color player(int index) {
     return index < 0 ? Color.GRAY : PLAYERS[index % PLAYERS.length];
   }

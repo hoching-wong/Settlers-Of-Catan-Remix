@@ -5,7 +5,9 @@ package catan.framework.ui.swing;
  * this; the initial placement view can listen too, so the same board panel works for setup.
  */
 public interface BoardClickListener {
+  /** Called when the player clicks the vertex with this id. */
   void vertexClicked(int vertexId);
 
+  /** Called when the player clicks the edge with this id. */
   void edgeClicked(int edgeId);
 }

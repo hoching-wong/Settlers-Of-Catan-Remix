@@ -14,7 +14,9 @@ public class InitialPlacementClickListener implements BoardClickListener {
   private final BoardViewModel viewModel;
   private final PlaceInitialController controller;
 
-  public InitialPlacementClickListener(BoardViewModel viewModel, PlaceInitialController controller) {
+  /** Creates a listener that sends setup clicks to this controller. */
+  public InitialPlacementClickListener(BoardViewModel viewModel,
+      PlaceInitialController controller) {
     this.viewModel = Objects.requireNonNull(viewModel, "viewModel");
     this.controller = Objects.requireNonNull(controller, "controller");
   }

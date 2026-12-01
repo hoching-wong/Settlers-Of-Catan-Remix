@@ -1,6 +1,7 @@
 package catan.framework.persistence;
 
-import static org.junit.jupiter.api.Assertions.*;
+import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.junit.jupiter.api.Assertions.assertSame;
 
 import catan.entity.Board;
 import catan.entity.BoardFactory;
@@ -23,7 +24,7 @@ class InMemoryBoardRepositoryTest {
   }
 
   @Test
-  void aNewBoardReplacesTheOldOne() {
+  void newBoardReplacesTheOldOne() {
     repository.saveBoard(BoardFactory.createStandardBoard(new Random(1)));
     Board second = BoardFactory.createStandardBoard(new Random(2));
     repository.saveBoard(second);

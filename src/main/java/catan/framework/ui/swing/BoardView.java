@@ -42,6 +42,7 @@ public class BoardView extends JPanel implements PropertyChangeListener, BoardCl
   private SelectStructureController selectStructureController;
   private BuildController buildController;
 
+  /** Creates the board screen with the board and the build menu. */
   public BoardView(BoardViewModel viewModel) {
     this.viewModel = viewModel;
     this.boardPanel = new BoardPanel(viewModel);
