@@ -75,7 +75,6 @@ import catan.usecase.weather.WeatherInteractor;
 import java.awt.BorderLayout;
 import java.awt.Dimension;
 import java.awt.Window;
-import java.awt.event.WindowEvent;
 import java.nio.file.Path;
 import java.util.Objects;
 import java.util.Random;
@@ -83,9 +82,11 @@ import java.util.concurrent.Executor;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 import java.util.function.BiConsumer;
+import java.util.function.Predicate;
 import javax.swing.JComponent;
 import javax.swing.JFrame;
 import javax.swing.JPanel;
+import javax.swing.WindowConstants;
 
 /**
  * The only place where the concrete classes are created and connected to each other. Everything
@@ -110,6 +111,8 @@ public class AppBuilder {
   private LongestRoadViewModel longestRoadViewModel;
   private GameOverPresenter gameOverPresenter;
   private ViewManagerModel viewManager;
+  private Predicate<Window> quitConfirm;
+  private QuitBar quitBar;
 
   /** Creates the application with the Open-Meteo weather service. */
   public AppBuilder() {
@@ -302,31 +305,61 @@ public class AppBuilder {
   }
 
   /**
+   * Changes how the player is asked before quitting a game in progress. Call it before building the
+   * screens. Tests use it because the real Yes/No dialog would wait for a player.
+   *
+   * @param confirm given the window (or null), returns true to quit
+   */
+  void setQuitConfirm(Predicate<Window> confirm) {
+    this.quitConfirm = Objects.requireNonNull(confirm, "confirm");
+  }
+
+  /**
    * Builds the screens with a Quit button above them that stays on every screen.
    *
-   * @param quit what the Quit button does once the player has agreed to quit
+   * @param quit what happens once the player has agreed to quit
    * @return the window's content
    */
   JComponent buildContent(Runnable quit) {
     ScreenSwitcher screens = buildScreens();
+    quitBar =
+        quitConfirm == null
+            ? new QuitBar(viewManager, quit)
+            : new QuitBar(viewManager, quit, quitConfirm);
     JPanel content = new JPanel(new BorderLayout());
-    content.add(new QuitBar(viewManager, quit), BorderLayout.NORTH);
+    content.add(quitBar, BorderLayout.NORTH);
     content.add(screens, BorderLayout.CENTER);
     return content;
   }
 
   /**
-   * Creates the application window.
+   * Creates the application window. Closing it ends the program.
    *
    * @return the application frame
    */
   public JFrame buildWindow() {
+    return buildWindow(() -> System.exit(0));
+  }
+
+  /**
+   * Creates the application window. The Quit button and the window's X button both ask first during
+   * a game; once the player agrees, the window closes and {@code exit} runs.
+   *
+   * @param exit what runs after the window is closed; the real app ends the program
+   * @return the application frame
+   */
+  JFrame buildWindow(Runnable exit) {
+    Objects.requireNonNull(exit, "exit");
     JFrame frame = new JFrame("Settlers of Catan Remix");
-    frame.setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
-    // The Quit button closes the window the same way its X button does.
+    // The X button goes through the same check as the Quit button, so it must not close by itself.
+    frame.setDefaultCloseOperation(WindowConstants.DO_NOTHING_ON_CLOSE);
     frame.setContentPane(
         buildContent(
-            () -> frame.dispatchEvent(new WindowEvent(frame, WindowEvent.WINDOW_CLOSING))));
+            () -> {
+              frame.dispose();
+              exit.run();
+            }));
+    frame.addWindowListener(quitBar.closeButtonListener());
     frame.setMinimumSize(new Dimension(720, 680));
     frame.setPreferredSize(new Dimension(1000, 860));
     frame.pack();

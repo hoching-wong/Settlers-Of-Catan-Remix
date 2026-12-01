@@ -21,15 +21,14 @@ class QuitBarTest {
   private int quits;
   private final List<Window> asked = new ArrayList<>();
   private boolean answerYes;
-  private final QuitBar bar = new QuitBar(viewManager, () -> quits++);
-
-  {
-    bar.setConfirm(
-        window -> {
-          asked.add(window);
-          return answerYes;
-        });
-  }
+  private final QuitBar bar =
+      new QuitBar(
+          viewManager,
+          () -> quits++,
+          window -> {
+            asked.add(window);
+            return answerYes;
+          });
 
   private void pressQuit() {
     find(bar, "quit", JButton.class).doClick();
@@ -82,9 +81,23 @@ class QuitBarTest {
   }
 
   @Test
+  void theCloseButtonListenerUsesTheSameCheck() {
+    viewManager.setActiveScreen(Screen.GAME);
+
+    answerYes = false;
+    bar.closeButtonListener().windowClosing(null); // the listener does not read the event
+    assertEquals(0, quits);
+
+    answerYes = true;
+    bar.closeButtonListener().windowClosing(null); // the listener does not read the event
+    assertEquals(1, quits);
+    assertEquals(2, asked.size());
+  }
+
+  @Test
   void rejectsNulls() {
     assertThrows(NullPointerException.class, () -> new QuitBar(null, () -> {}));
     assertThrows(NullPointerException.class, () -> new QuitBar(viewManager, null));
-    assertThrows(NullPointerException.class, () -> bar.setConfirm(null));
+    assertThrows(NullPointerException.class, () -> new QuitBar(viewManager, () -> {}, null));
   }
 }

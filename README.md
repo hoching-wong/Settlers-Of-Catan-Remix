@@ -933,7 +933,7 @@ Only the current player can exchange resources. Resource exchanges are not allow
 
 ### Quitting the Program
 
-1. Click **Quit** in the top-right corner. It is shown on every screen
+1. Click **Quit** in the top-right corner (shown on every screen), or close the window with its X button. Both work the same way
 2. During a game, confirm with **Yes** when asked "A game is in progress. Quit anyway?", or choose **No** to keep playing
 3. On the main menu and the Game Over screen, the program closes straight away
 
