@@ -20,29 +20,29 @@ import java.util.Random;
  * pattern), so the interactor does not change when the team picks a different rule.
  */
 public class GenerateBoardInteractor implements GenerateBoardInputBoundary {
-    private final GameRepository gameRepository;
-    private final BoardRepository boardRepository;
-    private final GenerateBoardOutputBoundary presenter;
-    private final BoardLayoutStrategy layoutStrategy;
+  private final GameRepository gameRepository;
+  private final BoardRepository boardRepository;
+  private final GenerateBoardOutputBoundary presenter;
+  private final BoardLayoutStrategy layoutStrategy;
 
-    public GenerateBoardInteractor(GameRepository gameRepository, BoardRepository boardRepository,
-                                   GenerateBoardOutputBoundary presenter, BoardLayoutStrategy layoutStrategy) {
-        this.gameRepository = Objects.requireNonNull(gameRepository, "gameRepository");
-        this.boardRepository = Objects.requireNonNull(boardRepository, "boardRepository");
-        this.presenter = Objects.requireNonNull(presenter, "presenter");
-        this.layoutStrategy = Objects.requireNonNull(layoutStrategy, "layoutStrategy");
-    }
+  public GenerateBoardInteractor(GameRepository gameRepository, BoardRepository boardRepository,
+                   GenerateBoardOutputBoundary presenter, BoardLayoutStrategy layoutStrategy) {
+    this.gameRepository = Objects.requireNonNull(gameRepository, "gameRepository");
+    this.boardRepository = Objects.requireNonNull(boardRepository, "boardRepository");
+    this.presenter = Objects.requireNonNull(presenter, "presenter");
+    this.layoutStrategy = Objects.requireNonNull(layoutStrategy, "layoutStrategy");
+  }
 
-    @Override
-    public void execute(GenerateBoardInputData inputData) {
-        Game current = gameRepository.get();
-        if (current != null && current.getPhase() != GamePhase.GAME_OVER) {
-            presenter.prepareFailView("A game is already in progress, so the board cannot be changed.");
-            return;
-        }
-        Random random = inputData.seed() == null ? new Random() : new Random(inputData.seed());
-        Board board = BoardFactory.createBoard(layoutStrategy, random);
-        boardRepository.saveBoard(board);
-        presenter.prepareSuccessView(new GenerateBoardOutputData(BoardSnapshot.of(board, List.of())));
+  @Override
+  public void execute(GenerateBoardInputData inputData) {
+    Game current = gameRepository.get();
+    if (current != null && current.getPhase() != GamePhase.GAME_OVER) {
+      presenter.prepareFailView("A game is already in progress, so the board cannot be changed.");
+      return;
     }
+    Random random = inputData.seed() == null ? new Random() : new Random(inputData.seed());
+    Board board = BoardFactory.createBoard(layoutStrategy, random);
+    boardRepository.saveBoard(board);
+    presenter.prepareSuccessView(new GenerateBoardOutputData(BoardSnapshot.of(board, List.of())));
+  }
 }

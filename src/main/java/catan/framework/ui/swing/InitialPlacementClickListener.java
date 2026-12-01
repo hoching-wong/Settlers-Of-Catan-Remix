@@ -11,25 +11,25 @@ import java.util.Objects;
  * board view model says; outside setup every click is left to the build view.
  */
 public class InitialPlacementClickListener implements BoardClickListener {
-    private final BoardViewModel viewModel;
-    private final PlaceInitialController controller;
+  private final BoardViewModel viewModel;
+  private final PlaceInitialController controller;
 
-    public InitialPlacementClickListener(BoardViewModel viewModel, PlaceInitialController controller) {
-        this.viewModel = Objects.requireNonNull(viewModel, "viewModel");
-        this.controller = Objects.requireNonNull(controller, "controller");
-    }
+  public InitialPlacementClickListener(BoardViewModel viewModel, PlaceInitialController controller) {
+    this.viewModel = Objects.requireNonNull(viewModel, "viewModel");
+    this.controller = Objects.requireNonNull(controller, "controller");
+  }
 
-    @Override
-    public void vertexClicked(int vertexId) {
-        if (BoardState.VERTEX.equals(viewModel.getState().getSetupTarget())) {
-            controller.place(vertexId);
-        }
+  @Override
+  public void vertexClicked(int vertexId) {
+    if (BoardState.VERTEX.equals(viewModel.getState().getSetupTarget())) {
+      controller.place(vertexId);
     }
+  }
 
-    @Override
-    public void edgeClicked(int edgeId) {
-        if (BoardState.EDGE.equals(viewModel.getState().getSetupTarget())) {
-            controller.place(edgeId);
-        }
+  @Override
+  public void edgeClicked(int edgeId) {
+    if (BoardState.EDGE.equals(viewModel.getState().getSetupTarget())) {
+      controller.place(edgeId);
     }
+  }
 }

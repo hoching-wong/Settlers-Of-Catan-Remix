@@ -12,12 +12,12 @@ import java.util.List;
  * @param red         true for 6 and 8, which are drawn in red
  */
 public record TileView(int id, BoardPoint centre, List<BoardPoint> corners, String terrain, String label,
-                       int numberToken, int pips, boolean red) {
-    public TileView {
-        corners = List.copyOf(corners);
-    }
+             int numberToken, int pips, boolean red) {
+  public TileView {
+    corners = List.copyOf(corners);
+  }
 
-    public boolean hasNumberToken() {
-        return numberToken != 0;
-    }
+  public boolean hasNumberToken() {
+    return numberToken != 0;
+  }
 }

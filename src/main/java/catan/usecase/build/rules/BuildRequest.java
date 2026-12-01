@@ -12,13 +12,13 @@ import catan.usecase.build.placement.PlacementStrategy;
  *                   been chosen (no location clicked yet)
  */
 public record BuildRequest(Game game, PlacementStrategy placement, int locationId) {
-    public static final int NO_LOCATION = -1;
+  public static final int NO_LOCATION = -1;
 
-    public Player player() {
-        return game.getCurrentPlayer();
-    }
+  public Player player() {
+    return game.getCurrentPlayer();
+  }
 
-    public StructureType structureType() {
-        return placement.structureType();
-    }
+  public StructureType structureType() {
+    return placement.structureType();
+  }
 }

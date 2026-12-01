@@ -5,5 +5,5 @@ package catan.usecase.selectstructure;
  * where it can go, so the board can highlight those places before the player clicks.
  */
 public interface SelectStructureInputBoundary {
-    void execute(SelectStructureInputData inputData);
+  void execute(SelectStructureInputData inputData);
 }

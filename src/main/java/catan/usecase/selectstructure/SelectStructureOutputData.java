@@ -9,8 +9,8 @@ import java.util.List;
  * @param playerName       the player who is building
  */
 public record SelectStructureOutputData(String structure, String locationKind,
-                                        List<Integer> validLocationIds, String playerName) {
-    public SelectStructureOutputData {
-        validLocationIds = List.copyOf(validLocationIds);
-    }
+                    List<Integer> validLocationIds, String playerName) {
+  public SelectStructureOutputData {
+    validLocationIds = List.copyOf(validLocationIds);
+  }
 }

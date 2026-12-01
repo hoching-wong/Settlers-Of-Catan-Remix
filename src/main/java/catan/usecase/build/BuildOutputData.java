@@ -18,10 +18,10 @@ import java.util.Map;
  * @param board              the board after the build, for redrawing
  */
 public record BuildOutputData(String structure, int locationId, String playerName, int victoryPoints,
-                              Map<String, Integer> resources, String longestRoadHolder,
-                              int longestRoadLength,
-                              boolean gameOver, String winnerName, BoardSnapshot board) {
-    public BuildOutputData {
-        resources = Map.copyOf(resources);
-    }
+                Map<String, Integer> resources, String longestRoadHolder,
+                int longestRoadLength,
+                boolean gameOver, String winnerName, BoardSnapshot board) {
+  public BuildOutputData {
+    resources = Map.copyOf(resources);
+  }
 }
