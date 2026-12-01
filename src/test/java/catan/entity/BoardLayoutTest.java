@@ -1,6 +1,7 @@
 package catan.entity;
 
-import static org.junit.jupiter.api.Assertions.*;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 
 import java.util.List;
 import org.junit.jupiter.api.Test;
@@ -45,7 +46,7 @@ class BoardLayoutTest {
   }
 
   @Test
-  void factoryRejectsALayoutOfTheWrongSize() {
+  void factoryRejectsLayoutOfTheWrongSize() {
     BoardLayout tiny = BoardLayout.assignTokens(List.of(TerrainType.FOREST), List.of(5));
     assertThrows(IllegalArgumentException.class, () -> BoardFactory.createBoard(tiny));
   }

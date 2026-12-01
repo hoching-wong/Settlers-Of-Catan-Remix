@@ -6,9 +6,9 @@ import java.util.Objects;
 import java.util.Random;
 
 /**
- * Desert in the centre, random terrain and tokens around it, but the "red" numbers 6 and 8 (the most likely rolls) never sit on
- * neighbouring tiles. Without this, one corner of the board can be far richer than the rest and
- * whoever settles there first usually wins.
+ * Desert in the centre, random terrain and tokens around it, but the "red" numbers 6 and 8
+ * (the most likely rolls) never sit on neighbouring tiles. Without this, one corner of the board
+ * can be far richer than the rest and whoever settles there first usually wins.
  *
  * <p>The terrain is shuffled once, then the tokens are reshuffled until the rule holds. A valid
  * order is found within a few tries in practice.

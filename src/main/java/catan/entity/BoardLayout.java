@@ -14,6 +14,8 @@ public final class BoardLayout {
   private final List<Integer> numberTokens;
 
   /**
+   * Creates a layout from one terrain and one number token per tile.
+   *
    * @param terrains     one terrain per tile, in tile-id order
    * @param numberTokens one token per tile, in the same order; {@link Tile#NO_TOKEN} for the desert
    */
@@ -39,7 +41,8 @@ public final class BoardLayout {
    * Builds a layout by giving the tokens, in order, to every tile that is not the desert.
    * This is the usual way a strategy combines a terrain order with a token order.
    */
-  public static BoardLayout assignTokens(List<TerrainType> terrains, List<Integer> tokensForResourceTiles) {
+  public static BoardLayout assignTokens(List<TerrainType> terrains,
+      List<Integer> tokensForResourceTiles) {
     List<Integer> perTile = new ArrayList<>();
     int next = 0;
     for (TerrainType terrain : terrains) {
@@ -58,14 +61,17 @@ public final class BoardLayout {
     return new BoardLayout(terrains, perTile);
   }
 
+  /** Returns the number of tiles in this layout. */
   public int size() {
     return terrains.size();
   }
 
+  /** Returns the terrain of the tile with this id. */
   public TerrainType terrainAt(int tileId) {
     return terrains.get(tileId);
   }
 
+  /** Returns the number token of the tile with this id, or {@link Tile#NO_TOKEN}. */
   public int numberTokenAt(int tileId) {
     return numberTokens.get(tileId);
   }

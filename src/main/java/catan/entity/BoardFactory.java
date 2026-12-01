@@ -70,7 +70,8 @@ public class BoardFactory {
     double cx = Math.sqrt(3) * (c.q() + c.r() / 2.0);
     double cy = 1.5 * c.r();
     double angle = Math.toRadians(60 * i - 30);
-    return new Point(Math.round((cx + Math.cos(angle)) * 1000), Math.round((cy + Math.sin(angle)) * 1000));
+    return new Point(Math.round((cx + Math.cos(angle)) * 1000),
+        Math.round((cy + Math.sin(angle)) * 1000));
   }
 
   private static Vertex vertexAt(Point p, Map<Point, Vertex> byPoint, List<Vertex> vertices) {
