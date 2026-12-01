@@ -1,9 +1,11 @@
 package catan.framework.ui.swing;
 
-import java.awt.Dialog;
+import java.awt.BorderLayout;
 import java.awt.Window;
 import java.util.Objects;
+import javax.swing.JButton;
 import javax.swing.JDialog;
+import javax.swing.JPanel;
 
 /** Displays the resource shop in a modal pop-up window. */
 public class ResourceShopDialog extends JDialog {
@@ -17,12 +19,23 @@ public class ResourceShopDialog extends JDialog {
    * @param resourceShopPanel the panel displaying the resource shop
    */
   public ResourceShopDialog(Window owner, ResourceShopPanel resourceShopPanel) {
-    super(owner, "Resource Shop", Dialog.ModalityType.APPLICATION_MODAL);
+    super(owner, "Resource Shop", ModalityType.APPLICATION_MODAL);
 
     this.resourceShopPanel = Objects.requireNonNull(resourceShopPanel);
 
-    setContentPane(resourceShopPanel);
-    setDefaultCloseOperation(HIDE_ON_CLOSE);
+    JButton close = new JButton("Close");
+    close.setName("close");
+    close.addActionListener(event -> dispose());
+
+    JPanel buttons = new JPanel();
+    buttons.add(close);
+
+    setLayout(new BorderLayout());
+    add(resourceShopPanel, BorderLayout.CENTER);
+    add(buttons, BorderLayout.SOUTH);
+
+    setDefaultCloseOperation(DISPOSE_ON_CLOSE);
+    getRootPane().setDefaultButton(close);
     setResizable(false);
   }
 

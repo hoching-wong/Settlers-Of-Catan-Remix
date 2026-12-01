@@ -33,7 +33,7 @@ class ResourceShopPanelTest {
 
   private final ResourceShopController controller = new ResourceShopController(receivedInputs::add);
 
-  private final ResourceShopViewModel viewModel = new ResourceShopViewModel();
+  private final ResourceShopViewModel viewModel = new ResourceShopViewModel(4, 1);
 
   private final GameStatusViewModel statusViewModel = new GameStatusViewModel();
 
@@ -306,5 +306,19 @@ class ResourceShopPanelTest {
     }
 
     return null;
+  }
+
+  @Test
+  void displaysExchangeRateFromViewModel() throws Exception {
+    SwingUtilities.invokeAndWait(() -> {
+      ResourceShopViewModel customViewModel = new ResourceShopViewModel(3, 2);
+
+      ResourceShopPanel customPanel =
+          new ResourceShopPanel(controller, customViewModel, statusViewModel);
+
+      assertNotNull(findLabel(customPanel, "Exchange Rate: 3 : 2"));
+      assertNotNull(findLabel(customPanel, "Give (3)"));
+      assertNotNull(findLabel(customPanel, "Receive (2)"));
+    });
   }
 }

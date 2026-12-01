@@ -96,7 +96,8 @@ public class AppBuilder {
   private final System.Logger logger = System.getLogger("catan");
   private BiConsumer<Window, LeaderboardPanel> leaderboardOpener =
       (window, panel) -> new LeaderboardDialog(window, panel).open();
-  private BiConsumer<Window, ResourceShopPanel> resourceShopOpener = AppBuilder::openResourceShop;
+  private BiConsumer<Window, ResourceShopPanel> resourceShopOpener =
+      (window, panel) -> new ResourceShopDialog(window, panel).open();
 
   private GameView gameView;
   private BoardViewModel boardViewModel;
@@ -185,7 +186,9 @@ public class AppBuilder {
     final GameStatusPanel statusPanel = new GameStatusPanel(statusViewModel, startMenu);
 
     // UC10: Resource Shop.
-    ResourceShopViewModel resourceShopViewModel = new ResourceShopViewModel();
+    ResourceShopViewModel resourceShopViewModel =
+        new ResourceShopViewModel(
+            ResourceShopInteractor.OFFERED_AMOUNT, ResourceShopInteractor.REQUESTED_AMOUNT);
     ResourceShopController resourceShopController =
         new ResourceShopController(
             new ResourceShopInteractor(
@@ -290,15 +293,6 @@ public class AppBuilder {
     GameOverView gameOverView = new GameOverView(gameOver, restartGame);
 
     return new ScreenSwitcher(viewManager, startMenuView, gameView, gameOverView);
-  }
-
-  private static void openResourceShop(Window owner, ResourceShopPanel panel) {
-    ResourceShopDialog dialog = new ResourceShopDialog(owner, panel);
-    try {
-      dialog.open();
-    } finally {
-      dialog.dispose();
-    }
   }
 
   /**

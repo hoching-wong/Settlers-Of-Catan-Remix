@@ -9,8 +9,43 @@ public class ResourceShopViewModel extends ViewModel {
   /** Property name used when an exchange fails. */
   public static final String ERROR = "error";
 
+  /** Property name used when exchange messages are reset. */
+  public static final String RESET = "reset";
+
+  private final int offeredAmount;
+  private final int requestedAmount;
+
   private String successMessage = "";
   private String errorMessage = "";
+
+  /**
+   * Creates the resource shop view model with the exchange rate.
+   *
+   * @param offeredAmount the number of resources required for an exchange
+   * @param requestedAmount the number of resources received in an exchange
+   */
+  public ResourceShopViewModel(int offeredAmount, int requestedAmount) {
+    this.offeredAmount = offeredAmount;
+    this.requestedAmount = requestedAmount;
+  }
+
+  /**
+   * Returns the number of resources required for an exchange.
+   *
+   * @return the offered resource amount
+   */
+  public int getOfferedAmount() {
+    return offeredAmount;
+  }
+
+  /**
+   * Returns the number of resources received in an exchange.
+   *
+   * @return the requested resource amount
+   */
+  public int getRequestedAmount() {
+    return requestedAmount;
+  }
 
   /**
    * Returns the current success message.
@@ -59,7 +94,6 @@ public class ResourceShopViewModel extends ViewModel {
     successMessage = "";
     errorMessage = "";
 
-    firePropertyChanged(SUCCESS, successMessage);
-    firePropertyChanged(ERROR, errorMessage);
+    firePropertyChanged(RESET, null);
   }
 }

@@ -10,8 +10,11 @@ import java.util.Objects;
 /** Use case 10. Allows the current player to exchange resources at a fixed 4:1 rate. */
 public class ResourceShopInteractor implements ResourceShopInputBoundary {
 
-  private static final int OFFERED_AMOUNT = 4;
-  private static final int REQUESTED_AMOUNT = 1;
+  /** The number of resources required for an exchange. */
+  public static final int OFFERED_AMOUNT = 4;
+
+  /** The number of resources received in an exchange. */
+  public static final int REQUESTED_AMOUNT = 1;
 
   private final GameRepository gameRepository;
   private final ResourceShopOutputBoundary outputBoundary;

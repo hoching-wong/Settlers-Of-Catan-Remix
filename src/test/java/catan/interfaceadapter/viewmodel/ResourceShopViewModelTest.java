@@ -9,7 +9,7 @@ import org.junit.jupiter.api.Test;
 
 class ResourceShopViewModelTest {
 
-  private final ResourceShopViewModel viewModel = new ResourceShopViewModel();
+  private final ResourceShopViewModel viewModel = new ResourceShopViewModel(4, 1);
 
   @Test
   void initializesWithEmptyMessages() {
@@ -98,7 +98,7 @@ class ResourceShopViewModelTest {
   }
 
   @Test
-  void resetNotifiesListeners() {
+  void resetNotifiesListenersOnce() {
     viewModel.setSuccess("Exchange successful.");
 
     List<PropertyChangeEvent> events = new ArrayList<>();
@@ -106,12 +106,15 @@ class ResourceShopViewModelTest {
 
     viewModel.reset();
 
-    assertEquals(2, events.size());
+    assertEquals(1, events.size());
+    assertEquals(ResourceShopViewModel.RESET, events.getFirst().getPropertyName());
+    assertEquals("", viewModel.getSuccessMessage());
+    assertEquals("", viewModel.getErrorMessage());
+  }
 
-    assertEquals(ResourceShopViewModel.SUCCESS, events.get(0).getPropertyName());
-    assertEquals("", events.get(0).getNewValue());
-
-    assertEquals(ResourceShopViewModel.ERROR, events.get(1).getPropertyName());
-    assertEquals("", events.get(1).getNewValue());
+  @Test
+  void storesExchangeAmounts() {
+    assertEquals(4, viewModel.getOfferedAmount());
+    assertEquals(1, viewModel.getRequestedAmount());
   }
 }

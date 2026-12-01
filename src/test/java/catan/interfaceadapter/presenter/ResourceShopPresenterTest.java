@@ -10,7 +10,7 @@ import org.junit.jupiter.api.Test;
 
 class ResourceShopPresenterTest {
 
-  private final ResourceShopViewModel viewModel = new ResourceShopViewModel();
+  private final ResourceShopViewModel viewModel = new ResourceShopViewModel(4, 1);
   private final AtomicInteger refreshCount = new AtomicInteger();
 
   private final ResourceShopPresenter presenter =

@@ -106,7 +106,12 @@ public class ResourceShopPanel extends JPanel implements PropertyChangeListener 
 
     panel.setOpaque(false);
 
-    JLabel rateLabel = new JLabel("Exchange Rate: 4 : 1", SwingConstants.CENTER);
+    final int offeredAmount = viewModel.getOfferedAmount();
+    final int requestedAmount = viewModel.getRequestedAmount();
+
+    JLabel rateLabel =
+        new JLabel(
+            "Exchange Rate: " + offeredAmount + " : " + requestedAmount, SwingConstants.CENTER);
 
     UiStyle.styleLabel(rateLabel, TITLE_COLOR, Font.BOLD, 15f);
 
@@ -122,8 +127,8 @@ public class ResourceShopPanel extends JPanel implements PropertyChangeListener 
 
     selectionPanel.setOpaque(false);
 
-    selectionPanel.add(new JLabel("Give (4)"));
-    selectionPanel.add(new JLabel("Receive (1)"));
+    selectionPanel.add(new JLabel("Give (" + offeredAmount + ")"));
+    selectionPanel.add(new JLabel("Receive (" + requestedAmount + ")"));
     selectionPanel.add(offeredBox);
     selectionPanel.add(requestedBox);
 
@@ -169,7 +174,8 @@ public class ResourceShopPanel extends JPanel implements PropertyChangeListener 
     if (GameStatusViewModel.STATUS.equals(propertyName)) {
       runOnSwingThread(this::refreshInventory);
     } else if (ResourceShopViewModel.SUCCESS.equals(propertyName)
-        || ResourceShopViewModel.ERROR.equals(propertyName)) {
+        || ResourceShopViewModel.ERROR.equals(propertyName)
+        || ResourceShopViewModel.RESET.equals(propertyName)) {
       runOnSwingThread(this::refreshMessage);
     }
   }
