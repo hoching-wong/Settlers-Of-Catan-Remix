@@ -27,9 +27,9 @@ import javax.swing.SwingConstants;
 import javax.swing.SwingUtilities;
 
 /**
- * The start menu: number of players, their names, the city and the Start Game button. It reads
- * {@link StartMenuViewModel} and calls {@link StartGameController}. It never touches the use cases
- * or entities.
+ * The start menu: number of players, their names, the city, the Start Game button and a Rules
+ * button. It reads {@link StartMenuViewModel} and calls {@link StartGameController}. It never
+ * touches the use cases or entities.
  */
 public class StartMenuView extends JPanel implements PropertyChangeListener {
 
@@ -44,6 +44,7 @@ public class StartMenuView extends JPanel implements PropertyChangeListener {
   private GenerateBoardController generateBoardController;
   private LeaderboardController leaderboardController;
   private Consumer<Window> openLeaderboard;
+  private Consumer<Window> openRules = window -> new RulesDialog(window).open();
 
   private final JComboBox<Integer> playerCountBox = new JComboBox<>();
   private final JLabel[] nameLabels = new JLabel[MAX_PLAYERS];
@@ -53,6 +54,7 @@ public class StartMenuView extends JPanel implements PropertyChangeListener {
 
   private final JButton startButton = new JButton(START_TEXT);
   private final JButton leaderboardButton = new JButton("Leaderboard");
+  private final JButton rulesButton = new JButton("Rules");
   private final JLabel errorLabel = new JLabel(" ", SwingConstants.CENTER);
 
   /**
@@ -101,6 +103,9 @@ public class StartMenuView extends JPanel implements PropertyChangeListener {
     leaderboardButton.setName("leaderboard");
     leaderboardButton.setVisible(false);
     leaderboardButton.addActionListener(event -> showLeaderboard());
+
+    rulesButton.setName("rules");
+    rulesButton.addActionListener(event -> showRules());
 
     errorLabel.setName("startMenuError");
     errorLabel.setForeground(new Color(0xB00020));
@@ -161,6 +166,9 @@ public class StartMenuView extends JPanel implements PropertyChangeListener {
 
     c.gridy++;
     add(leaderboardButton, c);
+
+    c.gridy++;
+    add(rulesButton, c);
 
     updateNameFieldVisibility();
   }
@@ -239,6 +247,19 @@ public class StartMenuView extends JPanel implements PropertyChangeListener {
   private void showLeaderboard() {
     leaderboardController.show();
     openLeaderboard.accept(SwingUtilities.getWindowAncestor(this));
+  }
+
+  /**
+   * Changes how the rules dialog is opened. Tests use this so no modal window blocks them.
+   *
+   * @param openDialog opens the rules over the given window (null if there is none)
+   */
+  void setRulesOpener(Consumer<Window> openDialog) {
+    this.openRules = Objects.requireNonNull(openDialog, "openDialog");
+  }
+
+  private void showRules() {
+    openRules.accept(SwingUtilities.getWindowAncestor(this));
   }
 
   /** Starts a game using the selected players and city. */
