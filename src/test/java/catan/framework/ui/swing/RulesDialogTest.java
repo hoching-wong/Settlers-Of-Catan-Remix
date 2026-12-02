@@ -81,6 +81,12 @@ class RulesDialogTest {
   }
 
   @Test
+  void nameRulesMatchTheStartMenu() {
+    assertRulesSay("unique name of at most 20 characters, including spaces");
+    assertRulesSay("Leading and trailing spaces are removed.");
+  }
+
+  @Test
   void playerCountAndWinningPointsMatchGame() {
     assertRulesSay(Game.MIN_PLAYERS + " to " + Game.MAX_PLAYERS + " players");
     assertRulesSay("reach " + Game.WINNING_POINTS + " victory points");

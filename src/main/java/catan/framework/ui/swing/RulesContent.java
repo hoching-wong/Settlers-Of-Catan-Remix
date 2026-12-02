@@ -175,7 +175,8 @@ final class RulesContent {
               List.of(
                   Rule.plain(
                       "2 to 4 players share one computer and take turns. Each player needs a"
-                          + " different name."),
+                          + " unique name of at most 20 characters, including spaces. Leading and"
+                          + " trailing spaces are removed."),
                   Rule.plain(
                       "Pick a city before you start. Its real weather right now decides which"
                           + " resource gets a bonus for the whole game (see Weather Bonus)."),
