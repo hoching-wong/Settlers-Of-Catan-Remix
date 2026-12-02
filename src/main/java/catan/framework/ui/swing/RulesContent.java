@@ -34,6 +34,16 @@ final class RulesContent {
     }
 
     /**
+     * A chip for a resource on its own, such as "Lumber".
+     *
+     * @param resource the resource, such as "LUMBER"
+     * @return the chip
+     */
+    static Chip of(String resource) {
+      return new Chip(resource, displayName(resource));
+    }
+
+    /**
      * A chip for a resource the weather doubles, such as "Lumber ×2".
      *
      * @param resource the resource, such as "LUMBER"
@@ -104,60 +114,119 @@ final class RulesContent {
     }
   }
 
-  /** The rules, in the order they are shown. */
+  /** The rules, in the order they are shown. Written for someone who has never played. */
   static final List<Section> SECTIONS =
       List.of(
+          new Section(
+              "Goal of the Game",
+              false,
+              List.of(
+                  Rule.plain(
+                      "Be the first player to reach 10 victory points. You earn points by"
+                          + " building settlements and cities on the board, and by having the"
+                          + " longest road."),
+                  Rule.plain(
+                      "Building costs resources. You collect resources from the tiles next to"
+                          + " your settlements and cities whenever the dice land on their"
+                          + " number."))),
+          new Section(
+              "The Board",
+              false,
+              List.of(
+                  Rule.plain(
+                      "The board is made of six-sided tiles. The colour of a tile tells you"
+                          + " which resource it produces:"),
+                  Rule.labelled("Forest (dark green)", "", Chip.of("LUMBER")),
+                  Rule.labelled("Hills (orange)", "", Chip.of("BRICK")),
+                  Rule.labelled("Fields (yellow)", "", Chip.of("GRAIN")),
+                  Rule.labelled("Pasture (light green)", "", Chip.of("WOOL")),
+                  Rule.labelled("Mountains (grey)", "", Chip.of("ORE")),
+                  Rule.labelled("Desert (sand)", "Produces nothing."),
+                  Rule.plain(
+                      "Each tile has a number from 2 to 12. When the two dice add up to that"
+                          + " number, the tile produces its resource."),
+                  Rule.plain(
+                      "The red numbers 6 and 8 are rolled most often, and 2 and 12 the least,"
+                          + " so tiles with numbers close to 7 are the best ones to build next"
+                          + " to."),
+                  Rule.plain(
+                      "Settlements and cities go on the corners where tiles meet. Roads go on"
+                          + " the edges between two corners."))),
           new Section(
               "Setup",
               false,
               List.of(
-                  Rule.plain("2 to 4 players, each with a different name."),
                   Rule.plain(
-                      "Pick a city. Its current weather gives one resource a bonus for the whole"
-                          + " game."),
+                      "2 to 4 players share one computer and take turns. Each player needs a"
+                          + " different name."),
                   Rule.plain(
-                      "Players place one settlement and then one road next to it, in snake order:"
-                          + " forward, then backward (for 3 players: P1, P2, P3, P3, P2, P1)."),
+                      "Pick a city before you start. Its real weather right now decides which"
+                          + " resource gets a bonus for the whole game (see Weather Bonus)."),
                   Rule.plain(
-                      "Setup placements are free. Your second settlement gives you 1 resource for"
-                          + " each resource tile next to it."))),
+                      "Each player places 2 settlements and 2 roads for free. Click a corner to"
+                          + " place a settlement, then click an edge touching it to place its"
+                          + " road."),
+                  Rule.plain(
+                      "The order goes forward and then back, so the last player places twice in"
+                          + " a row. With 3 players it is P1, P2, P3, P3, P2, P1."),
+                  Rule.plain(
+                      "Your second settlement gives you your first resources: 1 for each tile it"
+                          + " touches. The desert gives nothing."),
+                  Rule.plain("The Distance Rule (see Building Costs) applies here too."))),
           new Section(
               "Your Turn",
               true,
               List.of(
-                  Rule.plain("Roll the dice."),
+                  Rule.plain("Click Roll Dice."),
                   Rule.plain(
-                      "Every tile with the rolled number produces: 1 resource for each settlement"
-                          + " and 2 for each city next to it. A roll of 7 produces nothing."),
-                  Rule.plain("Build as much as you can afford, then end your turn."))),
+                      "Every tile with the rolled number produces, for every player and not just"
+                          + " you: each settlement touching it collects 1 of its resource and"
+                          + " each city collects 2. A roll of 7 produces nothing."),
+                  Rule.plain(
+                      "If you need a different resource, click Shop to trade (see Resource"
+                          + " Shop)."),
+                  Rule.plain(
+                      "To build, choose Road, Settlement or City from the Build menu above the"
+                          + " board, then click one of the highlighted spots. You can build as"
+                          + " many times as you can afford."),
+                  Rule.plain(
+                      "Click End Turn. Play passes to the next player (P1, P2, P3, P4, then back"
+                          + " to P1)."))),
           new Section(
               "Building Costs",
               false,
               List.of(
                   Rule.labelled(
                       "Road",
-                      "It must connect to your roads or buildings.",
+                      "Goes on an edge, and must join one of your roads, settlements or cities.",
                       Chip.cost(1, "LUMBER"),
                       Chip.cost(1, "BRICK")),
                   Rule.labelled(
                       "Settlement",
-                      "It must touch your road.",
+                      "Goes on a corner, and must touch one of your roads. Worth 1 point.",
                       Chip.cost(1, "LUMBER"),
                       Chip.cost(1, "BRICK"),
                       Chip.cost(1, "GRAIN"),
                       Chip.cost(1, "WOOL")),
                   Rule.labelled(
                       "City",
-                      "Upgrades one of your own settlements.",
+                      "Replaces one of your own settlements. Worth 2 points, and collects 2"
+                          + " resources instead of 1.",
                       Chip.cost(2, "GRAIN"),
                       Chip.cost(3, "ORE")),
-                  Rule.plain(
-                      "A settlement or city must be at least 2 edges from every other one,"
-                          + " whoever owns it."))),
+                  Rule.labelled(
+                      "Distance Rule",
+                      "A settlement or city must be at least 2 edges away from every other"
+                          + " settlement or city, including your own. The corners right next to"
+                          + " a building always stay empty."))),
           new Section(
               "Weather Bonus",
               false,
               List.of(
+                  Rule.plain(
+                      "When the game starts, it looks up the weather in your city right now. The"
+                          + " weather stays the same for the whole game and doubles one"
+                          + " resource:"),
                   Rule.labelled("Sunny", "", Chip.doubled("LUMBER")),
                   Rule.labelled("Cloudy", "", Chip.doubled("BRICK")),
                   Rule.labelled("Rainy", "", Chip.doubled("GRAIN")),
@@ -165,45 +234,61 @@ final class RulesContent {
                   Rule.labelled("Stormy", "", Chip.doubled("ORE")),
                   Rule.labelled("Fog", "No bonus."),
                   Rule.plain(
-                      "The bonus doubles only that resource, and only when its tile is rolled."),
-                  Rule.plain("If the weather cannot be loaded, production is normal."))),
+                      "When a tile of the bonus resource is rolled, everyone next to it collects"
+                          + " double: 2 for a settlement and 4 for a city."),
+                  Rule.plain(
+                      "The bonus only counts on dice rolls, not for your first resources in"
+                          + " setup."),
+                  Rule.plain(
+                      "If the weather cannot be loaded, there is no bonus and everything"
+                          + " produces as normal."))),
           new Section(
               "Resource Shop",
               false,
               List.of(
                   Rule.plain(
-                      "On your turn, after rolling, trade 4 of one resource for 1 of a different"
-                          + " resource."),
+                      "On your turn, after rolling, you can trade with the bank: trade 4 of one"
+                          + " resource for 1 of a different resource."),
                   Rule.plain(
-                      "You can trade as many times as you can afford. Weather does not change the"
-                          + " rate."),
+                      "Click Shop, choose what to give and what to receive, then click Exchange"
+                          + " Resources."),
                   Rule.plain(
-                      "Only the current player can trade, and not during setup or after the game"
-                          + " ends."))),
+                      "You can trade as many times as you can afford. The weather does not"
+                          + " change the rate."),
+                  Rule.plain(
+                      "Only the player whose turn it is can trade, and not during setup or after"
+                          + " the game ends."))),
           new Section(
               "Longest Road",
               false,
               List.of(
                   Rule.plain(
-                      "You need an unbroken road of at least 5 segments to get the bonus of 2"
-                          + " points."),
+                      "The player with the longest unbroken road gets 2 bonus points, once the"
+                          + " road is at least 5 segments long."),
                   Rule.plain(
-                      "Each road segment counts once. An opponent's settlement or city breaks a"
-                          + " road."),
+                      "A segment is one road piece on one edge. Only the longest single path"
+                          + " counts, so branches do not add up, and each segment counts once."),
                   Rule.plain(
-                      "A strictly longer road takes the bonus. A tie keeps it with the current"
-                          + " holder."),
+                      "An opponent's settlement or city in the middle of your road splits it"
+                          + " into two shorter roads."),
                   Rule.plain(
-                      "If players tie for the longest road and none of them holds it, nobody gets"
-                          + " it."),
+                      "To take the bonus from someone, you need a strictly longer road. A tie"
+                          + " keeps it with the current holder."),
                   Rule.plain(
-                      "If nobody has a road of at least 5 segments, nobody holds the bonus."))),
+                      "If players tie for the longest road and none of them holds it, nobody"
+                          + " gets it."),
+                  Rule.plain(
+                      "If nobody has a road of at least 5 segments, nobody gets the bonus."))),
           new Section(
               "Winning",
               false,
               List.of(
-                  Rule.plain("Settlement = 1 point, city = 2 points, Longest Road = 2 points."),
-                  Rule.plain("The first player to reach 10 points wins straight away."))));
+                  Rule.labelled("Settlement", "1 point"),
+                  Rule.labelled("City", "2 points"),
+                  Rule.labelled("Longest Road", "2 points"),
+                  Rule.plain(
+                      "The first player to reach 10 points wins straight away, even in the"
+                          + " middle of their turn."))));
 
   private RulesContent() {}
 

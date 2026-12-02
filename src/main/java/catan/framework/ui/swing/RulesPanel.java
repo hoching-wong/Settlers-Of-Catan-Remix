@@ -164,11 +164,20 @@ final class RulesPanel extends JPanel {
       line.add(createChip(chip));
     }
 
-    if (rule.chips().isEmpty() && !rule.text().isEmpty()) {
-      line.add(Box.createHorizontalStrut(CHIP_GAP));
-      line.add(styledText(rule.text()));
-    } else if (!rule.text().isEmpty()) {
-      row.add(wrappedText(rule.text(), TEXT_WIDTH), BorderLayout.CENTER);
+    if (!rule.text().isEmpty()) {
+      JLabel inline = styledText(rule.text());
+      boolean fitsOnTheLine =
+          rule.chips().isEmpty()
+              && label.getPreferredSize().width + CHIP_GAP + inline.getPreferredSize().width
+                  <= TEXT_WIDTH;
+
+      // A short note such as "No bonus." goes beside the label; anything longer wraps below it.
+      if (fitsOnTheLine) {
+        line.add(Box.createHorizontalStrut(CHIP_GAP));
+        line.add(inline);
+      } else {
+        row.add(wrappedText(rule.text(), TEXT_WIDTH), BorderLayout.CENTER);
+      }
     }
 
     row.add(line, BorderLayout.NORTH);

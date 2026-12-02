@@ -12,12 +12,17 @@ import catan.entity.City;
 import catan.entity.Game;
 import catan.entity.LongestRoadCalculator;
 import catan.entity.Player;
+import catan.entity.ResourceType;
 import catan.entity.Settlement;
 import catan.entity.StructureType;
+import catan.entity.TerrainType;
+import catan.entity.Tile;
 import catan.entity.Vertex;
+import catan.entity.WeatherData;
 import catan.usecase.resourceshop.ResourceShopInteractor;
 import java.awt.GraphicsEnvironment;
 import java.util.Locale;
+import java.util.regex.Pattern;
 import java.util.stream.Collectors;
 import javax.swing.JButton;
 import javax.swing.JLabel;
@@ -49,6 +54,8 @@ class RulesDialogTest {
   void rulesCoverEveryPartOfTheGame() {
     for (String section :
         new String[] {
+          "GOAL OF THE GAME",
+          "THE BOARD",
           "SETUP",
           "YOUR TURN",
           "BUILDING COSTS",
@@ -82,23 +89,21 @@ class RulesDialogTest {
     player.setHasLongestRoad(true);
     int longestRoad = player.getVictoryPoints();
 
-    assertRulesSay(
-        "Settlement = "
-            + settlement
-            + " point, city = "
-            + city
-            + " points, Longest Road = "
-            + longestRoad
-            + " points");
+    assertRulesSay("Settlement: " + settlement + " point\n");
+    assertRulesSay("City: " + city + " points\n");
+    assertRulesSay("Longest Road: " + longestRoad + " points\n");
+    assertRulesSay("Worth " + settlement + " point.");
+    assertRulesSay("Worth " + city + " points");
+    assertRulesSay("gets " + longestRoad + " bonus points");
   }
 
   @Test
   void longestRoadMatchesLongestRoadCalculator() {
-    assertRulesSay("at least " + LongestRoadCalculator.MIN_ROAD_LENGTH + " segments to get");
+    assertRulesSay("at least " + LongestRoadCalculator.MIN_ROAD_LENGTH + " segments long");
     assertRulesSay(
         "If nobody has a road of at least "
             + LongestRoadCalculator.MIN_ROAD_LENGTH
-            + " segments, nobody holds the bonus");
+            + " segments, nobody gets the bonus");
     assertRulesSay("If players tie for the longest road and none of them holds it, nobody gets it");
     assertRulesSay("A tie keeps it with the current holder");
   }
@@ -113,6 +118,37 @@ class RulesDialogTest {
             + " of a different resource");
     assertRulesSay("after rolling");
     assertRulesSay("not during setup or after the game ends");
+  }
+
+  @Test
+  void everyTerrainShowsTheResourceItProduces() {
+    for (TerrainType terrain : TerrainType.values()) {
+      ResourceType resource = Tile.resourceFor(terrain);
+      String after = resource == null ? "Produces nothing." : capitalise(resource.name());
+
+      Pattern line =
+          Pattern.compile(
+              "- " + capitalise(terrain.name()) + " \\([a-z ]+\\): " + Pattern.quote(after) + "\n");
+      assertTrue(line.matcher(RulesDialog.RULES).find(), terrain + " should give " + after);
+    }
+  }
+
+  @Test
+  void everyWeatherShowsTheResourceItDoubles() {
+    for (int code : new int[] {0, 2, 61, 71, 95}) {
+      WeatherData weather = WeatherData.fromWmoCode(code);
+      assertRulesSay(
+          capitalise(weather.getCondition().name())
+              + ": "
+              + capitalise(weather.getBonusResource().name())
+              + " ×"
+              + weather.getMultiplier()
+              + "\n");
+    }
+
+    WeatherData fog = WeatherData.fromWmoCode(45);
+    assertFalse(fog.hasBonus());
+    assertRulesSay(capitalise(fog.getCondition().name()) + ": No bonus.");
   }
 
   @Test

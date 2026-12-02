@@ -75,6 +75,7 @@ class RulesContentTest {
   void chipsDescribeCostsAndDoubledResources() {
     assertEquals(new Chip("GRAIN", "2 Grain"), Chip.cost(2, "GRAIN"));
     assertEquals(new Chip("LUMBER", "Lumber ×2"), Chip.doubled("LUMBER"));
+    assertEquals(new Chip("ORE", "Ore"), Chip.of("ORE"));
   }
 
   @Test
