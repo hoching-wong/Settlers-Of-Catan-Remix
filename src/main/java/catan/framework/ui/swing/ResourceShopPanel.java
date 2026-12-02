@@ -6,6 +6,7 @@ import catan.interfaceadapter.viewmodel.ResourceShopViewModel;
 import java.awt.BorderLayout;
 import java.awt.Color;
 import java.awt.Component;
+import java.awt.FlowLayout;
 import java.awt.Font;
 import java.awt.GridLayout;
 import java.awt.Insets;
@@ -150,7 +151,13 @@ public class ResourceShopPanel extends JPanel implements PropertyChangeListener 
     exchangeButton.setName("exchangeResources");
     exchangeButton.addActionListener(event -> exchangeResources());
 
-    footer.add(exchangeButton, BorderLayout.NORTH);
+    // A centred row keeps the button just wide enough for its text instead of the whole shop.
+    JPanel buttonRow = new JPanel(new FlowLayout(FlowLayout.CENTER, 0, 0));
+
+    buttonRow.setOpaque(false);
+    buttonRow.add(exchangeButton);
+
+    footer.add(buttonRow, BorderLayout.NORTH);
     footer.add(messageLabel, BorderLayout.SOUTH);
 
     return footer;

@@ -176,6 +176,21 @@ class ResourceShopPanelTest {
   }
 
   @Test
+  void exchangeButtonIsOnlyAsWideAsItsText() throws Exception {
+    SwingUtilities.invokeAndWait(() -> {
+      panel.setSize(panel.getPreferredSize());
+      layOutAll(panel);
+
+      JButton button = (JButton) findNamed(panel, "exchangeResources");
+      assertEquals(button.getPreferredSize().width, button.getWidth());
+      assertTrue(button.getWidth() < button.getParent().getWidth(), "not stretched");
+
+      int middle = button.getParent().getWidth() / 2;
+      assertTrue(Math.abs(button.getX() + button.getWidth() / 2 - middle) <= 1, "centred");
+    });
+  }
+
+  @Test
   void replacesPreviousMessageAfterAnotherExchange() throws Exception {
     SwingUtilities.invokeAndWait(() -> {
       viewModel.setError("Insufficient resources.");
