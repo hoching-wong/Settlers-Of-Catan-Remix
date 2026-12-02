@@ -108,6 +108,15 @@ class StartMenuFlowTest {
   }
 
   @Test
+  void severalEmptyNamesShowEveryPlayerWhoNeedsOne() {
+    fill("Toronto", "", "Bob", "");
+    clickStart();
+    assertEquals("Players 1 and 3 need names.", error());
+    assertEquals(Screen.START_MENU, viewManager.getActiveScreen());
+    assertNull(repository.get());
+  }
+
+  @Test
   void duplicateNamesAreRefused() {
     fill("Toronto", "Ann", "ann");
     clickStart();
