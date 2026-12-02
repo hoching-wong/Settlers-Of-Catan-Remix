@@ -2,6 +2,8 @@ package catan.interfaceadapter.presenter;
 
 import catan.interfaceadapter.viewmodel.BoardState;
 import catan.interfaceadapter.viewmodel.BoardViewModel;
+import catan.interfaceadapter.viewmodel.GameOverViewModel;
+import catan.interfaceadapter.viewmodel.ViewManagerModel;
 import catan.usecase.build.BuildOutputBoundary;
 import catan.usecase.build.BuildOutputData;
 import catan.usecase.longestroad.LongestRoadOutputBoundary;
@@ -9,10 +11,14 @@ import catan.usecase.longestroad.LongestRoadOutputData;
 import java.util.Locale;
 import java.util.Objects;
 
-/** Redraws the board after a build, or shows why the build was rejected. */
+/**
+ * Redraws the board after a build, or shows why the build was rejected. When the build wins the
+ * game, it also hands the result to the {@link GameOverPresenter} to show the victory screen.
+ */
 public class BuildPresenter implements BuildOutputBoundary {
   private final BoardViewModel viewModel;
   private final LongestRoadOutputBoundary longestRoadPresenter;
+  private final GameOverPresenter gameOverPresenter;
   private final Runnable refreshGameStatus;
 
   /** Creates a presenter that only updates the board. */
@@ -36,7 +42,19 @@ public class BuildPresenter implements BuildOutputBoundary {
   public BuildPresenter(BoardViewModel viewModel,
               LongestRoadOutputBoundary longestRoadPresenter,
               Runnable refreshGameStatus) {
+    this(viewModel, longestRoadPresenter,
+        new GameOverPresenter(new GameOverViewModel(), new ViewManagerModel()),
+        refreshGameStatus);
+  }
+
+  /** Creates the presenter used by the app: it also shows the victory screen when a build wins. */
+  public BuildPresenter(BoardViewModel viewModel,
+              LongestRoadOutputBoundary longestRoadPresenter,
+              GameOverPresenter gameOverPresenter,
+              Runnable refreshGameStatus) {
     this.viewModel = viewModel;
+    this.gameOverPresenter =
+        Objects.requireNonNull(gameOverPresenter, "gameOverPresenter");
     this.longestRoadPresenter =
         Objects.requireNonNull(longestRoadPresenter, "longestRoadPresenter");
     this.refreshGameStatus =
@@ -66,6 +84,10 @@ public class BuildPresenter implements BuildOutputBoundary {
 
     viewModel.firePropertyChanged();
     refreshGameStatus.run();
+
+    if (outputData.gameOver()) {
+      gameOverPresenter.presentGameOver(outputData.result());
+    }
   }
 
   /** The selection and highlights stay, so the player can simply click somewhere else. */

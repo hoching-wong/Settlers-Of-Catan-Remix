@@ -1,6 +1,7 @@
 package catan.usecase.build;
 
 import catan.usecase.boardstate.BoardSnapshot;
+import catan.usecase.restartgame.GameResult;
 import java.util.Map;
 
 /**
@@ -13,15 +14,25 @@ import java.util.Map;
  * @param resources          the builder's resources after paying, by resource name
  * @param longestRoadHolder  who holds Longest Road now, or null
  * @param longestRoadLength  the holder's longest road length, or 0
- * @param gameOver           whether this build ended the game
- * @param winnerName         the winner if the game is over, otherwise null
+ * @param result             the winner and final scores if this build ended the game, otherwise
+ *                           null
  * @param board              the board after the build, for redrawing
  */
 public record BuildOutputData(String structure, int locationId, String playerName,
     int victoryPoints, Map<String, Integer> resources, String longestRoadHolder,
-    int longestRoadLength, boolean gameOver, String winnerName, BoardSnapshot board) {
+    int longestRoadLength, GameResult result, BoardSnapshot board) {
   /** Copies the resources so the output data cannot be changed later. */
   public BuildOutputData {
     resources = Map.copyOf(resources);
+  }
+
+  /** Returns whether this build ended the game. */
+  public boolean gameOver() {
+    return result != null;
+  }
+
+  /** Returns the winner if the game is over, otherwise null. */
+  public String winnerName() {
+    return result == null ? null : result.winnerName();
   }
 }

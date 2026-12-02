@@ -245,11 +245,18 @@ public class AppBuilder {
 
     LongestRoadPresenter longestRoadPresenter = new LongestRoadPresenter(longestRoadViewModel);
 
+    // The build that wins the game shows the victory screen, so this presenter is needed here.
+    gameOverPresenter = new GameOverPresenter(gameOver, viewManager);
+
     final BuildController build =
         new BuildController(
             new BuildInteractor(
                 gameRepository,
-                new BuildPresenter(boardViewModel, longestRoadPresenter, statusController::execute),
+                new BuildPresenter(
+                    boardViewModel,
+                    longestRoadPresenter,
+                    gameOverPresenter,
+                    statusController::execute),
                 longestRoadInteractor,
                 new RecordWinInteractor(winRecordRepository, new RecordWinPresenter(logger))));
 
@@ -268,8 +275,6 @@ public class AppBuilder {
         new RestartGameController(
             new RestartGameInteractor(
                 gameRepository, new RestartGamePresenter(startMenu, game, gameOver, viewManager)));
-
-    gameOverPresenter = new GameOverPresenter(gameOver, viewManager);
 
     StartMenuView startMenuView = new StartMenuView(startMenu, startGame, backgroundExecutor);
     startMenuView.setGenerateBoardController(generateBoard);
