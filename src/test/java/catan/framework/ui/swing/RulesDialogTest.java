@@ -151,6 +151,28 @@ class RulesDialogTest {
   }
 
   @Test
+  void diceOddsMatchTwoSixSidedDice() {
+    // How many of the 36 ways two dice can land give each total.
+    int[] ways = new int[13];
+    for (int first = 1; first <= 6; first++) {
+      for (int second = 1; second <= 6; second++) {
+        ways[first + second]++;
+      }
+    }
+
+    for (int total = 2; total <= 12; total++) {
+      if (total == 7) {
+        continue;
+      }
+      assertTrue(ways[7] > ways[total], "7 is rolled most");
+      assertTrue(ways[6] >= ways[total] && ways[8] >= ways[total], "6 and 8 come next");
+      assertTrue(ways[2] <= ways[total] && ways[12] <= ways[total], "2 and 12 are the least");
+    }
+    assertRulesSay("Although 7 is the most frequently rolled number, it does not produce any");
+    assertRulesSay("6 and 8 are rolled most often, while 2 and 12 are rolled least often");
+  }
+
+  @Test
   void everyWeatherShowsTheResourceItDoubles() {
     for (int code : new int[] {0, 2, 61, 71, 95}) {
       WeatherData weather = WeatherData.fromWmoCode(code);

@@ -162,9 +162,10 @@ final class RulesContent {
                           + " no number. When the two dice add up to a tile's number, the tile"
                           + " produces its resource."),
                   Rule.plain(
-                      "The numbers 6 and 8 are rolled most often, and 2 and 12 the least,"
-                          + " so tiles with numbers close to 7 are the best ones to build next"
-                          + " to."),
+                      "Although 7 is the most frequently rolled number, it does not produce any"
+                          + " resources. Among resource-producing numbers, 6 and 8 are rolled most"
+                          + " often, while 2 and 12 are rolled least often, so tiles with 6 or 8"
+                          + " are the best ones to build next to."),
                   Rule.plain(
                       "Settlements and cities go on the corners where tiles meet. Roads go on"
                           + " the edges between two corners."))),
