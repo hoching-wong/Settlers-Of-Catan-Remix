@@ -78,6 +78,7 @@ public class PlaceInitialInteractor implements PlaceInitialInputBoundary {
         isSecondSettlement(game) ? giveStartingResources(board, vertex, player) : Map.of();
     game.setLastPlacedSettlement(vertex);
     game.advanceSetup();
+    gameRepository.save(game);
 
     outputBoundary.presentPlacement(
         new PlaceInitialOutputData(
@@ -110,6 +111,7 @@ public class PlaceInitialInteractor implements PlaceInitialInputBoundary {
 
     board.placeRoad(edge, new Road(player, edge));
     game.advanceSetup();
+    gameRepository.save(game);
 
     boolean setupComplete = game.getPhase() == GamePhase.PLAYING;
     outputBoundary.presentPlacement(

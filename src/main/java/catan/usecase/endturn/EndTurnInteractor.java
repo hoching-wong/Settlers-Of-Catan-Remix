@@ -40,6 +40,7 @@ public class EndTurnInteractor implements EndTurnInputBoundary {
 
     String previous = game.getCurrentPlayer().getName();
     game.endTurn();
+    gameRepository.save(game);
     outputBoundary.presentTurnEnded(
         new EndTurnOutputData(previous, game.getCurrentPlayer().getName()));
   }
