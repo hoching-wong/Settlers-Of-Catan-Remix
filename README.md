@@ -939,6 +939,12 @@ Only the current player can exchange resources. Resource exchanges are not allow
 2. During a game, confirm with **Yes** when asked "A game is in progress. Quit anyway?", or choose **No** to keep playing
 3. On the main menu and the Game Over screen, the program closes straight away
 
+### Reading the Rules
+
+1. Click **Rules** on the main menu
+2. Scroll through a short summary of the game rules: setup, a turn, building costs, the weather bonus, the Resource Shop, Longest Road and winning
+3. Click **Close** to return to the main menu
+
 ### Viewing the Leaderboard
 
 1. Click **Leaderboard** on the main menu
