@@ -7,6 +7,8 @@ import catan.framework.persistence.InMemoryGameRepository;
 import catan.framework.persistence.JsonFileWinRecordRepository;
 import catan.framework.ui.swing.BoardView;
 import catan.framework.ui.swing.GameOverView;
+import catan.framework.ui.swing.GameSetupDialog;
+import catan.framework.ui.swing.GameSetupPanel;
 import catan.framework.ui.swing.GameStatusPanel;
 import catan.framework.ui.swing.GameView;
 import catan.framework.ui.swing.InitialPlacementClickListener;
@@ -104,6 +106,8 @@ public class AppBuilder {
       (window, panel) -> new LeaderboardDialog(window, panel).open();
   private BiConsumer<Window, ResourceShopPanel> resourceShopOpener =
       (window, panel) -> new ResourceShopDialog(window, panel).open();
+  private BiConsumer<Window, GameSetupPanel> gameSetupOpener =
+      (window, panel) -> new GameSetupDialog(window, panel).open();
 
   private GameView gameView;
   private BoardViewModel boardViewModel;
@@ -153,6 +157,16 @@ public class AppBuilder {
    */
   void setLeaderboardOpener(BiConsumer<Window, LeaderboardPanel> opener) {
     this.leaderboardOpener = Objects.requireNonNull(opener, "opener");
+  }
+
+  /**
+   * Changes how the game setup dialog that Play opens is shown. Call it before {@link
+   * #buildScreens()}. Tests use it because a modal dialog would wait for a player to close it.
+   *
+   * @param opener the callback that displays the game setup form
+   */
+  void setGameSetupOpener(BiConsumer<Window, GameSetupPanel> opener) {
+    this.gameSetupOpener = Objects.requireNonNull(opener, "opener");
   }
 
   /**
@@ -271,8 +285,11 @@ public class AppBuilder {
 
     gameOverPresenter = new GameOverPresenter(gameOver, viewManager);
 
-    StartMenuView startMenuView = new StartMenuView(startMenu, startGame, backgroundExecutor);
-    startMenuView.setGenerateBoardController(generateBoard);
+    // The first screen is the menu; Play opens the game setup form in its own window.
+    GameSetupPanel setupPanel = new GameSetupPanel(startMenu, startGame, backgroundExecutor);
+    setupPanel.setGenerateBoardController(generateBoard);
+    StartMenuView startMenuView = new StartMenuView(setupPanel);
+    startMenuView.setSetupOpener(window -> gameSetupOpener.accept(window, setupPanel));
 
     // US9: the leaderboard is loaded when its button is pressed, then shown in a dialog.
     LeaderboardViewModel leaderboardViewModel = new LeaderboardViewModel();

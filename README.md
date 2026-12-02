@@ -895,13 +895,16 @@ The weather API integration is tested using a local HTTP server to verify succes
 
 ### Starting a Game
 
-1. Select the number of players (2–4)
-2. Enter a unique name for each player
-3. Select a city from the predefined list (Toronto, London, Tokyo, New York, Paris, or Sydney)
-4. Click **Start Game**
-5. The system retrieves the weather information, determines the corresponding resource production bonus, and generates a new game board
-6. Players take turns placing their initial settlements and roads: click a corner of the board to place a settlement, then click an edge next to it to place a road
-7. Once all players have placed two settlements and two roads, regular gameplay begins
+The program opens on the main menu, with **Play**, **Rules** and **Leaderboard** stacked in the middle of the screen.
+
+1. Click **Play** to open the **Game Setup** window (it cannot be resized and closes by itself once the game starts)
+2. Select the number of players (2–4)
+3. Enter a unique name for each player
+4. Select a city from the predefined list (Toronto, London, Tokyo, New York, Paris, or Sydney)
+5. Click **Start Game** at the bottom of the window
+6. The system retrieves the weather information, determines the corresponding resource production bonus, and generates a new game board
+7. Players take turns placing their initial settlements and roads: click a corner of the board to place a settlement, then click an edge next to it to place a road
+8. Once all players have placed two settlements and two roads, regular gameplay begins
 
 ### Playing the Game
 
