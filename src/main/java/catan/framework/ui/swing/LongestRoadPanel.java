@@ -13,6 +13,7 @@ import java.awt.RenderingHints;
 import java.awt.geom.RoundRectangle2D;
 import java.beans.PropertyChangeEvent;
 import java.beans.PropertyChangeListener;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Objects;
 import javax.swing.BorderFactory;
@@ -36,6 +37,7 @@ public class LongestRoadPanel extends JPanel implements PropertyChangeListener {
   private static final Color NO_BONUS_COLOR = new Color(0xF1EEE8);
   private static final Color INACTIVE_COLOR = new Color(0x96958D);
 
+  private static final String NO_HOLDER_TEXT = "None";
   private static final String NO_BONUS_TEXT = "0 VP";
   private static final String BONUS_TEXT = "+2 VP";
 
@@ -46,7 +48,6 @@ public class LongestRoadPanel extends JPanel implements PropertyChangeListener {
   private final RoundedPanel bonusBlock = new RoundedPanel(10, null, false);
 
   private final LongestRoadViewModel viewModel;
-  private List<String> reservedNames = List.of();
 
   /**
    * Creates a Longest Road panel connected to a view model.
@@ -69,6 +70,7 @@ public class LongestRoadPanel extends JPanel implements PropertyChangeListener {
     viewModel.addPropertyChangeListener(this);
 
     refreshFromViewModel();
+    reserveWidthFor(List.of());
   }
 
   /**
@@ -79,50 +81,35 @@ public class LongestRoadPanel extends JPanel implements PropertyChangeListener {
    * @throws NullPointerException if the list or any name is null
    */
   public void reserveWidthFor(List<String> names) {
-    reservedNames = List.copyOf(names);
+    List<String> holderTexts = new ArrayList<>(List.copyOf(names));
+    holderTexts.add(NO_HOLDER_TEXT);
+
+    reserveWidth(holderLabel, holderTexts);
+    reserveWidth(bonusLabel, List.of(NO_BONUS_TEXT, BONUS_TEXT));
 
     revalidate();
     repaint();
   }
 
   /**
-   * Returns a size with room for the widest reserved name and the wider bonus text, whatever is
-   * shown now.
-   *
-   * @return the preferred size of the panel
-   */
-  @Override
-  public Dimension getPreferredSize() {
-    final Dimension size = super.getPreferredSize();
-
-    if (isPreferredSizeSet()) {
-      return size;
-    }
-
-    int extraWidth =
-        extraWidth(holderLabel, reservedNames)
-            + extraWidth(bonusLabel, List.of(NO_BONUS_TEXT, BONUS_TEXT));
-
-    return new Dimension(size.width + extraWidth, size.height);
-  }
-
-  /**
-   * Returns how much wider a label would be with the widest of these texts than with its own.
+   * Makes a label as wide as it would be with the widest of these texts, whatever it shows.
    *
    * @param label the label
-   * @param texts the texts it could show
-   * @return the extra width, never negative
+   * @param texts every text the label can show
    */
-  private static int extraWidth(JLabel label, List<String> texts) {
+  private static void reserveWidth(JLabel label, List<String> texts) {
+    label.setPreferredSize(null);
+
+    final Dimension natural = label.getPreferredSize();
     final FontMetrics metrics = label.getFontMetrics(label.getFont());
-    final int shownWidth = metrics.stringWidth(label.getText());
-    int widestWidth = shownWidth;
+    final int otherWidth = natural.width - metrics.stringWidth(label.getText());
+    int width = natural.width;
 
     for (String text : texts) {
-      widestWidth = Math.max(widestWidth, metrics.stringWidth(text));
+      width = Math.max(width, otherWidth + metrics.stringWidth(text));
     }
 
-    return widestWidth - shownWidth;
+    label.setPreferredSize(new Dimension(width, natural.height));
   }
 
   /** Creates the Longest Road heading and its separator. */
@@ -220,7 +207,7 @@ public class LongestRoadPanel extends JPanel implements PropertyChangeListener {
    */
   private void updateLongestRoad(String holderName, int roadLength) {
     if (holderName == null) {
-      holderLabel.setText("None");
+      holderLabel.setText(NO_HOLDER_TEXT);
       holderLabel.setForeground(INACTIVE_COLOR);
       holderLabel.setToolTipText(null);
 

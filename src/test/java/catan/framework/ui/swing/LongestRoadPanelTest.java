@@ -298,7 +298,7 @@ class LongestRoadPanelTest {
   }
 
   @Test
-  void reservingWidthMakesRoomForTheLongestName() {
+  void reservingWidthMakesRoomForTheLongestName() throws Exception {
     LongestRoadViewModel viewModel = new LongestRoadViewModel();
     LongestRoadPanel panel = new LongestRoadPanel(viewModel);
     int widthWithNone = panel.getPreferredSize().width;
@@ -307,24 +307,35 @@ class LongestRoadPanelTest {
     int reservedWidth = panel.getPreferredSize().width;
     assertTrue(reservedWidth > widthWithNone);
 
-    viewModel.updateState("WWWWWWWWWWWWWWWWWWWW", 5);
-    assertEquals(reservedWidth, panel.getPreferredSize().width);
-    viewModel.updateState("Ann", 6);
-    assertEquals(reservedWidth, panel.getPreferredSize().width);
-    viewModel.updateState(null, 0);
-    assertEquals(reservedWidth, panel.getPreferredSize().width);
+    for (String holder : Arrays.asList("WWWWWWWWWWWWWWWWWWWW", "Ann", null)) {
+      viewModel.updateState(holder, 6);
+      flushSwingEvents();
+      assertEquals(holderOrNone(holder), holderText(panel));
+      assertEquals(reservedWidth, panel.getPreferredSize().width, "holder " + holder);
+    }
   }
 
   @Test
-  void theWidthDoesNotChangeWhenLongestRoadIsFirstTaken() {
+  void theWidthDoesNotChangeWhenShortNamesTakeLongestRoad() throws Exception {
     LongestRoadViewModel viewModel = new LongestRoadViewModel();
     LongestRoadPanel panel = new LongestRoadPanel(viewModel);
-    panel.reserveWidthFor(List.of("Ann", "Bob"));
+    panel.reserveWidthFor(List.of("Al", "Bo"));
     int width = panel.getPreferredSize().width;
 
-    viewModel.updateState("Bob", 5);
+    for (String holder : Arrays.asList("Al", "Bo", null)) {
+      viewModel.updateState(holder, 5);
+      flushSwingEvents();
+      assertEquals(holderOrNone(holder), holderText(panel));
+      assertEquals(width, panel.getPreferredSize().width, "holder " + holder);
+    }
+  }
 
-    assertEquals(width, panel.getPreferredSize().width);
+  private static String holderOrNone(String holder) {
+    return holder == null ? "None" : holder;
+  }
+
+  private String holderText(LongestRoadPanel panel) {
+    return ((JLabel) findNamedComponent(panel, "longest-road-holder")).getText();
   }
 
   @Test
