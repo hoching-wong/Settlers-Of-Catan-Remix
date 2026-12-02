@@ -16,13 +16,13 @@ import catan.entity.Settlement;
 import catan.entity.StructureType;
 import catan.entity.Vertex;
 import catan.usecase.resourceshop.ResourceShopInteractor;
-import java.awt.BorderLayout;
 import java.awt.GraphicsEnvironment;
 import java.util.Locale;
 import java.util.stream.Collectors;
 import javax.swing.JButton;
 import javax.swing.JLabel;
-import javax.swing.JTextArea;
+import javax.swing.JPanel;
+import javax.swing.SwingUtilities;
 import org.junit.jupiter.api.Test;
 
 /** Builds the dialog but never opens it. Tests that need a display are skipped without one. */
@@ -122,17 +122,15 @@ class RulesDialogTest {
   }
 
   @Test
-  void isModalDialogShowingTheRulesReadOnly() {
+  void isFixedSizeModalDialogShowingTheRulesAsCards() {
     assumeFalse(GraphicsEnvironment.isHeadless());
     RulesDialog dialog = new RulesDialog(null);
 
     assertEquals("Game Rules", dialog.getTitle());
     assertTrue(dialog.isModal());
     assertFalse(dialog.isResizable());
-    JTextArea text = find(dialog.getContentPane(), "rulesText", JTextArea.class);
-    assertNotNull(text);
-    assertEquals(RulesDialog.RULES, text.getText());
-    assertFalse(text.isEditable());
+    assertNotNull(find(dialog.getContentPane(), "rulesCards", JPanel.class));
+    assertNotNull(find(dialog.getContentPane(), "rules-section-Setup", JPanel.class));
     dialog.dispose();
   }
 
@@ -145,9 +143,7 @@ class RulesDialogTest {
     assertNotNull(heading);
     assertEquals("Game Rules", heading.getText());
     assertTrue(heading.getFont().isBold());
-    assertEquals(
-        BorderLayout.NORTH,
-        ((BorderLayout) dialog.getContentPane().getLayout()).getConstraints(heading));
+    assertEquals(0, SwingUtilities.convertPoint(heading, 0, 0, dialog.getContentPane()).y);
     dialog.dispose();
   }
 
