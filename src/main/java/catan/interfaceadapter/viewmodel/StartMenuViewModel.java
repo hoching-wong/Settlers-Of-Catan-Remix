@@ -38,7 +38,7 @@ public class StartMenuViewModel extends ViewModel {
 
   /** Sets the error to show; null clears it. */
   public void setError(String message) {
-    this.errorMessage = message == null ? "" : message;
+    this.errorMessage = orEmpty(message);
     firePropertyChanged(ERROR, errorMessage);
   }
 

@@ -1,5 +1,7 @@
 package catan.app;
 
+import static catan.framework.ui.swing.SwingTestSupport.find;
+import static catan.framework.ui.swing.SwingTestSupport.flush;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
@@ -30,14 +32,12 @@ import catan.usecase.weather.WeatherUnavailableException;
 import java.awt.Component;
 import java.awt.Container;
 import java.awt.event.MouseEvent;
-import java.lang.reflect.InvocationTargetException;
 import java.util.Random;
 import javax.swing.AbstractButton;
 import javax.swing.JButton;
 import javax.swing.JComboBox;
 import javax.swing.JLabel;
 import javax.swing.JTextField;
-import javax.swing.SwingUtilities;
 import org.junit.jupiter.api.Test;
 
 /** The whole application, built the way Main builds it, driven through its Swing components. */
@@ -50,29 +50,6 @@ class AppBuilderTest {
   private final ScreenSwitcher app = builder.buildScreens();
 
   // ---- helpers ----
-
-  private static <T extends Component> T find(Container root, String name, Class<T> type) {
-    for (Component c : root.getComponents()) {
-      if (name.equals(c.getName()) && type.isInstance(c)) {
-        return type.cast(c);
-      }
-      if (c instanceof Container inner) {
-        T found = find(inner, name, type);
-        if (found != null) {
-          return found;
-        }
-      }
-    }
-    return null;
-  }
-
-  private static void flush() {
-    try {
-      SwingUtilities.invokeAndWait(() -> {});
-    } catch (InterruptedException | InvocationTargetException e) {
-      throw new AssertionError(e);
-    }
-  }
 
   private String label(String name) {
     return find(app, name, JLabel.class).getText();

@@ -5,7 +5,8 @@ import java.util.EnumMap;
 import java.util.Map;
 
 /** The resources each kind of structure costs to build. */
-public class BuildCost {
+public final class BuildCost {
+  private BuildCost() {}
 
   /** Returns the read-only cost of building one structure of this type. */
   public static Map<ResourceType, Integer> of(StructureType type) {

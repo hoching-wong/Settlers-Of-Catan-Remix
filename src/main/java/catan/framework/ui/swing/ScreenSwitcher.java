@@ -8,7 +8,6 @@ import java.beans.PropertyChangeListener;
 import java.util.Objects;
 import javax.swing.JComponent;
 import javax.swing.JPanel;
-import javax.swing.SwingUtilities;
 
 /** Shows one screen at a time and switches when the {@link ViewManagerModel} changes. */
 public class ScreenSwitcher extends JPanel implements PropertyChangeListener {
@@ -29,11 +28,7 @@ public class ScreenSwitcher extends JPanel implements PropertyChangeListener {
 
   @Override
   public void propertyChange(PropertyChangeEvent event) {
-    if (SwingUtilities.isEventDispatchThread()) {
-      showActiveScreen();
-    } else {
-      SwingUtilities.invokeLater(this::showActiveScreen);
-    }
+    SwingThread.run(this::showActiveScreen);
   }
 
   private void showActiveScreen() {

@@ -80,13 +80,13 @@ public class GameViewModel extends ViewModel {
 
   /** Sets the latest event message; null clears it. */
   public void setMessage(String message) {
-    this.message = message == null ? "" : message;
+    this.message = orEmpty(message);
     firePropertyChanged(MESSAGE, this.message);
   }
 
   /** Sets the error to show; null clears it. */
   public void setError(String message) {
-    this.errorMessage = message == null ? "" : message;
+    this.errorMessage = orEmpty(message);
     firePropertyChanged(ERROR, errorMessage);
   }
 

@@ -150,6 +150,13 @@ class JsonFileWinRecordRepositoryTest {
     assertFalse(e instanceof CorruptedWinRecordsException);
   }
 
+  @Test
+  void loadReportsFileThatIsNotValidUtf8AsCorrupted() throws Exception {
+    Files.write(file(), new byte[] {(byte) 0xC3, (byte) 0x28});
+
+    assertThrows(CorruptedWinRecordsException.class, () -> repository().load());
+  }
+
   // ---- save ----
 
   @Test
@@ -200,6 +207,18 @@ class JsonFileWinRecordRepositoryTest {
     repository().save(List.of(winRecord("Alice", 1)));
 
     assertFalse(Files.exists(tmp()));
+  }
+
+  @Test
+  void failedReplaceReportsAnErrorAndLeavesNoTemporaryFile() throws Exception {
+    // The target is a directory with content, so the new file can be written but cannot replace it.
+    Files.createDirectories(file().resolve("sub"));
+
+    assertThrows(
+        WinRecordStorageException.class, () -> repository().save(List.of(winRecord("Ann", 1))));
+
+    assertFalse(Files.exists(tmp()));
+    assertTrue(Files.isDirectory(file().resolve("sub")));
   }
 
   @Test

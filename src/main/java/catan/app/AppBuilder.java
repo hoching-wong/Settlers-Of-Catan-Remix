@@ -108,7 +108,6 @@ public class AppBuilder {
   private GameView gameView;
   private BoardViewModel boardViewModel;
   private PlaceInitialController placeInitialController;
-  private LongestRoadViewModel longestRoadViewModel;
   private GameOverPresenter gameOverPresenter;
   private ViewManagerModel viewManager;
   private Predicate<Window> quitConfirm;
@@ -178,7 +177,7 @@ public class AppBuilder {
     final GameViewModel game = new GameViewModel();
     final GameOverViewModel gameOver = new GameOverViewModel();
     viewManager = new ViewManagerModel();
-    longestRoadViewModel = new LongestRoadViewModel();
+    final LongestRoadViewModel longestRoadViewModel = new LongestRoadViewModel();
     boardViewModel = new BoardViewModel();
     BoardRepository boardRepository = new InMemoryBoardRepository();
 
@@ -384,15 +383,6 @@ public class AppBuilder {
   /** What the board view calls when a vertex or edge is clicked during setup. */
   public PlaceInitialController getPlaceInitialController() {
     return requireBuilt(placeInitialController);
-  }
-
-  /**
-   * Returns the view model containing Longest Road information.
-   *
-   * @return the Longest Road view model
-   */
-  public LongestRoadViewModel getLongestRoadViewModel() {
-    return requireBuilt(longestRoadViewModel);
   }
 
   /**

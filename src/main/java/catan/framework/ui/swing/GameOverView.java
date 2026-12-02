@@ -18,7 +18,6 @@ import javax.swing.JButton;
 import javax.swing.JLabel;
 import javax.swing.JPanel;
 import javax.swing.SwingConstants;
-import javax.swing.SwingUtilities;
 
 /** The victory screen: the winner, everyone's final score, and the Back to Main Menu button. */
 public class GameOverView extends JPanel implements PropertyChangeListener {
@@ -74,11 +73,7 @@ public class GameOverView extends JPanel implements PropertyChangeListener {
 
   @Override
   public void propertyChange(PropertyChangeEvent event) {
-    if (SwingUtilities.isEventDispatchThread()) {
-      refresh();
-    } else {
-      SwingUtilities.invokeLater(this::refresh);
-    }
+    SwingThread.run(this::refresh);
   }
 
   private void refresh() {

@@ -1,5 +1,7 @@
 package catan.framework.ui.swing;
 
+import static catan.framework.ui.swing.SwingTestSupport.find;
+import static catan.framework.ui.swing.SwingTestSupport.flush;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNull;
@@ -10,9 +12,6 @@ import catan.interfaceadapter.controller.GenerateBoardController;
 import catan.interfaceadapter.controller.StartGameController;
 import catan.interfaceadapter.viewmodel.StartMenuViewModel;
 import catan.usecase.startgame.StartGameInputData;
-import java.awt.Component;
-import java.awt.Container;
-import java.lang.reflect.InvocationTargetException;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.concurrent.Executor;
@@ -20,7 +19,6 @@ import javax.swing.JButton;
 import javax.swing.JComboBox;
 import javax.swing.JLabel;
 import javax.swing.JTextField;
-import javax.swing.SwingUtilities;
 import org.junit.jupiter.api.Test;
 
 /** Drives the real Swing components without showing a window. */
@@ -32,21 +30,6 @@ class StartMenuViewTest {
   private final StartMenuView view = new StartMenuView(viewModel, controller, Runnable::run);
 
   // ---- helpers ----
-
-  private static <T extends Component> T find(Container root, String name, Class<T> type) {
-    for (Component c : root.getComponents()) {
-      if (name.equals(c.getName()) && type.isInstance(c)) {
-        return type.cast(c);
-      }
-      if (c instanceof Container inner) {
-        T found = find(inner, name, type);
-        if (found != null) {
-          return found;
-        }
-      }
-    }
-    return null;
-  }
 
   private JTextField nameField(int playerNumber) {
     return find(view, "name" + playerNumber, JTextField.class);
@@ -71,14 +54,6 @@ class StartMenuViewTest {
   }
 
   /** Waits for everything queued on the Swing thread. */
-  private static void flush() {
-    try {
-      SwingUtilities.invokeAndWait(() -> {});
-    } catch (InterruptedException | InvocationTargetException e) {
-      throw new AssertionError(e);
-    }
-  }
-
   private void fill(String city, String... names) {
     playerCount().setSelectedItem(names.length);
     for (int i = 0; i < names.length; i++) {

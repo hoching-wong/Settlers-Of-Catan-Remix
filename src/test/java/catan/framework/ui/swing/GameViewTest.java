@@ -20,6 +20,7 @@ import catan.interfaceadapter.viewmodel.StartMenuViewModel;
 import catan.usecase.endturn.EndTurnInputData;
 import catan.usecase.rolldice.RollDiceInputData;
 import java.awt.BorderLayout;
+import java.awt.Window;
 import java.util.ArrayList;
 import java.util.List;
 import javax.swing.JButton;
@@ -121,6 +122,28 @@ class GameViewTest {
   @Test
   void rollDiceControllerCannotBeNull() {
     assertThrows(NullPointerException.class, () -> view.setRollDiceController(null));
+  }
+
+  @Test
+  void resourceShopButtonDoesNothingWithoutOpener() {
+    assertDoesNotThrow(() -> find(view, "resourceShop", JButton.class).doClick());
+  }
+
+  @Test
+  void resourceShopButtonOpensTheShopEachTime() {
+    List<Window> opened = new ArrayList<>();
+    view.setResourceShopOpener(opened::add);
+
+    find(view, "resourceShop", JButton.class).doClick();
+    find(view, "resourceShop", JButton.class).doClick();
+
+    assertEquals(2, opened.size());
+    assertNull(opened.get(0), "the view is not inside a window in this test");
+  }
+
+  @Test
+  void resourceShopOpenerCannotBeNull() {
+    assertThrows(NullPointerException.class, () -> view.setResourceShopOpener(null));
   }
 
   @Test

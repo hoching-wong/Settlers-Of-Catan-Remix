@@ -1,5 +1,7 @@
 package catan.app;
 
+import static catan.framework.ui.swing.SwingTestSupport.find;
+import static catan.framework.ui.swing.SwingTestSupport.flush;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
@@ -19,11 +21,9 @@ import catan.framework.ui.swing.ScreenSwitcher;
 import catan.usecase.port.FakeWinRecordRepository;
 import catan.usecase.restartgame.GameResult;
 import java.awt.BorderLayout;
-import java.awt.Component;
 import java.awt.Container;
 import java.awt.GraphicsEnvironment;
 import java.awt.event.WindowEvent;
-import java.lang.reflect.InvocationTargetException;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Random;
@@ -57,29 +57,6 @@ class AppBuilderQuitTest {
   }
 
   // ---- helpers ----
-
-  private static <T extends Component> T find(Container root, String name, Class<T> type) {
-    for (Component c : root.getComponents()) {
-      if (name.equals(c.getName()) && type.isInstance(c)) {
-        return type.cast(c);
-      }
-      if (c instanceof Container inner) {
-        T found = find(inner, name, type);
-        if (found != null) {
-          return found;
-        }
-      }
-    }
-    return null;
-  }
-
-  private static void flush() {
-    try {
-      SwingUtilities.invokeAndWait(() -> {});
-    } catch (InterruptedException | InvocationTargetException e) {
-      throw new AssertionError(e);
-    }
-  }
 
   private static void startGame(Container root) {
     find(root, "playerCount", JComboBox.class).setSelectedItem(2);

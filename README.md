@@ -350,7 +350,7 @@ Main path:
 3. The system checks whether the player's total victory points have reached or exceeded the winning threshold of 10 points
 4. The system triggers the game-over sequence and stops further gameplay actions
 5. The system displays a victory screen naming the winning player and showing final player scores and statistics
-6. The system offers options to restart a new game or exit to the main menu
+6. The system offers a **Back to Main Menu** option, which clears the finished game so a new one can be set up
 
 Alternate path:
 3. If the player's point total is less than 10 points, the game continues normally and turn control passes to the next phase or player
@@ -359,7 +359,7 @@ Post conditions:
 - The game state changes from active to completed
 - Gameplay interactions are disabled
 - Winning player and final standing are displayed on screen
-- Option to restart the game or exit to main menu is displayed
+- The **Back to Main Menu** option is displayed
 
 ### Use Case 8
 Primary actor: Player
@@ -719,7 +719,9 @@ BoardFactory only builds the geometry. What goes on each tile is decided by a Bo
 - No instance variables
 
 **Methods**
-- of(StructureType type) (returns the Map<ResourceType, Integer> cost)
+- of(StructureType type) (static; returns the unmodifiable Map<ResourceType, Integer> cost)
+
+BuildCost and ProductionCalculator only have static methods and cannot be instantiated.
 
 ### Entity 17: HexCoordinate
 **Instance variables**
@@ -951,6 +953,21 @@ An internet connection is required to retrieve real-world weather data when star
 ## Code Style
 
 The code follows the Google Java Style Guide and is checked with Checkstyle. The configuration is in `checkstyle/google_checks.xml`. To check the code in IntelliJ IDEA, install the **CheckStyle-IDEA** plugin, add `checkstyle/google_checks.xml` as a configuration in **Settings → Tools → Checkstyle**, and run it from the **CheckStyle** tab.
+
+Code is formatted with [google-java-format](https://github.com/google/google-java-format), which fixes indentation, line length and import order to match the Checkstyle rules. Use a recent version: 1.37.0 works on JDK 26, while 1.25 and older do not. In IntelliJ IDEA, the **google-java-format** plugin can format on save.
+
+## Testing
+
+- `mvn test` runs all the unit tests (JUnit 5). Each class has a test class in the same package under `src/test/java`.
+- Use case interactors are tested with fake repositories and gateways, never the real file storage or weather API.
+- Swing tests drive the real components without showing a window. Shared helpers such as `SwingTestSupport.find` and `flush` are in `src/test/java/catan/framework/ui/swing`.
+- To see test coverage, run:
+
+  ```
+  mvn clean org.jacoco:jacoco-maven-plugin:0.8.16:prepare-agent test org.jacoco:jacoco-maven-plugin:0.8.16:report
+  ```
+
+  Then open `target/site/jacoco/index.html`.
 
 
 ---

@@ -7,7 +7,8 @@ import java.util.Map;
 import java.util.Objects;
 
 /** Works out who receives what for a dice roll. Stateless. */
-public class ProductionCalculator {
+public final class ProductionCalculator {
+  private ProductionCalculator() {}
 
   /**
    * The resources each player receives for the dice total. A settlement produces 1 of a matching
