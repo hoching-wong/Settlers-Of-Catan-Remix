@@ -35,8 +35,13 @@ public class StartMenuView extends JPanel implements PropertyChangeListener {
 
   static final int MIN_PLAYERS = 2;
   static final int MAX_PLAYERS = 4;
+  /** The most characters a name field takes, spaces included. Matches the start game use case. */
+  static final int MAX_NAME_LENGTH = 20;
   static final String START_TEXT = "Start Game";
   static final String STARTING_TEXT = "Starting...";
+
+  /** The space around each component of the form. */
+  private static final int CELL_GAP = 6;
 
   private final StartMenuViewModel viewModel;
   private final StartGameController controller;
@@ -57,6 +62,9 @@ public class StartMenuView extends JPanel implements PropertyChangeListener {
   private final JButton rulesButton = new JButton("Rules");
   private final JLabel errorLabel = new JLabel(" ", SwingConstants.CENTER);
 
+  /** How wide an error can be before it wraps; the width of the form without the error. */
+  private final int errorWrapWidth;
+
   /**
    * Constructs the start menu.
    *
@@ -75,6 +83,7 @@ public class StartMenuView extends JPanel implements PropertyChangeListener {
 
     buildComponents();
     buildLayout();
+    errorWrapWidth = formWidth();
 
     viewModel.addPropertyChangeListener(this);
     showError();
@@ -93,8 +102,10 @@ public class StartMenuView extends JPanel implements PropertyChangeListener {
     for (int i = 0; i < MAX_PLAYERS; i++) {
       nameLabels[i] = new JLabel("Player " + (i + 1) + " name:");
 
-      nameFields[i] = new JTextField(16);
+      nameFields[i] = new JTextField(MAX_NAME_LENGTH);
       nameFields[i].setName("name" + (i + 1));
+      nameFields[i].setToolTipText("Up to " + MAX_NAME_LENGTH + " characters");
+      MaxLengthDocumentFilter.apply(nameFields[i], MAX_NAME_LENGTH);
     }
 
     startButton.setName("start");
@@ -122,7 +133,7 @@ public class StartMenuView extends JPanel implements PropertyChangeListener {
 
     GridBagConstraints c = new GridBagConstraints();
 
-    c.insets = new Insets(6, 6, 6, 6);
+    c.insets = new Insets(CELL_GAP, CELL_GAP, CELL_GAP, CELL_GAP);
     c.gridx = 0;
     c.gridy = 0;
     c.gridwidth = 2;
@@ -312,11 +323,48 @@ public class StartMenuView extends JPanel implements PropertyChangeListener {
     }
   }
 
-  /** Displays the current error message. */
+  /**
+   * Displays the current error message. A message wider than the form wraps onto more lines, so it
+   * never widens the form and stretches the fields and buttons.
+   */
   private void showError() {
     String error = viewModel.getErrorMessage();
 
-    errorLabel.setText(error.isEmpty() ? " " : error);
+    if (error.isEmpty()) {
+      errorLabel.setText(" ");
+    } else if (errorLabel.getFontMetrics(errorLabel.getFont()).stringWidth(error)
+        <= errorWrapWidth) {
+      errorLabel.setText(error);
+    } else {
+      // Swing's HTML draws one "pt" as one pixel; a "px" would come out about a third wider.
+      errorLabel.setText(
+          "<html><div style='text-align: center; width: "
+              + errorWrapWidth
+              + "pt'>"
+              + escapeHtml(error)
+              + "</div></html>");
+    }
+  }
+
+  /**
+   * Returns the width a row of the form can use, measured before any error is shown.
+   *
+   * @return the width of the form's rows, in pixels
+   */
+  private int formWidth() {
+    Insets border = getInsets();
+
+    return getPreferredSize().width - border.left - border.right - 2 * CELL_GAP;
+  }
+
+  /**
+   * Stops characters in a message, such as a player's name, from being read as HTML.
+   *
+   * @param text the text to show
+   * @return the text with HTML characters escaped
+   */
+  private static String escapeHtml(String text) {
+    return text.replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;");
   }
 
   /** Clears the player names and selected city. */

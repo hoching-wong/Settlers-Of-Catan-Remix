@@ -414,6 +414,31 @@ class StartGameInteractorTest {
   }
 
   @Test
+  void nameOfTwentyCharactersIsAccepted() {
+    start("Toronto", "Annabelle Smithson J", "Bob");
+    assertTrue(presenter.errors.isEmpty());
+    assertEquals("Annabelle Smithson J", repository.get().getPlayers().get(0).getName());
+  }
+
+  @Test
+  void nameLongerThanTwentyCharactersIsRejected() {
+    start("Toronto", "Ann", "Bob", "Annabelle Smithson Jr");
+    assertRejected("Player 3's name can be at most 20 characters.");
+  }
+
+  @Test
+  void spacesTrimmedFromTheEndsDoNotCountTowardsTheLimit() {
+    start("Toronto", "  Annabelle Smithson J  ", "Bob");
+    assertTrue(presenter.errors.isEmpty());
+    assertEquals("Annabelle Smithson J", presenter.started.get(0).playerNames().get(0));
+  }
+
+  @Test
+  void theNameLimitIsTwenty() {
+    assertEquals(20, StartGameInteractor.MAX_NAME_LENGTH);
+  }
+
+  @Test
   void missingCityIsRejected() {
     start(null, "Ann", "Bob");
     assertRejected("Please select a city.");

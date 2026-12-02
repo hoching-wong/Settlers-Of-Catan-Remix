@@ -24,6 +24,12 @@ import java.util.StringJoiner;
 /** Handles starting a new game, including retrieving weather data. */
 public class StartGameInteractor implements StartGameInputBoundary {
 
+  /**
+   * The most characters a player name may have, counting spaces. Spaces at either end are removed
+   * afterwards, so the saved name can be shorter.
+   */
+  public static final int MAX_NAME_LENGTH = 20;
+
   private final GameRepository gameRepository;
   private final WeatherInputBoundary weatherInteractor;
   private final StartGameOutputBoundary outputBoundary;
@@ -183,6 +189,12 @@ public class StartGameInteractor implements StartGameInputBoundary {
     for (String name : cleanNames) {
       if (!seen.add(name.toLowerCase(Locale.ROOT))) {
         return "Player names must be different: \"" + name + "\" is used twice.";
+      }
+    }
+
+    for (int i = 0; i < cleanNames.size(); i++) {
+      if (cleanNames.get(i).length() > MAX_NAME_LENGTH) {
+        return "Player " + (i + 1) + "'s name can be at most " + MAX_NAME_LENGTH + " characters.";
       }
     }
 

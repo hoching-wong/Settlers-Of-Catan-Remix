@@ -12,6 +12,7 @@ import catan.interfaceadapter.controller.GenerateBoardController;
 import catan.interfaceadapter.controller.StartGameController;
 import catan.interfaceadapter.viewmodel.StartMenuViewModel;
 import catan.usecase.startgame.StartGameInputData;
+import catan.usecase.startgame.StartGameInteractor;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.concurrent.Executor;
@@ -147,6 +148,100 @@ class StartMenuViewTest {
     cityBox().setSelectedItem("Toronto");
     startButton().doClick();
     assertEquals(List.of("", ""), started.get(0).playerNames());
+  }
+
+  // ---- name length ----
+
+  @Test
+  void theNameLimitMatchesTheUseCase() {
+    assertEquals(StartGameInteractor.MAX_NAME_LENGTH, StartMenuView.MAX_NAME_LENGTH);
+  }
+
+  @Test
+  void everyNameFieldStopsAtTwentyCharacters() {
+    playerCount().setSelectedItem(4);
+    for (int i = 1; i <= 4; i++) {
+      nameField(i).setText("abcdefghijklmnopqrstuvwxyz");
+      assertEquals("abcdefghijklmnopqrst", nameField(i).getText(), "field " + i);
+    }
+  }
+
+  @Test
+  void spacesCountTowardsTheTwentyCharacters() {
+    nameField(1).setText("     Ann Annabelle Smith");
+    assertEquals(20, nameField(1).getText().length());
+    assertEquals("     Ann Annabelle S", nameField(1).getText());
+  }
+
+  @Test
+  void fullLengthNameIsSentWithItsSpacesForTheUseCaseToTrim() {
+    fill("Toronto", " Annabelle Smithson ", "Bob");
+    startButton().doClick();
+    assertEquals(List.of(" Annabelle Smithson ", "Bob"), started.get(0).playerNames());
+  }
+
+  @Test
+  void theNameFieldsAreWideEnoughForTwentyCharacters() {
+    assertEquals(StartMenuView.MAX_NAME_LENGTH, nameField(1).getColumns());
+  }
+
+  // ---- long errors ----
+
+  private static final String LONG_ERROR =
+      "Player names must be different: \"WWWWWWWWWWWWWWWWWWWW\" is used twice.";
+
+  private void showError(String message) {
+    viewModel.setError(message);
+    flush();
+  }
+
+  private void layOut() {
+    view.setSize(1200, 800);
+    view.doLayout();
+  }
+
+  @Test
+  void longErrorDoesNotStretchTheButtonsOrFields() {
+    layOut();
+    final int buttonWidth = startButton().getWidth();
+    final int fieldWidth = nameField(1).getWidth();
+    final int formWidth = view.getPreferredSize().width;
+
+    showError(LONG_ERROR);
+    layOut();
+
+    assertTrue(errorLabel().getText().contains(LONG_ERROR), "the error is shown");
+    assertEquals(buttonWidth, startButton().getWidth());
+    assertEquals(buttonWidth, find(view, "rules", JButton.class).getWidth());
+    assertEquals(fieldWidth, nameField(1).getWidth());
+    assertEquals(formWidth, view.getPreferredSize().width);
+  }
+
+  @Test
+  void longErrorWrapsButStillShowsTheWholeMessage() {
+    showError("Player 2 needs a name.");
+    final int oneLineHeight = errorLabel().getPreferredSize().height;
+
+    showError(LONG_ERROR);
+
+    String text = errorLabel().getText();
+    assertTrue(text.startsWith("<html>"));
+    assertTrue(text.contains(LONG_ERROR));
+    assertTrue(errorLabel().getPreferredSize().height > oneLineHeight);
+  }
+
+  @Test
+  void shortErrorIsShownAsPlainText() {
+    showError("Player 2 needs a name.");
+    assertEquals("Player 2 needs a name.", errorLabel().getText());
+  }
+
+  @Test
+  void htmlInWrappedErrorIsShownAsText() {
+    showError(LONG_ERROR + " <b>Bold & big</b>");
+    String text = errorLabel().getText();
+    assertTrue(text.contains("&lt;b&gt;Bold &amp; big&lt;/b&gt;"));
+    assertFalse(text.contains("<b>"));
   }
 
   @Test

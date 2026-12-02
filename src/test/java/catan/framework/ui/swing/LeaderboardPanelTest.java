@@ -8,10 +8,14 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import catan.interfaceadapter.viewmodel.LeaderboardRow;
 import catan.interfaceadapter.viewmodel.LeaderboardViewModel;
+import java.awt.Component;
+import java.awt.Container;
+import java.awt.Dimension;
 import java.util.List;
 import javax.swing.JLabel;
 import javax.swing.JTable;
 import javax.swing.SwingUtilities;
+import javax.swing.table.TableColumnModel;
 import org.junit.jupiter.api.Test;
 
 /** Drives the real Swing components without showing a window. */
@@ -132,5 +136,51 @@ class LeaderboardPanelTest {
     flush();
 
     assertFalse(table().isCellEditable(0, 1));
+  }
+
+  @Test
+  void shortNamesKeepTheDefaultSize() {
+    viewModel.showRows(List.of(new LeaderboardRow(1, "Alice", 3)));
+    flush();
+
+    assertEquals(
+        new Dimension(LeaderboardPanel.DEFAULT_WIDTH, LeaderboardPanel.DEFAULT_HEIGHT),
+        panel.getPreferredSize());
+  }
+
+  @Test
+  void twentyCharacterNameFitsInTheNameColumn() {
+    String name = "WWWWWWWWWWWWWWWWWWWW";
+    viewModel.showRows(List.of(new LeaderboardRow(1, name, 3), new LeaderboardRow(2, "Bob", 1)));
+    flush();
+
+    panel.setSize(panel.getPreferredSize());
+    layOut(panel);
+
+    JTable table = table();
+    int nameWidth = table.getFontMetrics(table.getFont()).stringWidth(name);
+    assertTrue(panel.getPreferredSize().width >= LeaderboardPanel.DEFAULT_WIDTH);
+    assertTrue(table.getColumnModel().getColumn(1).getWidth() > nameWidth);
+  }
+
+  @Test
+  void rankAndWinsKeepTheirWidth() {
+    viewModel.showRows(List.of(new LeaderboardRow(1, "WWWWWWWWWWWWWWWWWWWW", 3)));
+    flush();
+
+    TableColumnModel columns = table().getColumnModel();
+    assertEquals(LeaderboardPanel.NUMBER_COLUMN_WIDTH, columns.getColumn(0).getPreferredWidth());
+    assertEquals(LeaderboardPanel.NUMBER_COLUMN_WIDTH, columns.getColumn(0).getMaxWidth());
+    assertEquals(LeaderboardPanel.NUMBER_COLUMN_WIDTH, columns.getColumn(2).getPreferredWidth());
+    assertEquals(LeaderboardPanel.NUMBER_COLUMN_WIDTH, columns.getColumn(2).getMaxWidth());
+  }
+
+  private static void layOut(Container container) {
+    container.doLayout();
+    for (Component child : container.getComponents()) {
+      if (child instanceof Container childContainer) {
+        layOut(childContainer);
+      }
+    }
   }
 }
