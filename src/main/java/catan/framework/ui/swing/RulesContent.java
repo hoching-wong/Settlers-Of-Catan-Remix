@@ -55,10 +55,10 @@ final class RulesContent {
   }
 
   /**
-   * One rule. A rule with a label, such as a building or a kind of weather, shows the label in bold
-   * and its chips after it.
+   * One rule. A plain rule is a sentence. A rule with a label or chips, such as a building and its
+   * cost, is an item of a bulleted list: its bold label first, then its chips.
    *
-   * @param label the bold name in front of the rule, or null for a plain rule
+   * @param label the bold name in front of the rule, or null for none
    * @param chips the resources shown after the label; empty for none
    * @param text the explanation; empty for none
    */
@@ -71,7 +71,7 @@ final class RulesContent {
     }
 
     /**
-     * A plain rule, shown as a bullet point or a numbered step.
+     * A plain rule: a sentence, or a step when its section is numbered.
      *
      * @param text the rule
      * @return the rule
@@ -92,9 +92,24 @@ final class RulesContent {
       return new Rule(Objects.requireNonNull(label, "label"), List.of(chips), text);
     }
 
+    /**
+     * A list item that is just a resource, such as "Lumber".
+     *
+     * @param resource the resource, such as "LUMBER"
+     * @return the rule
+     */
+    static Rule resource(String resource) {
+      return new Rule(null, List.of(Chip.of(resource)), "");
+    }
+
     /** Returns whether the rule has a bold label. */
     boolean hasLabel() {
       return label != null;
+    }
+
+    /** Returns whether the rule is an item of a bulleted list rather than a sentence. */
+    boolean isListItem() {
+      return label != null || !chips.isEmpty();
     }
   }
 
@@ -134,19 +149,19 @@ final class RulesContent {
               false,
               List.of(
                   Rule.plain(
-                      "The board is made of six-sided tiles. The colour of a tile tells you"
-                          + " which resource it produces:"),
-                  Rule.labelled("Forest (dark green)", "", Chip.of("LUMBER")),
-                  Rule.labelled("Hills (orange)", "", Chip.of("BRICK")),
-                  Rule.labelled("Fields (yellow)", "", Chip.of("GRAIN")),
-                  Rule.labelled("Pasture (light green)", "", Chip.of("WOOL")),
-                  Rule.labelled("Mountains (grey)", "", Chip.of("ORE")),
-                  Rule.labelled("Desert (sand)", "Produces nothing."),
+                      "The board is made of six-sided tiles. Each tile produces one of five"
+                          + " resources:"),
+                  Rule.resource("LUMBER"),
+                  Rule.resource("BRICK"),
+                  Rule.resource("GRAIN"),
+                  Rule.resource("WOOL"),
+                  Rule.resource("ORE"),
+                  Rule.plain("The desert tile in the middle produces nothing."),
                   Rule.plain(
                       "Each tile has a number from 2 to 12. When the two dice add up to that"
                           + " number, the tile produces its resource."),
                   Rule.plain(
-                      "The red numbers 6 and 8 are rolled most often, and 2 and 12 the least,"
+                      "The numbers 6 and 8 are rolled most often, and 2 and 12 the least,"
                           + " so tiles with numbers close to 7 are the best ones to build next"
                           + " to."),
                   Rule.plain(
@@ -203,15 +218,15 @@ final class RulesContent {
                       Chip.cost(1, "BRICK")),
                   Rule.labelled(
                       "Settlement",
-                      "Goes on a corner, and must touch one of your roads. Worth 1 point.",
+                      "Goes on a corner, and must touch one of your roads. Worth 1 victory point.",
                       Chip.cost(1, "LUMBER"),
                       Chip.cost(1, "BRICK"),
                       Chip.cost(1, "GRAIN"),
                       Chip.cost(1, "WOOL")),
                   Rule.labelled(
                       "City",
-                      "Replaces one of your own settlements. Worth 2 points, and collects 2"
-                          + " resources instead of 1.",
+                      "Replaces one of your own settlements. Worth 2 victory points, and"
+                          + " collects 2 resources instead of 1.",
                       Chip.cost(2, "GRAIN"),
                       Chip.cost(3, "ORE")),
                   Rule.labelled(
@@ -283,18 +298,18 @@ final class RulesContent {
               "Winning",
               false,
               List.of(
-                  Rule.labelled("Settlement", "1 point"),
-                  Rule.labelled("City", "2 points"),
-                  Rule.labelled("Longest Road", "2 points"),
+                  Rule.labelled("Settlement", "1 victory point"),
+                  Rule.labelled("City", "2 victory points"),
+                  Rule.labelled("Longest Road", "2 victory points"),
                   Rule.plain(
-                      "The first player to reach 10 points wins straight away, even in the"
-                          + " middle of their turn."))));
+                      "The first player to reach 10 victory points wins straight away, even in"
+                          + " the middle of their turn."))));
 
   private RulesContent() {}
 
   /**
-   * Returns the rules as plain text: each title in capitals, then its rules as bullet points or
-   * numbered steps.
+   * Returns the rules as plain text: each title in capitals, then its rules. Sentences are plain
+   * lines, list items start with "- " and steps with their number.
    *
    * @return the rules as text
    */
@@ -308,12 +323,28 @@ final class RulesContent {
       lines.add(section.title().toUpperCase(Locale.ROOT));
 
       for (int i = 0; i < section.rules().size(); i++) {
-        String marker = section.numbered() ? (i + 1) + ". " : "- ";
-        lines.add(marker + ruleText(section.rules().get(i)));
+        Rule rule = section.rules().get(i);
+        lines.add(marker(section, rule, i) + ruleText(rule));
       }
     }
 
     return String.join("\n", lines) + "\n";
+  }
+
+  /**
+   * Returns what goes in front of a rule in the plain text: its step number, "- " for a list item,
+   * or nothing for a sentence.
+   *
+   * @param section the section the rule is in
+   * @param rule the rule
+   * @param index where the rule is in its section, from 0
+   * @return the marker
+   */
+  static String marker(Section section, Rule rule, int index) {
+    if (section.numbered()) {
+      return (index + 1) + ". ";
+    }
+    return rule.isListItem() ? "- " : "";
   }
 
   /**
@@ -323,7 +354,7 @@ final class RulesContent {
    * @return the rule as text
    */
   static String ruleText(Rule rule) {
-    if (!rule.hasLabel()) {
+    if (!rule.isListItem()) {
       return rule.text();
     }
 
@@ -334,7 +365,7 @@ final class RulesContent {
     }
 
     String chips = String.join(" + ", parts);
-    String text = rule.label() + ": " + chips;
+    String text = rule.hasLabel() ? rule.label() + ": " + chips : chips;
 
     if (rule.text().isEmpty()) {
       return text;

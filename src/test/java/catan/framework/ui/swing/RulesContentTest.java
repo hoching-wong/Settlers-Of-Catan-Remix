@@ -49,9 +49,28 @@ class RulesContentTest {
       assertTrue(text.contains(title), title);
 
       Rule first = section.rules().get(0);
-      String marker = section.numbered() ? "1. " : "- ";
+      String marker = RulesContent.marker(section, first, 0);
       assertTrue(text.contains(title + marker + RulesContent.ruleText(first)), section.title());
     }
+  }
+
+  @Test
+  void sentencesHaveNoMarkerAndListItemsHaveDash() {
+    Section section =
+        new Section("Board", false, List.of(Rule.plain("Tiles."), Rule.resource("LUMBER")));
+
+    assertEquals("", RulesContent.marker(section, section.rules().get(0), 0));
+    assertEquals("- ", RulesContent.marker(section, section.rules().get(1), 1));
+
+    Section steps = new Section("Turn", true, List.of(Rule.plain("Roll.")));
+    assertEquals("1. ", RulesContent.marker(steps, steps.rules().get(0), 0));
+  }
+
+  @Test
+  void onlyRulesWithLabelOrChipsAreListItems() {
+    assertFalse(Rule.plain("Roll.").isListItem());
+    assertTrue(Rule.resource("ORE").isListItem());
+    assertTrue(Rule.labelled("City", "2 victory points").isListItem());
   }
 
   @Test
@@ -88,6 +107,7 @@ class RulesContentTest {
     assertEquals("Sunny: Lumber ×2", RulesContent.ruleText(sunny));
     assertEquals("Fog: No bonus.", RulesContent.ruleText(fog));
     assertEquals("Roll.", RulesContent.ruleText(Rule.plain("Roll.")));
+    assertEquals("Lumber", RulesContent.ruleText(Rule.resource("LUMBER")));
   }
 
   @Test

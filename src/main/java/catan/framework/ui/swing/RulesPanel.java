@@ -22,7 +22,8 @@ import javax.swing.UIManager;
 
 /**
  * Shows the game rules as a column of cards, in the same style as the game overview: one white card
- * per section with a bold heading, bullet points or numbered steps, and coloured resource chips.
+ * per section with a bold heading, plain sentences, numbered steps, and bulleted lists of
+ * coloured resource chips.
  */
 final class RulesPanel extends JPanel {
 
@@ -46,6 +47,7 @@ final class RulesPanel extends JPanel {
   private static final int SCROLL_UNIT = 16;
 
   private static final int TEXT_WIDTH = CARD_WIDTH - 2 * CARD_PADDING;
+  private static final int MARKED_TEXT_WIDTH = TEXT_WIDTH - MARKER_WIDTH - MARKER_GAP;
 
   /**
    * Creates the panel.
@@ -112,9 +114,21 @@ final class RulesPanel extends JPanel {
       card.add(Box.createVerticalStrut(8));
 
       RulesContent.Rule rule = section.rules().get(i);
-      String marker = section.numbered() ? (i + 1) + "." : "•";
 
-      addRow(card, rule.hasLabel() ? createLabelledRule(rule) : createPlainRule(marker, rule));
+      // Steps are numbered and lists are bulleted; a sentence is shown as plain text.
+      if (section.numbered()) {
+        addRow(card, withMarker((i + 1) + ".", wrappedText(rule.text(), MARKED_TEXT_WIDTH), 0));
+      } else if (rule.isListItem()) {
+        JPanel item = createListItem(rule, MARKED_TEXT_WIDTH);
+        int firstLineHeight =
+            ((BorderLayout) item.getLayout())
+                .getLayoutComponent(BorderLayout.NORTH)
+                .getPreferredSize()
+                .height;
+        addRow(card, withMarker("•", item, firstLineHeight));
+      } else {
+        addRow(card, wrappedText(rule.text(), TEXT_WIDTH));
+      }
     }
 
     card.setAlignmentX(LEFT_ALIGNMENT);
@@ -129,60 +143,76 @@ final class RulesPanel extends JPanel {
     card.add(row);
   }
 
-  /** A bullet point or numbered step: the marker, then the text wrapped beside it. */
-  private static JPanel createPlainRule(String marker, RulesContent.Rule rule) {
+  /**
+   * Puts a bullet or step number in front of a rule, with the rule lined up beside it.
+   *
+   * @param marker the bullet or number
+   * @param content the rule
+   * @param firstLineHeight the height of the rule's first line, to centre the marker on it, or 0
+   *     to line it up with the top
+   */
+  private static JPanel withMarker(String marker, JComponent content, int firstLineHeight) {
     final JPanel row = new JPanel(new BorderLayout(MARKER_GAP, 0));
     row.setOpaque(false);
 
     JLabel markerLabel = new JLabel(marker, SwingConstants.RIGHT);
     UiStyle.styleLabel(markerLabel, TITLE_COLOR, Font.BOLD, 13f);
     markerLabel.setVerticalAlignment(SwingConstants.TOP);
-    markerLabel.setPreferredSize(
-        new Dimension(MARKER_WIDTH, markerLabel.getPreferredSize().height));
+    int markerHeight = markerLabel.getPreferredSize().height;
+    int topGap = Math.max(0, (firstLineHeight - markerHeight) / 2);
+    markerLabel.setBorder(BorderFactory.createEmptyBorder(topGap, 0, 0, 0));
+    markerLabel.setPreferredSize(new Dimension(MARKER_WIDTH, markerHeight + topGap));
 
     row.add(markerLabel, BorderLayout.WEST);
-    row.add(wrappedText(rule.text(), TEXT_WIDTH - MARKER_WIDTH - MARKER_GAP), BorderLayout.CENTER);
+    row.add(content, BorderLayout.CENTER);
 
     return row;
   }
 
-  /** A rule with a bold label and resource chips on one line, and its explanation below. */
-  private static JPanel createLabelledRule(RulesContent.Rule rule) {
-    final JPanel row = new JPanel(new BorderLayout(0, 4));
-    row.setOpaque(false);
+  /**
+   * One item of a list: its bold label, such as "Road:", and its resource chips on one line, with
+   * any explanation below.
+   */
+  private static JPanel createListItem(RulesContent.Rule rule, int width) {
+    final JPanel item = new JPanel(new BorderLayout(0, 4));
+    item.setOpaque(false);
 
-    // No gap before the label, so it lines up with the explanation below it.
+    // No gap before the first part, so it lines up with the explanation below it.
     final JPanel line = new JPanel(new FlowLayout(FlowLayout.LEFT, 0, 0));
     line.setOpaque(false);
+    int lineWidth = 0;
 
-    JLabel label = new JLabel(rule.label());
-    UiStyle.styleLabel(label, TEXT_COLOR, Font.BOLD, 14f);
-    line.add(label);
+    if (rule.hasLabel()) {
+      JLabel label = new JLabel(rule.label() + ":");
+      UiStyle.styleLabel(label, TEXT_COLOR, Font.BOLD, 14f);
+      line.add(label);
+      lineWidth = label.getPreferredSize().width;
+    }
 
     for (RulesContent.Chip chip : rule.chips()) {
-      line.add(Box.createHorizontalStrut(CHIP_GAP));
+      if (line.getComponentCount() > 0) {
+        line.add(Box.createHorizontalStrut(CHIP_GAP));
+      }
       line.add(createChip(chip));
     }
 
     if (!rule.text().isEmpty()) {
       JLabel inline = styledText(rule.text());
       boolean fitsOnTheLine =
-          rule.chips().isEmpty()
-              && label.getPreferredSize().width + CHIP_GAP + inline.getPreferredSize().width
-                  <= TEXT_WIDTH;
+          rule.chips().isEmpty() && lineWidth + CHIP_GAP + inline.getPreferredSize().width <= width;
 
       // A short note such as "No bonus." goes beside the label; anything longer wraps below it.
       if (fitsOnTheLine) {
         line.add(Box.createHorizontalStrut(CHIP_GAP));
         line.add(inline);
       } else {
-        row.add(wrappedText(rule.text(), TEXT_WIDTH), BorderLayout.CENTER);
+        item.add(wrappedText(rule.text(), width), BorderLayout.CENTER);
       }
     }
 
-    row.add(line, BorderLayout.NORTH);
+    item.add(line, BorderLayout.NORTH);
 
-    return row;
+    return item;
   }
 
   /** A rounded chip in the resource's colour with its icon, such as "1 Lumber". */

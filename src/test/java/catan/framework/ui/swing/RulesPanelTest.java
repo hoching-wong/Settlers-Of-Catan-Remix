@@ -53,7 +53,7 @@ class RulesPanelTest {
     for (Section section : RulesContent.SECTIONS) {
       for (Rule rule : section.rules()) {
         if (rule.hasLabel()) {
-          assertTrue(shown.contains(rule.label()), rule.label());
+          assertTrue(shown.contains(rule.label() + ":"), rule.label());
           for (Chip chip : rule.chips()) {
             assertTrue(shown.contains(chip.text()), chip.text());
           }
@@ -74,6 +74,17 @@ class RulesPanelTest {
           assertNotNull(label(card, i + "."), section.title() + " step " + i);
         }
       }
+    }
+  }
+
+  @Test
+  void onlyListItemsHaveBullets() {
+    for (Section section : RulesContent.SECTIONS) {
+      JPanel card = find(panel, "rules-section-" + section.title(), JPanel.class);
+      long items =
+          section.numbered() ? 0 : section.rules().stream().filter(Rule::isListItem).count();
+
+      assertEquals(items, countLabels(card, "•"), section.title());
     }
   }
 
@@ -159,5 +170,18 @@ class RulesPanelTest {
         collectTextAreas(container, areas);
       }
     }
+  }
+
+  private static int countLabels(Container root, String text) {
+    int count = 0;
+    for (Component child : root.getComponents()) {
+      if (child instanceof JLabel found && text.equals(found.getText())) {
+        count++;
+      }
+      if (child instanceof Container container) {
+        count += countLabels(container, text);
+      }
+    }
+    return count;
   }
 }

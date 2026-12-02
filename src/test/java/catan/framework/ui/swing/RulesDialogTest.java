@@ -22,7 +22,6 @@ import catan.entity.WeatherData;
 import catan.usecase.resourceshop.ResourceShopInteractor;
 import java.awt.GraphicsEnvironment;
 import java.util.Locale;
-import java.util.regex.Pattern;
 import java.util.stream.Collectors;
 import javax.swing.JButton;
 import javax.swing.JLabel;
@@ -78,7 +77,8 @@ class RulesDialogTest {
   @Test
   void playerCountAndWinningPointsMatchGame() {
     assertRulesSay(Game.MIN_PLAYERS + " to " + Game.MAX_PLAYERS + " players");
-    assertRulesSay("reach " + Game.WINNING_POINTS + " points");
+    assertRulesSay("reach " + Game.WINNING_POINTS + " victory points");
+    assertRulesSay("\nThe first player to reach " + Game.WINNING_POINTS + " victory points wins");
   }
 
   @Test
@@ -89,11 +89,11 @@ class RulesDialogTest {
     player.setHasLongestRoad(true);
     int longestRoad = player.getVictoryPoints();
 
-    assertRulesSay("Settlement: " + settlement + " point\n");
-    assertRulesSay("City: " + city + " points\n");
-    assertRulesSay("Longest Road: " + longestRoad + " points\n");
-    assertRulesSay("Worth " + settlement + " point.");
-    assertRulesSay("Worth " + city + " points");
+    assertRulesSay("- Settlement: " + settlement + " victory point\n");
+    assertRulesSay("- City: " + city + " victory points\n");
+    assertRulesSay("- Longest Road: " + longestRoad + " victory points\n");
+    assertRulesSay("Worth " + settlement + " victory point.");
+    assertRulesSay("Worth " + city + " victory points");
     assertRulesSay("gets " + longestRoad + " bonus points");
   }
 
@@ -121,16 +121,14 @@ class RulesDialogTest {
   }
 
   @Test
-  void everyTerrainShowsTheResourceItProduces() {
-    for (TerrainType terrain : TerrainType.values()) {
-      ResourceType resource = Tile.resourceFor(terrain);
-      String after = resource == null ? "Produces nothing." : capitalise(resource.name());
+  void theBoardListsEveryResourceAndThatTheDesertGivesNothing() {
+    String board = RulesDialog.RULES.split("THE BOARD\n", 2)[1].split("\n\n", 2)[0];
 
-      Pattern line =
-          Pattern.compile(
-              "- " + capitalise(terrain.name()) + " \\([a-z ]+\\): " + Pattern.quote(after) + "\n");
-      assertTrue(line.matcher(RulesDialog.RULES).find(), terrain + " should give " + after);
+    for (ResourceType resource : ResourceType.values()) {
+      assertTrue(board.contains("- " + capitalise(resource.name()) + "\n"), resource.name());
     }
+    assertEquals(null, Tile.resourceFor(TerrainType.DESERT));
+    assertTrue(board.contains("The desert tile in the middle produces nothing."));
   }
 
   @Test
