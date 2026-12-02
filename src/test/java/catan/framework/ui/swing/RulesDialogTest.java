@@ -51,7 +51,7 @@ class RulesDialogTest {
         new String[] {
           "SETUP",
           "YOUR TURN",
-          "BUILDING",
+          "BUILDING COSTS",
           "WEATHER BONUS",
           "RESOURCE SHOP",
           "LONGEST ROAD",

@@ -35,7 +35,7 @@ public class RulesDialog extends JDialog {
          and 2 for each city next to it. A roll of 7 produces nothing.
       3. Build as much as you can afford, then end your turn.
 
-      BUILDING
+      BUILDING COSTS
       - Road: 1 Lumber + 1 Brick. It must connect to your roads or buildings.
       - Settlement: 1 Lumber + 1 Brick + 1 Grain + 1 Wool. It must touch your road.
       - City: 2 Grain + 3 Ore. Upgrades one of your own settlements.
