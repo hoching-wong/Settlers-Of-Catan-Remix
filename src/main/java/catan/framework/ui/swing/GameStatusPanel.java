@@ -217,8 +217,9 @@ public class GameStatusPanel extends JPanel implements PropertyChangeListener {
     UiStyle.styleLabel(cityLabel, TEXT_COLOR, Font.PLAIN, 14f);
     UiStyle.styleLabel(weatherLabel, TEXT_COLOR, Font.PLAIN, 14f);
 
-    cityLabel.setHorizontalAlignment(SwingConstants.LEFT);
-    weatherLabel.setHorizontalAlignment(SwingConstants.LEFT);
+    // Kept against the right edge of the box, however wide long player names make the panel.
+    cityLabel.setHorizontalAlignment(SwingConstants.RIGHT);
+    weatherLabel.setHorizontalAlignment(SwingConstants.RIGHT);
 
     top.add(cityTitle);
     top.add(cityLabel);

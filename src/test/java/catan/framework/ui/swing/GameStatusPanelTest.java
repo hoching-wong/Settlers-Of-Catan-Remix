@@ -24,6 +24,7 @@ import java.util.Map;
 import javax.swing.Icon;
 import javax.swing.JLabel;
 import javax.swing.JViewport;
+import javax.swing.SwingConstants;
 import javax.swing.SwingUtilities;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -253,6 +254,23 @@ class GameStatusPanelTest {
       Component card = findNamed(panel, "player-card-" + longName.playerName());
       JViewport viewport = (JViewport) SwingUtilities.getAncestorOfClass(JViewport.class, card);
       assertTrue(card.getWidth() <= viewport.getWidth());
+    });
+  }
+
+  @Test
+  void cityAndWeatherStayOnTheRightOfTheBoxWhenThePanelIsWide() throws Exception {
+    SwingUtilities.invokeAndWait(() -> {
+      menu.setGameStarted(List.of("Alice", longName.playerName()), "Toronto", "", "");
+      status.setStatus(List.of(alice, longName), "Alice", "Weather: Sunny", "");
+      assertTrue(panel.getPreferredSize().width > GameStatusPanel.DEFAULT_WIDTH);
+      layOutAtPreferredSize(panel);
+
+      for (String text : List.of("Toronto", "Sunny")) {
+        JLabel label = findLabel(panel, text);
+        assertNotNull(label, text);
+        assertEquals(SwingConstants.RIGHT, label.getHorizontalAlignment(), text);
+        assertEquals(label.getParent().getWidth(), label.getX() + label.getWidth(), text);
+      }
     });
   }
 
