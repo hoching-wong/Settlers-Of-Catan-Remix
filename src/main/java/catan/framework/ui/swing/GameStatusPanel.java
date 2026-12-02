@@ -45,6 +45,9 @@ public class GameStatusPanel extends JPanel implements PropertyChangeListener {
 
   private static final String[] RESOURCE_NAMES = {"LUMBER", "BRICK", "GRAIN", "WOOL", "ORE"};
 
+  /** The space inside a player card's outline, on each side. */
+  private static final int CARD_BORDER = 1;
+
   private static final Color PANEL_COLOR = new Color(0xF7F5F0);
   private static final Color TITLE_COLOR = new Color(0x35536B);
   private static final Color TEXT_COLOR = new Color(0x333333);
@@ -80,6 +83,12 @@ public class GameStatusPanel extends JPanel implements PropertyChangeListener {
 
   /** The width of the widest player card when it shows the Current Turn badge. */
   private int widestCardWidth;
+
+  /** The width of the widest card's name row with the Current Turn badge, for these names. */
+  private int widestHeaderWidth;
+
+  /** The player names {@link #widestHeaderWidth} was worked out for. */
+  private List<String> measuredNames = List.of();
 
   /**
    * Creates the game status panel and registers listeners.
@@ -150,7 +159,7 @@ public class GameStatusPanel extends JPanel implements PropertyChangeListener {
 
     overviewCards.add(longestRoadPanel, BorderLayout.CENTER);
     this.longestRoadPanel = longestRoadPanel;
-    longestRoadPanel.reserveWidthFor(playerNames());
+    longestRoadPanel.reserveWidthFor(measuredNames);
 
     overviewCards.revalidate();
     overviewCards.repaint();
@@ -273,31 +282,58 @@ public class GameStatusPanel extends JPanel implements PropertyChangeListener {
 
     errorLabel.setText(viewModel.getErrorMessage());
 
+    // The names only change when a new game starts, so the room they need is only worked out then.
+    final List<String> names = playerNames();
+
+    if (!names.equals(measuredNames)) {
+      measuredNames = names;
+      widestHeaderWidth = measureWidestHeader();
+
+      if (longestRoadPanel != null) {
+        longestRoadPanel.reserveWidthFor(names);
+      }
+    }
+
     playersPanel.removeAll();
-    widestCardWidth = 0;
+    widestCardWidth = widestHeaderWidth;
 
     int playerIndex = 0;
 
     for (GameStatusViewModel.PlayerStatus player : viewModel.getPlayers()) {
       boolean currentPlayer = player.playerName().equals(viewModel.getCurrentPlayerName());
+      JPanel card = createPlayerCard(player, playerIndex, currentPlayer);
 
-      playersPanel.add(createPlayerCard(player, playerIndex, currentPlayer));
+      playersPanel.add(card);
       playersPanel.add(Box.createVerticalStrut(8));
 
-      // Measured with the badge, so the width stays the same whoever's turn it is.
-      int cardWidth = createPlayerCard(player, playerIndex, true).getPreferredSize().width;
-      widestCardWidth = Math.max(widestCardWidth, cardWidth);
+      // The rest of a card can be wider than its name row, so the shown cards are counted too.
+      widestCardWidth = Math.max(widestCardWidth, card.getPreferredSize().width);
 
       playerIndex++;
-    }
-
-    if (longestRoadPanel != null) {
-      longestRoadPanel.reserveWidthFor(playerNames());
     }
 
     // The scroll pane stops the cards from resizing the panel, so the panel itself is revalidated.
     revalidate();
     repaint();
+  }
+
+  /**
+   * Returns how wide the widest card's name row is with the Current Turn badge, so the panel keeps
+   * the same width whoever's turn it is. Only the name rows are made for this, not whole cards.
+   *
+   * @return the width in pixels, including the card's border, or 0 if there are no players
+   */
+  private int measureWidestHeader() {
+    int widest = 0;
+    int playerIndex = 0;
+
+    for (GameStatusViewModel.PlayerStatus player : viewModel.getPlayers()) {
+      int headerWidth = createCardHeader(player, playerIndex, true).getPreferredSize().width;
+      widest = Math.max(widest, headerWidth + 2 * CARD_BORDER);
+      playerIndex++;
+    }
+
+    return widest;
   }
 
   /**
@@ -369,7 +405,8 @@ public class GameStatusPanel extends JPanel implements PropertyChangeListener {
     card.setName("player-card-" + player.playerName());
     card.setBackground(Color.WHITE);
     card.setLayout(new BorderLayout());
-    card.setBorder(BorderFactory.createEmptyBorder(1, 1, 1, 1));
+    card.setBorder(
+        BorderFactory.createEmptyBorder(CARD_BORDER, CARD_BORDER, CARD_BORDER, CARD_BORDER));
 
     // A thin coloured strip identifies each player.
     final JPanel colourStrip = new JPanel();
@@ -377,36 +414,7 @@ public class GameStatusPanel extends JPanel implements PropertyChangeListener {
     colourStrip.setBackground(headerColor);
     colourStrip.setPreferredSize(new Dimension(0, 5));
 
-    // The player name and current turn label use a white background.
-    final JPanel header = new JPanel(new BorderLayout(5, 0));
-
-    header.setOpaque(false);
-    header.setBorder(BorderFactory.createEmptyBorder(10, 10, 5, 10));
-
-    final JLabel nameLabel = new JLabel(player.playerName());
-
-    UiStyle.styleLabel(nameLabel, TEXT_COLOR, Font.BOLD, 16f);
-
-    nameLabel.setIcon(new DotIcon(accentColor));
-    nameLabel.setIconTextGap(7);
-    nameLabel.setToolTipText(player.playerName());
-
-    header.add(nameLabel, BorderLayout.CENTER);
-
-    if (currentPlayer) {
-      final RoundedPanel turnBlock = new RoundedPanel(18, null);
-
-      turnBlock.setBackground(TITLE_COLOR);
-      turnBlock.setLayout(new BorderLayout());
-      turnBlock.setBorder(BorderFactory.createEmptyBorder(4, 8, 4, 8));
-
-      final JLabel turnLabel = new JLabel("Current Turn");
-
-      UiStyle.styleLabel(turnLabel, Color.WHITE, Font.BOLD, 11f);
-
-      turnBlock.add(turnLabel, BorderLayout.CENTER);
-      header.add(turnBlock, BorderLayout.EAST);
-    }
+    final JPanel header = createCardHeader(player, playerIndex, currentPlayer);
 
     final JPanel headerSection = new JPanel(new BorderLayout());
 
@@ -470,6 +478,51 @@ public class GameStatusPanel extends JPanel implements PropertyChangeListener {
     card.setMaximumSize(new Dimension(Integer.MAX_VALUE, card.getPreferredSize().height));
 
     return card;
+  }
+
+  /**
+   * Creates the top row of a player card: the player's name, and the Current Turn badge if it is
+   * their turn.
+   *
+   * @param player the player's status
+   * @param playerIndex the player's index
+   * @param currentPlayer whether to add the Current Turn badge
+   * @return the name row
+   */
+  private static JPanel createCardHeader(
+      GameStatusViewModel.PlayerStatus player, int playerIndex, boolean currentPlayer) {
+    // The player name and current turn label use a white background.
+    final JPanel header = new JPanel(new BorderLayout(5, 0));
+
+    header.setOpaque(false);
+    header.setBorder(BorderFactory.createEmptyBorder(10, 10, 5, 10));
+
+    final JLabel nameLabel = new JLabel(player.playerName());
+
+    UiStyle.styleLabel(nameLabel, TEXT_COLOR, Font.BOLD, 16f);
+
+    nameLabel.setIcon(new DotIcon(PLAYER_ACCENT_COLORS[playerIndex]));
+    nameLabel.setIconTextGap(7);
+    nameLabel.setToolTipText(player.playerName());
+
+    header.add(nameLabel, BorderLayout.CENTER);
+
+    if (currentPlayer) {
+      final RoundedPanel turnBlock = new RoundedPanel(18, null);
+
+      turnBlock.setBackground(TITLE_COLOR);
+      turnBlock.setLayout(new BorderLayout());
+      turnBlock.setBorder(BorderFactory.createEmptyBorder(4, 8, 4, 8));
+
+      final JLabel turnLabel = new JLabel("Current Turn");
+
+      UiStyle.styleLabel(turnLabel, Color.WHITE, Font.BOLD, 11f);
+
+      turnBlock.add(turnLabel, BorderLayout.CENTER);
+      header.add(turnBlock, BorderLayout.EAST);
+    }
+
+    return header;
   }
 
   /**

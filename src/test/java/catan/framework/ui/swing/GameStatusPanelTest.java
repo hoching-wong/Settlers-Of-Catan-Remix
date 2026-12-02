@@ -18,6 +18,7 @@ import java.awt.Graphics2D;
 import java.awt.Rectangle;
 import java.awt.image.BufferedImage;
 import java.beans.PropertyChangeEvent;
+import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
 import java.util.Map;
@@ -272,6 +273,113 @@ class GameStatusPanelTest {
         assertEquals(label.getParent().getWidth(), label.getX() + label.getWidth(), text);
       }
     });
+  }
+
+  @Test
+  void longestRoadRoomIsOnlyReservedAgainWhenThePlayersChange() throws Exception {
+    SwingUtilities.invokeAndWait(() -> {
+      final CountingLongestRoadPanel road = new CountingLongestRoadPanel();
+      panel.setLongestRoadPanel(road);
+      status.setStatus(List.of(alice, bob), "Alice", "", "");
+      final int afterFirstStatus = road.reservations;
+
+      status.setStatus(List.of(alice, bob), "Bob", "", "");
+      PlayerStatus aliceLater = new PlayerStatus("Alice", 3, Map.of("ORE", 2));
+      status.setStatus(List.of(aliceLater, bob), "Alice", "", "");
+      assertEquals(afterFirstStatus, road.reservations, "same players, nothing to work out again");
+
+      status.setStatus(List.of(alice, longName), "Alice", "", "");
+      assertEquals(afterFirstStatus + 1, road.reservations);
+      assertEquals(List.of("Alice", longName.playerName()), road.lastNames);
+    });
+  }
+
+  @Test
+  void newGameWithDifferentPlayersChangesTheWidth() throws Exception {
+    SwingUtilities.invokeAndWait(() -> {
+      status.setStatus(List.of(alice, longName), "Alice", "", "");
+      final int wide = panel.getPreferredSize().width;
+      assertTrue(wide > GameStatusPanel.DEFAULT_WIDTH);
+
+      status.setStatus(List.of(alice, bob), "Alice", "", "");
+      assertEquals(GameStatusPanel.DEFAULT_WIDTH, panel.getPreferredSize().width);
+
+      status.setStatus(List.of(alice, longName), longName.playerName(), "", "");
+      assertEquals(wide, panel.getPreferredSize().width);
+    });
+  }
+
+  @Test
+  void showsOneCardPerPlayerAndOneBadge() throws Exception {
+    SwingUtilities.invokeAndWait(() -> {
+      status.setStatus(List.of(alice, longName), "Alice", "", "");
+      status.setStatus(List.of(alice, longName), longName.playerName(), "", "");
+
+      int cards = 0;
+      int headers = 0;
+      for (Component card : findAllNamed(panel, "player-card-")) {
+        cards++;
+        headers += countLabels(card, "Current Turn");
+      }
+      assertEquals(2, cards);
+      assertEquals(1, headers, "only the current player shows the badge");
+    });
+  }
+
+  @Test
+  void cardsAreWideEnoughForTheBadgeWhoeverTakesTheTurn() throws Exception {
+    SwingUtilities.invokeAndWait(() -> {
+      status.setStatus(List.of(longName, alice), "Alice", "", "");
+      final int width = panel.getPreferredSize().width;
+
+      status.setStatus(List.of(longName, alice), longName.playerName(), "", "");
+      assertEquals(width, panel.getPreferredSize().width);
+
+      layOutAtPreferredSize(panel);
+      Component card = findNamed(panel, "player-card-" + longName.playerName());
+      assertFullyShown(findLabel(card, longName.playerName()));
+      assertFullyShown(findLabel(card, "Current Turn"));
+    });
+  }
+
+  private static List<Component> findAllNamed(Component component, String prefix) {
+    List<Component> found = new ArrayList<>();
+    if (component.getName() != null && component.getName().startsWith(prefix)) {
+      found.add(component);
+    }
+    if (component instanceof Container container) {
+      for (Component child : container.getComponents()) {
+        found.addAll(findAllNamed(child, prefix));
+      }
+    }
+    return found;
+  }
+
+  private static int countLabels(Component component, String text) {
+    int count = component instanceof JLabel label && text.equals(label.getText()) ? 1 : 0;
+    if (component instanceof Container container) {
+      for (Component child : container.getComponents()) {
+        count += countLabels(child, text);
+      }
+    }
+    return count;
+  }
+
+  /** Counts how often the status panel asks it to make room for names. */
+  private static final class CountingLongestRoadPanel extends LongestRoadPanel {
+    int reservations;
+    List<String> lastNames;
+
+    CountingLongestRoadPanel() {
+      super(new LongestRoadViewModel());
+    }
+
+    @Override
+    public void reserveWidthFor(List<String> names) {
+      reservations++;
+      lastNames = names;
+      super.reserveWidthFor(names);
+    }
   }
 
   @Test
