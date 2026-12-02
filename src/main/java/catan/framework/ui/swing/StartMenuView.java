@@ -35,6 +35,8 @@ public class StartMenuView extends JPanel implements PropertyChangeListener {
 
   static final int MIN_PLAYERS = 2;
   static final int MAX_PLAYERS = 4;
+  /** The most characters a name field takes, spaces included. Matches the start game use case. */
+  static final int MAX_NAME_LENGTH = 20;
   static final String START_TEXT = "Start Game";
   static final String STARTING_TEXT = "Starting...";
 
@@ -93,8 +95,10 @@ public class StartMenuView extends JPanel implements PropertyChangeListener {
     for (int i = 0; i < MAX_PLAYERS; i++) {
       nameLabels[i] = new JLabel("Player " + (i + 1) + " name:");
 
-      nameFields[i] = new JTextField(16);
+      nameFields[i] = new JTextField(MAX_NAME_LENGTH);
       nameFields[i].setName("name" + (i + 1));
+      nameFields[i].setToolTipText("Up to " + MAX_NAME_LENGTH + " characters");
+      MaxLengthDocumentFilter.apply(nameFields[i], MAX_NAME_LENGTH);
     }
 
     startButton.setName("start");

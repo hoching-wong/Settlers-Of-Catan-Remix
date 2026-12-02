@@ -12,6 +12,7 @@ import catan.interfaceadapter.controller.GenerateBoardController;
 import catan.interfaceadapter.controller.StartGameController;
 import catan.interfaceadapter.viewmodel.StartMenuViewModel;
 import catan.usecase.startgame.StartGameInputData;
+import catan.usecase.startgame.StartGameInteractor;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.concurrent.Executor;
@@ -147,6 +148,41 @@ class StartMenuViewTest {
     cityBox().setSelectedItem("Toronto");
     startButton().doClick();
     assertEquals(List.of("", ""), started.get(0).playerNames());
+  }
+
+  // ---- name length ----
+
+  @Test
+  void theNameLimitMatchesTheUseCase() {
+    assertEquals(StartGameInteractor.MAX_NAME_LENGTH, StartMenuView.MAX_NAME_LENGTH);
+  }
+
+  @Test
+  void everyNameFieldStopsAtTwentyCharacters() {
+    playerCount().setSelectedItem(4);
+    for (int i = 1; i <= 4; i++) {
+      nameField(i).setText("abcdefghijklmnopqrstuvwxyz");
+      assertEquals("abcdefghijklmnopqrst", nameField(i).getText(), "field " + i);
+    }
+  }
+
+  @Test
+  void spacesCountTowardsTheTwentyCharacters() {
+    nameField(1).setText("     Ann Annabelle Smith");
+    assertEquals(20, nameField(1).getText().length());
+    assertEquals("     Ann Annabelle S", nameField(1).getText());
+  }
+
+  @Test
+  void fullLengthNameIsSentWithItsSpacesForTheUseCaseToTrim() {
+    fill("Toronto", " Annabelle Smithson ", "Bob");
+    startButton().doClick();
+    assertEquals(List.of(" Annabelle Smithson ", "Bob"), started.get(0).playerNames());
+  }
+
+  @Test
+  void theNameFieldsAreWideEnoughForTwentyCharacters() {
+    assertEquals(StartMenuView.MAX_NAME_LENGTH, nameField(1).getColumns());
   }
 
   @Test

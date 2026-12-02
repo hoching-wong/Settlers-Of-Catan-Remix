@@ -10,10 +10,14 @@ import java.awt.Font;
 import java.awt.Graphics;
 import java.awt.Graphics2D;
 import java.awt.GridLayout;
+import java.awt.Insets;
+import java.awt.Rectangle;
 import java.awt.RenderingHints;
 import java.awt.geom.Path2D;
 import java.beans.PropertyChangeEvent;
 import java.beans.PropertyChangeListener;
+import java.util.ArrayList;
+import java.util.List;
 import java.util.Locale;
 import java.util.Objects;
 import javax.swing.BorderFactory;
@@ -23,11 +27,22 @@ import javax.swing.Icon;
 import javax.swing.JLabel;
 import javax.swing.JPanel;
 import javax.swing.JScrollPane;
+import javax.swing.Scrollable;
 import javax.swing.SwingConstants;
 import javax.swing.SwingUtilities;
 
-/** Displays player scores, resources, current turn, city, and weather. */
+/**
+ * Displays player scores, resources, current turn, city, and weather. The panel is {@value
+ * #DEFAULT_WIDTH} pixels wide, and wider when a player's name needs more room, so a name is never
+ * cut off.
+ */
 public class GameStatusPanel extends JPanel implements PropertyChangeListener {
+  /** The width of the panel when every name fits in it. */
+  static final int DEFAULT_WIDTH = 320;
+
+  /** The preferred height of the panel. */
+  static final int DEFAULT_HEIGHT = 520;
+
   private static final String[] RESOURCE_NAMES = {"LUMBER", "BRICK", "GRAIN", "WOOL", "ORE"};
 
   private static final Color PANEL_COLOR = new Color(0xF7F5F0);
@@ -57,8 +72,14 @@ public class GameStatusPanel extends JPanel implements PropertyChangeListener {
   private final JLabel bonusLabel = new JLabel();
   private final RoundedPanel bonusBlock = new RoundedPanel(10, null);
   private final JLabel errorLabel = new JLabel();
-  private final JPanel playersPanel = new JPanel();
+  private final JPanel playersPanel = new PlayerListPanel();
+  private final JScrollPane scrollPane = new JScrollPane(playersPanel);
+  private final JPanel overviewPanel = new JPanel(new BorderLayout(0, 8));
   private final JPanel overviewCards = new JPanel(new BorderLayout(0, 8));
+  private LongestRoadPanel longestRoadPanel;
+
+  /** The width of the widest player card when it shows the Current Turn badge. */
+  private int widestCardWidth;
 
   /**
    * Creates the game status panel and registers listeners.
@@ -75,7 +96,6 @@ public class GameStatusPanel extends JPanel implements PropertyChangeListener {
     setBackground(PANEL_COLOR);
     setBorder(BorderFactory.createEmptyBorder(8, 8, 8, 8));
 
-    final JPanel overviewPanel = new JPanel(new BorderLayout(0, 8));
     overviewPanel.setOpaque(false);
 
     overviewCards.setOpaque(false);
@@ -96,12 +116,9 @@ public class GameStatusPanel extends JPanel implements PropertyChangeListener {
     playersPanel.setLayout(new BoxLayout(playersPanel, BoxLayout.Y_AXIS));
     playersPanel.setBackground(PANEL_COLOR);
 
-    final JScrollPane scrollPane = new JScrollPane(playersPanel);
-
     scrollPane.setBorder(BorderFactory.createEmptyBorder());
     scrollPane.getViewport().setBackground(PANEL_COLOR);
     scrollPane.setHorizontalScrollBarPolicy(JScrollPane.HORIZONTAL_SCROLLBAR_NEVER);
-    scrollPane.getVerticalScrollBar().setUnitIncrement(16);
 
     add(scrollPane, BorderLayout.CENTER);
 
@@ -132,9 +149,31 @@ public class GameStatusPanel extends JPanel implements PropertyChangeListener {
     }
 
     overviewCards.add(longestRoadPanel, BorderLayout.CENTER);
+    this.longestRoadPanel = longestRoadPanel;
+    longestRoadPanel.reserveWidthFor(playerNames());
 
     overviewCards.revalidate();
     overviewCards.repaint();
+  }
+
+  /**
+   * Returns a width that fits every player's name and the Current Turn badge, so the panel does not
+   * cut off a long name or change width when the turn passes to another player.
+   *
+   * @return the preferred size of the panel
+   */
+  @Override
+  public Dimension getPreferredSize() {
+    if (isPreferredSizeSet()) {
+      return super.getPreferredSize();
+    }
+
+    final Insets insets = getInsets();
+    int cardsWidth = widestCardWidth + scrollPane.getVerticalScrollBar().getPreferredSize().width;
+    int contentWidth = Math.max(overviewPanel.getPreferredSize().width, cardsWidth);
+    int width = Math.max(DEFAULT_WIDTH, contentWidth + insets.left + insets.right);
+
+    return new Dimension(width, DEFAULT_HEIGHT);
   }
 
   /** Creates the game overview title. */
@@ -234,18 +273,45 @@ public class GameStatusPanel extends JPanel implements PropertyChangeListener {
     errorLabel.setText(viewModel.getErrorMessage());
 
     playersPanel.removeAll();
+    widestCardWidth = 0;
 
     int playerIndex = 0;
 
     for (GameStatusViewModel.PlayerStatus player : viewModel.getPlayers()) {
-      playersPanel.add(createPlayerCard(player, playerIndex));
+      boolean currentPlayer = player.playerName().equals(viewModel.getCurrentPlayerName());
+
+      playersPanel.add(createPlayerCard(player, playerIndex, currentPlayer));
       playersPanel.add(Box.createVerticalStrut(8));
+
+      // Measured with the badge, so the width stays the same whoever's turn it is.
+      int cardWidth = createPlayerCard(player, playerIndex, true).getPreferredSize().width;
+      widestCardWidth = Math.max(widestCardWidth, cardWidth);
 
       playerIndex++;
     }
 
-    playersPanel.revalidate();
-    playersPanel.repaint();
+    if (longestRoadPanel != null) {
+      longestRoadPanel.reserveWidthFor(playerNames());
+    }
+
+    // The scroll pane stops the cards from resizing the panel, so the panel itself is revalidated.
+    revalidate();
+    repaint();
+  }
+
+  /**
+   * Returns the names of the players in game order.
+   *
+   * @return the player names
+   */
+  private List<String> playerNames() {
+    List<String> names = new ArrayList<>();
+
+    for (GameStatusViewModel.PlayerStatus player : viewModel.getPlayers()) {
+      names.add(player.playerName());
+    }
+
+    return names;
   }
 
   /** Updates the bonus label using the current resource colours and icons. */
@@ -284,13 +350,13 @@ public class GameStatusPanel extends JPanel implements PropertyChangeListener {
    *
    * @param player the player's status
    * @param playerIndex the player's index
+   * @param currentPlayer whether it is this player's turn, which adds the Current Turn badge
    * @return the player card
    */
-  private JPanel createPlayerCard(GameStatusViewModel.PlayerStatus player, int playerIndex) {
+  private JPanel createPlayerCard(
+      GameStatusViewModel.PlayerStatus player, int playerIndex, boolean currentPlayer) {
     final Color headerColor = PLAYER_HEADER_COLORS[playerIndex];
     final Color accentColor = PLAYER_ACCENT_COLORS[playerIndex];
-
-    boolean currentPlayer = player.playerName().equals(viewModel.getCurrentPlayerName());
 
     Color outlineColor = BORDER_COLOR;
     if (currentPlayer) {
@@ -441,6 +507,39 @@ public class GameStatusPanel extends JPanel implements PropertyChangeListener {
     block.setToolTipText(displayName + ": " + count);
 
     return block;
+  }
+
+  /**
+   * Holds the player cards. The cards always take the width of the scroll pane, so nothing is drawn
+   * past its edge.
+   */
+  private static final class PlayerListPanel extends JPanel implements Scrollable {
+    private static final int SCROLL_UNIT = 16;
+
+    @Override
+    public Dimension getPreferredScrollableViewportSize() {
+      return getPreferredSize();
+    }
+
+    @Override
+    public int getScrollableUnitIncrement(Rectangle visibleRect, int orientation, int direction) {
+      return SCROLL_UNIT;
+    }
+
+    @Override
+    public int getScrollableBlockIncrement(Rectangle visibleRect, int orientation, int direction) {
+      return orientation == SwingConstants.VERTICAL ? visibleRect.height : visibleRect.width;
+    }
+
+    @Override
+    public boolean getScrollableTracksViewportWidth() {
+      return true;
+    }
+
+    @Override
+    public boolean getScrollableTracksViewportHeight() {
+      return false;
+    }
   }
 
   /** A small coloured marker identifying a player. */

@@ -13,7 +13,9 @@ import catan.interfaceadapter.viewmodel.LongestRoadViewModel;
 import catan.interfaceadapter.viewmodel.StartMenuViewModel;
 import java.awt.Component;
 import java.awt.Container;
+import java.awt.Dimension;
 import java.awt.Graphics2D;
+import java.awt.Rectangle;
 import java.awt.image.BufferedImage;
 import java.beans.PropertyChangeEvent;
 import java.util.Arrays;
@@ -21,6 +23,7 @@ import java.util.List;
 import java.util.Map;
 import javax.swing.Icon;
 import javax.swing.JLabel;
+import javax.swing.JViewport;
 import javax.swing.SwingUtilities;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -31,6 +34,7 @@ class GameStatusPanelTest {
   private final StartMenuViewModel menu = new StartMenuViewModel(List.of("Toronto", "London"));
   private final PlayerStatus alice = new PlayerStatus("Alice", 2, Map.of("LUMBER", 3));
   private final PlayerStatus bob = new PlayerStatus("Bob", 1, Map.of());
+  private final PlayerStatus longName = new PlayerStatus("WWWWWWWWWWWWWWWWWWWW", 0, Map.of());
   private GameStatusPanel panel;
 
   @BeforeEach
@@ -184,6 +188,113 @@ class GameStatusPanelTest {
       assertNull(first.getParent());
       assertSame(parent, second.getParent());
     });
+  }
+
+  @Test
+  void shortNamesKeepTheDefaultSize() throws Exception {
+    SwingUtilities.invokeAndWait(() -> {
+      status.setStatus(List.of(alice, bob), "Alice", "Weather: Sunny", "Bonus: Lumber x2");
+
+      assertEquals(
+          new Dimension(GameStatusPanel.DEFAULT_WIDTH, GameStatusPanel.DEFAULT_HEIGHT),
+          panel.getPreferredSize());
+    });
+  }
+
+  @Test
+  void twentyCharacterNameAndCurrentTurnBadgeAreNotCutOff() throws Exception {
+    SwingUtilities.invokeAndWait(() -> {
+      status.setStatus(List.of(alice, longName), longName.playerName(), "", "");
+
+      assertTrue(panel.getPreferredSize().width > GameStatusPanel.DEFAULT_WIDTH);
+      layOutAtPreferredSize(panel);
+
+      Component card = findNamed(panel, "player-card-" + longName.playerName());
+      assertFullyShown(findLabel(card, longName.playerName()));
+      assertFullyShown(findLabel(card, "Current Turn"));
+    });
+  }
+
+  @Test
+  void theWidthStaysTheSameWhenTheTurnPasses() throws Exception {
+    SwingUtilities.invokeAndWait(() -> {
+      status.setStatus(List.of(alice, longName), "Alice", "", "");
+      final int width = panel.getPreferredSize().width;
+
+      status.setStatus(List.of(alice, longName), longName.playerName(), "", "");
+
+      assertEquals(width, panel.getPreferredSize().width);
+    });
+  }
+
+  @Test
+  void theLongestRoadHolderNameFitsAndKeepsTheWidth() throws Exception {
+    SwingUtilities.invokeAndWait(() -> {
+      final LongestRoadViewModel road = new LongestRoadViewModel();
+      panel.setLongestRoadPanel(new LongestRoadPanel(road));
+      status.setStatus(List.of(alice, longName), "Alice", "", "");
+      final int width = panel.getPreferredSize().width;
+
+      road.updateState(longName.playerName(), 6);
+      assertEquals(width, panel.getPreferredSize().width);
+
+      layOutAtPreferredSize(panel);
+      assertFullyShown((JLabel) findNamed(panel, "longest-road-holder"));
+    });
+  }
+
+  @Test
+  void cardsStayInsideThePanelWhenItIsNarrowerThanItWants() throws Exception {
+    SwingUtilities.invokeAndWait(() -> {
+      status.setStatus(List.of(alice, longName), longName.playerName(), "", "");
+      panel.setSize(GameStatusPanel.DEFAULT_WIDTH, GameStatusPanel.DEFAULT_HEIGHT);
+      layOutAll(panel);
+
+      Component card = findNamed(panel, "player-card-" + longName.playerName());
+      JViewport viewport = (JViewport) SwingUtilities.getAncestorOfClass(JViewport.class, card);
+      assertTrue(card.getWidth() <= viewport.getWidth());
+    });
+  }
+
+  @Test
+  void sizeSetFromOutsideIsKept() throws Exception {
+    SwingUtilities.invokeAndWait(() -> {
+      status.setStatus(List.of(alice, longName), "Alice", "", "");
+      panel.setPreferredSize(new Dimension(200, 300));
+
+      assertEquals(new Dimension(200, 300), panel.getPreferredSize());
+    });
+  }
+
+  private static void layOutAtPreferredSize(Container container) {
+    container.setSize(container.getPreferredSize());
+    layOutAll(container);
+  }
+
+  private static void layOutAll(Container container) {
+    container.doLayout();
+    for (Component child : container.getComponents()) {
+      if (child instanceof Container childContainer) {
+        layOutAll(childContainer);
+      }
+    }
+  }
+
+  /** Checks the label has its full width and is not hidden past the edge of a scroll pane. */
+  private static void assertFullyShown(JLabel label) {
+    assertNotNull(label);
+    assertTrue(
+        label.getWidth() >= label.getPreferredSize().width,
+        () -> "\"" + label.getText() + "\" is shortened");
+
+    JViewport viewport = (JViewport) SwingUtilities.getAncestorOfClass(JViewport.class, label);
+    if (viewport != null) {
+      Rectangle bounds =
+          SwingUtilities.convertRectangle(label.getParent(), label.getBounds(), viewport);
+      assertTrue(
+          bounds.x + bounds.width <= viewport.getWidth(),
+          () -> "\"" + label.getText() + "\" goes past the edge");
+    }
   }
 
   private static String resourceCount(Component card, String resource) {

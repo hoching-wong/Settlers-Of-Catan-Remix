@@ -5,6 +5,8 @@ import catan.interfaceadapter.viewmodel.LeaderboardViewModel;
 import java.awt.BorderLayout;
 import java.awt.Dimension;
 import java.awt.Font;
+import java.awt.FontMetrics;
+import java.awt.Insets;
 import java.beans.PropertyChangeEvent;
 import java.beans.PropertyChangeListener;
 import java.util.Objects;
@@ -16,6 +18,8 @@ import javax.swing.JTable;
 import javax.swing.SwingConstants;
 import javax.swing.SwingUtilities;
 import javax.swing.table.DefaultTableModel;
+import javax.swing.table.TableColumn;
+import javax.swing.table.TableColumnModel;
 
 /**
  * The content of the leaderboard dialog. Shows the rows, or the error message, or says that nothing
@@ -25,6 +29,21 @@ public class LeaderboardPanel extends JPanel implements PropertyChangeListener {
 
   static final String TITLE = "Leaderboard";
   static final String NO_RECORDS_TEXT = "No records yet.";
+
+  /** The size of the panel when every name fits in it. */
+  static final int DEFAULT_WIDTH = 360;
+
+  static final int DEFAULT_HEIGHT = 240;
+
+  /** The fixed width of the Rank and Wins columns, which only hold small numbers. */
+  static final int NUMBER_COLUMN_WIDTH = 60;
+
+  private static final int RANK_COLUMN = 0;
+  private static final int NAME_COLUMN = 1;
+  private static final int WINS_COLUMN = 2;
+
+  /** Room for the cell's border and the gap between cells, on top of the text itself. */
+  private static final int CELL_PADDING = 8;
 
   private final LeaderboardViewModel viewModel;
   private final DefaultTableModel tableModel =
@@ -48,7 +67,6 @@ public class LeaderboardPanel extends JPanel implements PropertyChangeListener {
 
     setLayout(new BorderLayout(0, 8));
     setBorder(BorderFactory.createEmptyBorder(16, 16, 16, 16));
-    setPreferredSize(new Dimension(360, 240));
 
     JLabel title = new JLabel(TITLE, SwingConstants.CENTER);
     title.setFont(title.getFont().deriveFont(Font.BOLD, 18f));
@@ -88,7 +106,57 @@ public class LeaderboardPanel extends JPanel implements PropertyChangeListener {
     messageLabel.setVisible(!hasRows);
     String error = viewModel.getErrorMessage();
     messageLabel.setText(error.isEmpty() ? NO_RECORDS_TEXT : error);
+    sizeColumns();
     revalidate();
     repaint();
+  }
+
+  /**
+   * Gives Rank and Wins a fixed width and the Name column the rest. The panel grows past {@value
+   * #DEFAULT_WIDTH} pixels when the longest name needs it, so no name is cut off.
+   */
+  private void sizeColumns() {
+    final TableColumnModel columns = table.getColumnModel();
+
+    fixWidth(columns.getColumn(RANK_COLUMN), NUMBER_COLUMN_WIDTH);
+    fixWidth(columns.getColumn(WINS_COLUMN), NUMBER_COLUMN_WIDTH);
+
+    final FontMetrics metrics = table.getFontMetrics(table.getFont());
+    int nameWidth = 0;
+
+    for (LeaderboardRow row : viewModel.getRows()) {
+      nameWidth = Math.max(nameWidth, metrics.stringWidth(row.name()));
+    }
+
+    nameWidth += CELL_PADDING;
+
+    final TableColumn nameColumn = columns.getColumn(NAME_COLUMN);
+
+    nameColumn.setMinWidth(nameWidth);
+    nameColumn.setPreferredWidth(nameWidth);
+
+    final Insets border = getInsets();
+    final Insets scrollBorder = tableScroll.getInsets();
+    int width =
+        border.left
+            + border.right
+            + scrollBorder.left
+            + scrollBorder.right
+            + 2 * NUMBER_COLUMN_WIDTH
+            + nameWidth;
+
+    setPreferredSize(new Dimension(Math.max(DEFAULT_WIDTH, width), DEFAULT_HEIGHT));
+  }
+
+  /**
+   * Stops a column from being resized.
+   *
+   * @param column the column
+   * @param width its width
+   */
+  private static void fixWidth(TableColumn column, int width) {
+    column.setMinWidth(width);
+    column.setMaxWidth(width);
+    column.setPreferredWidth(width);
   }
 }

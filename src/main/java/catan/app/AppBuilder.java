@@ -360,7 +360,8 @@ public class AppBuilder {
             }));
     frame.addWindowListener(quitBar.closeButtonListener());
     frame.setMinimumSize(new Dimension(720, 680));
-    frame.setPreferredSize(new Dimension(1000, 860));
+    // Wide enough for the board next to a side panel that has grown for 20-character names.
+    frame.setPreferredSize(new Dimension(1200, 860));
     frame.pack();
     frame.setLocationRelativeTo(null);
     return frame;

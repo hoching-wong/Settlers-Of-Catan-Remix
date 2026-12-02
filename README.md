@@ -25,7 +25,7 @@ Our game also incorporates real-world weather conditions to influence resource p
 
 ### 1. Game Setup
 - The game supports 2–4 players playing locally on the same device
-- Each player enters a unique name before starting the game
+- Each player enters a unique name of at most 20 characters (spaces included) before starting the game. Spaces at the start and end of a name are removed
 - Players select a city from six predefined locations: Toronto, London, Tokyo, New York, Paris, and Sydney
 - A new board is randomly generated for each game. The desert is placed in the centre, while the other 18 resource hexes and number tokens are shuffled. The red numbers (6 and 8) are never placed on neighbouring hexes
 - After the game starts, players take turns placing their initial settlements and roads
@@ -240,6 +240,7 @@ Alternate path:
 2. If the player selects fewer than 2 or more than 4 players, the system does not allow the selection.
 4. If a player enters an empty or invalid name, the system prompts them to enter a valid name.
 4. If two players enter the same name, the system prompts them to choose different names.
+4. The name field does not accept more than 20 characters, spaces included. If a longer name still reaches the system, it prompts the player to enter a name of at most 20 characters.
 9. If a player attempts to perform an action during another player's turn, the system prevents the action.
 
 Post-conditions:

@@ -4,6 +4,7 @@ import static catan.framework.ui.swing.SwingTestSupport.find;
 import static catan.framework.ui.swing.SwingTestSupport.flush;
 import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertInstanceOf;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertNull;
@@ -23,6 +24,7 @@ import java.awt.BorderLayout;
 import java.awt.Window;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Map;
 import javax.swing.JButton;
 import javax.swing.JLabel;
 import javax.swing.JPanel;
@@ -185,6 +187,37 @@ class GameViewTest {
     EndTurnController controller = new EndTurnController(endTurnClicks::add);
     assertThrows(NullPointerException.class, () -> new GameView(null, controller));
     assertThrows(NullPointerException.class, () -> new GameView(viewModel, null));
+  }
+
+  @Test
+  void theGameStatusPanelSizesItselfForLongNames() throws Exception {
+    SwingUtilities.invokeAndWait(
+        () -> {
+          GameView gameView =
+              new GameView(
+                  viewModel, new EndTurnController(endTurnClicks::add), new LongestRoadViewModel());
+          GameStatusViewModel status = new GameStatusViewModel();
+          GameStatusPanel statusPanel =
+              new GameStatusPanel(status, new StartMenuViewModel(List.of("Toronto")));
+          gameView.setGameStatusPanel(statusPanel);
+
+          assertFalse(statusPanel.isPreferredSizeSet());
+
+          status.setStatus(
+              List.of(
+                  new GameStatusViewModel.PlayerStatus("WWWWWWWWWWWWWWWWWWWW", 0, Map.of()),
+                  new GameStatusViewModel.PlayerStatus("Bob", 0, Map.of())),
+              "Bob",
+              "",
+              "");
+          gameView.setSize(1200, 860);
+          gameView.doLayout();
+
+          JPanel sidePanel =
+              (JPanel) ((BorderLayout) gameView.getLayout()).getLayoutComponent(BorderLayout.EAST);
+          assertTrue(sidePanel.getWidth() > GameStatusPanel.DEFAULT_WIDTH);
+          assertEquals(statusPanel.getPreferredSize().width, sidePanel.getWidth());
+        });
   }
 
   @Test
