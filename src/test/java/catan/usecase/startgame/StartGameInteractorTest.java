@@ -382,6 +382,24 @@ class StartGameInteractorTest {
   }
 
   @Test
+  void twoMissingNamesAreBothReported() {
+    start("Toronto", "", "");
+    assertRejected("Players 1 and 2 need names.");
+  }
+
+  @Test
+  void everyMissingNameIsReportedInOrder() {
+    start("Toronto", "", "Bob", "   ", null);
+    assertRejected("Players 1, 3 and 4 need names.");
+  }
+
+  @Test
+  void missingNamesAreReportedBeforeDuplicates() {
+    start("Toronto", "Ann", "", "Ann", "");
+    assertRejected("Players 2 and 4 need names.");
+  }
+
+  @Test
   void duplicateNamesAreRejected() {
     start("Toronto", "Ann", "Bob", "Ann");
     assertRejected("Player names must be different: \"Ann\" is used twice.");
