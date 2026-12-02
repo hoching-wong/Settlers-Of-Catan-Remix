@@ -101,6 +101,8 @@ public class RulesDialog extends JDialog {
     add(buttons, BorderLayout.SOUTH);
     setDefaultCloseOperation(DISPOSE_ON_CLOSE);
     getRootPane().setDefaultButton(close);
+    // A fixed size: no resizing from the edges and no zoom button.
+    setResizable(false);
     pack();
     setLocationRelativeTo(owner);
   }

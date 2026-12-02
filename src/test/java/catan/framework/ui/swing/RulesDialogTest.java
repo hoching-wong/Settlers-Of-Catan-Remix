@@ -128,6 +128,7 @@ class RulesDialogTest {
 
     assertEquals("Game Rules", dialog.getTitle());
     assertTrue(dialog.isModal());
+    assertFalse(dialog.isResizable());
     JTextArea text = find(dialog.getContentPane(), "rulesText", JTextArea.class);
     assertNotNull(text);
     assertEquals(RulesDialog.RULES, text.getText());
