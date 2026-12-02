@@ -4,6 +4,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertSame;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import catan.interfaceadapter.controller.ResourceShopController;
 import catan.interfaceadapter.viewmodel.GameStatusViewModel;
@@ -129,6 +130,63 @@ class ResourceShopPanelTest {
       viewModel.setError("Insufficient resources.");
 
       assertNotNull(findLabel(panel, "Insufficient resources."));
+    });
+  }
+
+  @Test
+  void longMessageWrapsWithoutWideningTheShop() throws Exception {
+    SwingUtilities.invokeAndWait(() -> {
+      final int width = panel.getPreferredSize().width;
+      final String message =
+          "You do not have enough resources for this exchange. Collect more and try again.";
+
+      viewModel.setError(message);
+
+      JLabel label = findLabelContaining(panel, message);
+      assertNotNull(label);
+      assertTrue(label.getText().startsWith("<html>"));
+      assertEquals(width, panel.getPreferredSize().width);
+    });
+  }
+
+  @Test
+  void notEnoughResourcesMessageFitsInTheShop() throws Exception {
+    SwingUtilities.invokeAndWait(() -> {
+      final String message = "You do not have enough resources for this exchange.";
+      final int width = panel.getPreferredSize().width;
+      viewModel.setError(message);
+      panel.setSize(panel.getPreferredSize());
+      layOutAll(panel);
+
+      JLabel label = findLabelContaining(panel, message);
+      assertNotNull(label);
+      assertEquals(width, panel.getPreferredSize().width);
+      assertTrue(label.getWidth() >= label.getPreferredSize().width, "the message is cut off");
+    });
+  }
+
+  @Test
+  void clearingTheMessageLeavesTheLabelEmpty() throws Exception {
+    SwingUtilities.invokeAndWait(() -> {
+      viewModel.setError("You do not have enough resources for this exchange. Collect more.");
+      viewModel.reset();
+
+      assertNull(findLabelContaining(panel, "enough resources"));
+    });
+  }
+
+  @Test
+  void exchangeButtonIsOnlyAsWideAsItsText() throws Exception {
+    SwingUtilities.invokeAndWait(() -> {
+      panel.setSize(panel.getPreferredSize());
+      layOutAll(panel);
+
+      JButton button = (JButton) findNamed(panel, "exchangeResources");
+      assertEquals(button.getPreferredSize().width, button.getWidth());
+      assertTrue(button.getWidth() < button.getParent().getWidth(), "not stretched");
+
+      int middle = button.getParent().getWidth() / 2;
+      assertTrue(Math.abs(button.getX() + button.getWidth() / 2 - middle) <= 1, "centred");
     });
   }
 
@@ -320,5 +378,30 @@ class ResourceShopPanelTest {
       assertNotNull(findLabel(customPanel, "Give (3)"));
       assertNotNull(findLabel(customPanel, "Receive (2)"));
     });
+  }
+
+  private static JLabel findLabelContaining(Component component, String text) {
+    if (component instanceof JLabel label && label.getText() != null
+        && label.getText().contains(text)) {
+      return label;
+    }
+    if (component instanceof Container container) {
+      for (Component child : container.getComponents()) {
+        JLabel result = findLabelContaining(child, text);
+        if (result != null) {
+          return result;
+        }
+      }
+    }
+    return null;
+  }
+
+  private static void layOutAll(Container container) {
+    container.doLayout();
+    for (Component child : container.getComponents()) {
+      if (child instanceof Container childContainer) {
+        layOutAll(childContainer);
+      }
+    }
   }
 }
