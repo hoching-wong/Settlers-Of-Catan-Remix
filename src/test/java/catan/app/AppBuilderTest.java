@@ -26,6 +26,7 @@ import catan.interfaceadapter.viewmodel.BoardPoint;
 import catan.interfaceadapter.viewmodel.BoardState;
 import catan.interfaceadapter.viewmodel.TileView;
 import catan.usecase.port.FakeWinRecordRepository;
+import catan.usecase.port.WinRecord;
 import catan.usecase.weather.WeatherDataAccessInterface;
 import catan.usecase.weather.WeatherUnavailableException;
 import java.awt.Component;
@@ -43,9 +44,9 @@ import org.junit.jupiter.api.Test;
 class AppBuilderTest {
   private final InMemoryGameRepository repository = new InMemoryGameRepository();
   private final WeatherDataAccessInterface sunny = city -> 0;
+  private final FakeWinRecordRepository winRecords = new FakeWinRecordRepository();
   private final AppBuilder builder =
-      new AppBuilder(
-          new Random(5), sunny, repository, new FakeWinRecordRepository(), Runnable::run);
+      new AppBuilder(new Random(5), sunny, repository, winRecords, Runnable::run);
   private final ScreenSwitcher app = builder.buildScreens();
 
   // ---- helpers ----
@@ -406,6 +407,56 @@ class AppBuilderTest {
     startNewGame("Tokyo", "Cat", "Dan", "Eve");
     assertEquals("Current turn: Cat", label("turn"));
     assertEquals(3, repository.get().getPlayers().size());
+  }
+
+  /** What the game screen shows, so a second game can be compared with a fresh first game. */
+  private java.util.List<String> gameScreenTexts() {
+    return java.util.List.of(
+        label("turn"),
+        label("instruction"),
+        label("message"),
+        label("gameError"),
+        label("weather"),
+        label("longest-road-holder"),
+        label("longest-road-length"),
+        label("longest-road-bonus"));
+  }
+
+  @Test
+  void aSecondGameAfterAVictoryStartsCleanAndCanBeWonAgain() {
+    startNewGame("London", "Ann", "Bob");
+    Game first = repository.get();
+    java.util.List<String> freshScreen = gameScreenTexts();
+    finishSetup(first);
+    winByUpgradingFromTheBuildMenu(first);
+    click("backToMenu");
+
+    startNewGame("London", "Ann", "Bob");
+    Game second = repository.get();
+
+    assertNotSame(first, second);
+    assertEquals(GamePhase.SETUP, second.getPhase());
+    assertEquals(freshScreen, gameScreenTexts());
+    assertTrue(isVisibleChain(find(app, "turn", JLabel.class)));
+    assertTrue(board().getVertices().stream().allMatch(v -> "NONE".equals(v.building())));
+    assertTrue(board().getEdges().stream().allMatch(e -> e.ownerIndex() < 0));
+    assertNull(board().getSelectedStructure());
+    assertEquals(second.getBoard().getTiles().size(), board().getTiles().size());
+    for (Tile tile : second.getBoard().getTiles()) {
+      assertEquals(tile.getNumberToken(), board().getTiles().get(tile.getId()).numberToken());
+    }
+    assertEquals(0, resourcesShownOnTheStatusCard("Ann"));
+    assertEquals(0, resourcesShownOnTheStatusCard("Bob"));
+
+    finishSetup(second);
+    winByUpgradingFromTheBuildMenu(second);
+    assertEquals(GamePhase.GAME_OVER, second.getPhase());
+    assertTrue(isVisibleChain(find(app, "backToMenu", JButton.class)));
+    assertEquals("Winner: Ann", label("winner"));
+    assertEquals(
+        java.util.List.of(new WinRecord("Ann", 2)),
+        winRecords.stored,
+        "each win is recorded once, so two wins by Ann make 2");
   }
 
   @Test
