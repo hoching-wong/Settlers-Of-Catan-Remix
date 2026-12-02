@@ -185,6 +185,65 @@ class StartMenuViewTest {
     assertEquals(StartMenuView.MAX_NAME_LENGTH, nameField(1).getColumns());
   }
 
+  // ---- long errors ----
+
+  private static final String LONG_ERROR =
+      "Player names must be different: \"WWWWWWWWWWWWWWWWWWWW\" is used twice.";
+
+  private void showError(String message) {
+    viewModel.setError(message);
+    flush();
+  }
+
+  private void layOut() {
+    view.setSize(1200, 800);
+    view.doLayout();
+  }
+
+  @Test
+  void longErrorDoesNotStretchTheButtonsOrFields() {
+    layOut();
+    final int buttonWidth = startButton().getWidth();
+    final int fieldWidth = nameField(1).getWidth();
+    final int formWidth = view.getPreferredSize().width;
+
+    showError(LONG_ERROR);
+    layOut();
+
+    assertTrue(errorLabel().getText().contains(LONG_ERROR), "the error is shown");
+    assertEquals(buttonWidth, startButton().getWidth());
+    assertEquals(buttonWidth, find(view, "rules", JButton.class).getWidth());
+    assertEquals(fieldWidth, nameField(1).getWidth());
+    assertEquals(formWidth, view.getPreferredSize().width);
+  }
+
+  @Test
+  void longErrorWrapsButStillShowsTheWholeMessage() {
+    showError("Player 2 needs a name.");
+    final int oneLineHeight = errorLabel().getPreferredSize().height;
+
+    showError(LONG_ERROR);
+
+    String text = errorLabel().getText();
+    assertTrue(text.startsWith("<html>"));
+    assertTrue(text.contains(LONG_ERROR));
+    assertTrue(errorLabel().getPreferredSize().height > oneLineHeight);
+  }
+
+  @Test
+  void shortErrorIsShownAsPlainText() {
+    showError("Player 2 needs a name.");
+    assertEquals("Player 2 needs a name.", errorLabel().getText());
+  }
+
+  @Test
+  void htmlInWrappedErrorIsShownAsText() {
+    showError(LONG_ERROR + " <b>Bold & big</b>");
+    String text = errorLabel().getText();
+    assertTrue(text.contains("&lt;b&gt;Bold &amp; big&lt;/b&gt;"));
+    assertFalse(text.contains("<b>"));
+  }
+
   @Test
   void theButtonIsDisabledWhileTheGameStartsAndComesBack() {
     List<Runnable> queued = new ArrayList<>();
