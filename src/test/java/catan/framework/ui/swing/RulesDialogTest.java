@@ -16,10 +16,12 @@ import catan.entity.Settlement;
 import catan.entity.StructureType;
 import catan.entity.Vertex;
 import catan.usecase.resourceshop.ResourceShopInteractor;
+import java.awt.BorderLayout;
 import java.awt.GraphicsEnvironment;
 import java.util.Locale;
 import java.util.stream.Collectors;
 import javax.swing.JButton;
+import javax.swing.JLabel;
 import javax.swing.JTextArea;
 import org.junit.jupiter.api.Test;
 
@@ -130,6 +132,21 @@ class RulesDialogTest {
     assertNotNull(text);
     assertEquals(RulesDialog.RULES, text.getText());
     assertFalse(text.isEditable());
+    dialog.dispose();
+  }
+
+  @Test
+  void showsGameRulesTitleAtTheTop() {
+    assumeFalse(GraphicsEnvironment.isHeadless());
+    RulesDialog dialog = new RulesDialog(null);
+
+    JLabel heading = find(dialog.getContentPane(), "rulesTitle", JLabel.class);
+    assertNotNull(heading);
+    assertEquals("Game Rules", heading.getText());
+    assertTrue(heading.getFont().isBold());
+    assertEquals(
+        BorderLayout.NORTH,
+        ((BorderLayout) dialog.getContentPane().getLayout()).getConstraints(heading));
     dialog.dispose();
   }
 

@@ -2,13 +2,16 @@ package catan.framework.ui.swing;
 
 import java.awt.BorderLayout;
 import java.awt.Dimension;
+import java.awt.Font;
 import java.awt.Window;
 import javax.swing.BorderFactory;
 import javax.swing.JButton;
 import javax.swing.JDialog;
+import javax.swing.JLabel;
 import javax.swing.JPanel;
 import javax.swing.JScrollPane;
 import javax.swing.JTextArea;
+import javax.swing.SwingConstants;
 
 /** A modal window that shows the game rules. Create one each time it is needed. */
 public class RulesDialog extends JDialog {
@@ -70,6 +73,12 @@ public class RulesDialog extends JDialog {
   public RulesDialog(Window owner) {
     super(owner, TITLE, ModalityType.APPLICATION_MODAL);
 
+    // The same heading style as the leaderboard.
+    JLabel heading = new JLabel(TITLE, SwingConstants.CENTER);
+    heading.setName("rulesTitle");
+    heading.setFont(heading.getFont().deriveFont(Font.BOLD, 18f));
+    heading.setBorder(BorderFactory.createEmptyBorder(16, 16, 8, 16));
+
     JTextArea text = new JTextArea(RULES);
     text.setName("rulesText");
     text.setEditable(false);
@@ -87,6 +96,7 @@ public class RulesDialog extends JDialog {
     buttons.add(close);
 
     setLayout(new BorderLayout());
+    add(heading, BorderLayout.NORTH);
     add(scroll, BorderLayout.CENTER);
     add(buttons, BorderLayout.SOUTH);
     setDefaultCloseOperation(DISPOSE_ON_CLOSE);
