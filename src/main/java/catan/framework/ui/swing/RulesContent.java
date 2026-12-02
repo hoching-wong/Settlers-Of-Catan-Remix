@@ -158,8 +158,9 @@ final class RulesContent {
                   Rule.resource("ORE"),
                   Rule.plain("The desert tile in the middle produces nothing."),
                   Rule.plain(
-                      "Each tile has a number from 2 to 12. When the two dice add up to that"
-                          + " number, the tile produces its resource."),
+                      "Each resource tile has a number from 2 to 12, excluding 7. The desert has"
+                          + " no number. When the two dice add up to a tile's number, the tile"
+                          + " produces its resource."),
                   Rule.plain(
                       "The numbers 6 and 8 are rolled most often, and 2 and 12 the least,"
                           + " so tiles with numbers close to 7 are the best ones to build next"

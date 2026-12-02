@@ -14,6 +14,7 @@ import catan.entity.LongestRoadCalculator;
 import catan.entity.Player;
 import catan.entity.ResourceType;
 import catan.entity.Settlement;
+import catan.entity.StandardPieces;
 import catan.entity.StructureType;
 import catan.entity.TerrainType;
 import catan.entity.Tile;
@@ -22,6 +23,7 @@ import catan.entity.WeatherData;
 import catan.usecase.resourceshop.ResourceShopInteractor;
 import java.awt.Dialog;
 import java.awt.GraphicsEnvironment;
+import java.util.List;
 import java.util.Locale;
 import java.util.concurrent.atomic.AtomicInteger;
 import java.util.concurrent.atomic.AtomicReference;
@@ -133,6 +135,19 @@ class RulesDialogTest {
     }
     assertEquals(null, Tile.resourceFor(TerrainType.DESERT));
     assertTrue(board.contains("The desert tile in the middle produces nothing."));
+  }
+
+  @Test
+  void numberTokensMatchTheStandardPieces() {
+    List<Integer> tokens = StandardPieces.tokenPool();
+    int lowest = tokens.stream().min(Integer::compare).orElseThrow();
+    int highest = tokens.stream().max(Integer::compare).orElseThrow();
+
+    assertFalse(tokens.contains(7), "no tile has a 7");
+    assertEquals(StandardPieces.resourceTerrainPool().size(), tokens.size(), "the desert has none");
+    assertRulesSay(
+        "Each resource tile has a number from " + lowest + " to " + highest + ", excluding 7.");
+    assertRulesSay("The desert has no number.");
   }
 
   @Test
