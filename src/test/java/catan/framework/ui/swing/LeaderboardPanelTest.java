@@ -11,6 +11,7 @@ import catan.interfaceadapter.viewmodel.LeaderboardViewModel;
 import java.util.List;
 import javax.swing.JLabel;
 import javax.swing.JTable;
+import javax.swing.SwingUtilities;
 import org.junit.jupiter.api.Test;
 
 /** Drives the real Swing components without showing a window. */
@@ -109,6 +110,16 @@ class LeaderboardPanelTest {
         new Thread(() -> viewModel.showRows(List.of(new LeaderboardRow(1, "Alice", 2))));
     worker.start();
     worker.join();
+    flush();
+
+    assertEquals(1, table().getRowCount());
+    assertEquals("Alice", table().getValueAt(0, 1));
+  }
+
+  @Test
+  void followsViewModelChangesMadeOnTheSwingThread() throws Exception {
+    SwingUtilities.invokeAndWait(
+        () -> viewModel.showRows(List.of(new LeaderboardRow(1, "Alice", 2))));
     flush();
 
     assertEquals(1, table().getRowCount());

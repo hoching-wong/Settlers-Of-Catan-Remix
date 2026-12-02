@@ -5,7 +5,7 @@ import java.util.List;
 /**
  * The rows of the leaderboard.
  *
- * @param rows the rows to show, best first. Empty when nothing has been recorded yet.
+ * @param rows the rows to show, the best first. Empty when nothing has been recorded yet.
  */
 public record LeaderboardOutputData(List<Row> rows) {
 
