@@ -20,12 +20,16 @@ import catan.entity.Tile;
 import catan.entity.Vertex;
 import catan.entity.WeatherData;
 import catan.usecase.resourceshop.ResourceShopInteractor;
+import java.awt.Dialog;
 import java.awt.GraphicsEnvironment;
 import java.util.Locale;
+import java.util.concurrent.atomic.AtomicInteger;
+import java.util.concurrent.atomic.AtomicReference;
 import java.util.stream.Collectors;
 import javax.swing.JButton;
 import javax.swing.JLabel;
 import javax.swing.JPanel;
+import javax.swing.JScrollPane;
 import javax.swing.SwingUtilities;
 import org.junit.jupiter.api.Test;
 
@@ -179,6 +183,36 @@ class RulesDialogTest {
     assertTrue(heading.getFont().isBold());
     assertEquals(0, SwingUtilities.convertPoint(heading, 0, 0, dialog.getContentPane()).y);
     dialog.dispose();
+  }
+
+  @Test
+  void opensScrolledToTheTop() throws Exception {
+    assumeFalse(GraphicsEnvironment.isHeadless());
+    // Built on the Swing thread, as the Rules button does: only there does a text area's caret
+    // follow its text, which is what used to scroll the window down.
+    AtomicReference<RulesDialog> created = new AtomicReference<>();
+    SwingUtilities.invokeAndWait(() -> created.set(new RulesDialog(null)));
+    RulesDialog dialog = created.get();
+    JScrollPane scroll = find(dialog.getContentPane(), "rulesScroll", JScrollPane.class);
+
+    try {
+      SwingUtilities.invokeAndWait(
+          () -> {
+            dialog.setModalityType(Dialog.ModalityType.MODELESS);
+            dialog.setVisible(true);
+          });
+      // The window takes a moment to appear on screen, which is when it used to scroll down.
+      for (int i = 0; i < 20; i++) {
+        Thread.sleep(50);
+        SwingUtilities.invokeAndWait(() -> {});
+      }
+
+      AtomicInteger top = new AtomicInteger(-1);
+      SwingUtilities.invokeAndWait(() -> top.set(scroll.getViewport().getViewPosition().y));
+      assertEquals(0, top.get(), "scrolled down");
+    } finally {
+      SwingUtilities.invokeAndWait(dialog::dispose);
+    }
   }
 
   @Test

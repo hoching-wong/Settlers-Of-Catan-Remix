@@ -19,6 +19,7 @@ import javax.swing.JTextArea;
 import javax.swing.Scrollable;
 import javax.swing.SwingConstants;
 import javax.swing.UIManager;
+import javax.swing.text.DefaultCaret;
 
 /**
  * Shows the game rules as a column of cards, in the same style as the game overview: one white card
@@ -243,7 +244,10 @@ final class RulesPanel extends JPanel {
    * selected.
    */
   private static JTextArea wrappedText(String text, int width) {
-    final JTextArea area = new JTextArea(text);
+    final JTextArea area = new JTextArea();
+    // Set before the text, so placing the text cursor never scrolls the window down on opening.
+    area.setCaret(new StillCaret());
+    area.setText(text);
     area.setName("rule-text");
     area.setFont(UIManager.getFont("Label.font").deriveFont(Font.PLAIN, 13f));
     area.setForeground(TEXT_COLOR);
@@ -260,6 +264,17 @@ final class RulesPanel extends JPanel {
     area.setPreferredSize(new Dimension(width, area.getPreferredSize().height));
 
     return area;
+  }
+
+  /**
+   * A text cursor that never scrolls to itself. The rules are only for reading, and the cursors of
+   * all the rules would otherwise scroll the window down to the last rule when it opens.
+   */
+  private static final class StillCaret extends DefaultCaret {
+    @Override
+    protected void adjustVisibility(Rectangle cursor) {
+      // Stays where it is.
+    }
   }
 
   /** Holds the cards. They always take the scroll pane's width, so nothing is cut off. */
