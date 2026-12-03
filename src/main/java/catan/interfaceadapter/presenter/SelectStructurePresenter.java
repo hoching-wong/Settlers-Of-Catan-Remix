@@ -9,8 +9,8 @@ import java.util.HashSet;
 import java.util.Locale;
 
 /**
- * Highlights where the chosen structure can go. With a Build menu, the menu is told to close when
- * a structure is chosen, and shows the error when it cannot be built.
+ * Highlights where the chosen structure can go. With a Build menu, the menu says where to place
+ * it, or shows why it cannot be built, instead of the board.
  */
 public class SelectStructurePresenter implements SelectStructureOutputBoundary {
   private final BoardViewModel viewModel;
@@ -37,13 +37,18 @@ public class SelectStructurePresenter implements SelectStructureOutputBoundary {
     BoardState state = viewModel.getState();
     state.select(outputData.structure(), outputData.locationKind(),
         new HashSet<>(outputData.validLocationIds()));
-    String what = outputData.structure().toLowerCase(Locale.ROOT);
-    String where = BoardState.EDGE.equals(outputData.locationKind()) ? "edge" : "corner";
-    state.setMessage(outputData.playerName() + ": click a highlighted " + where
-        + " to build a " + what + ".", false);
+    if (buildMenu == null) {
+      String what = outputData.structure().toLowerCase(Locale.ROOT);
+      String where = BoardState.EDGE.equals(outputData.locationKind()) ? "edge" : "corner";
+      state.setMessage(outputData.playerName() + ": click a highlighted " + where
+          + " to build a " + what + ".", false);
+    } else {
+      // The Build menu says where to place it.
+      state.setMessage("", false);
+    }
     viewModel.firePropertyChanged();
     if (buildMenu != null) {
-      buildMenu.setChosen(outputData.structure());
+      buildMenu.setBuilding(outputData.structure());
     }
   }
 
@@ -54,8 +59,10 @@ public class SelectStructurePresenter implements SelectStructureOutputBoundary {
     if (buildMenu == null) {
       state.setMessage(errorMessage, true);
     } else {
-      // The error shows in the Build menu, where the player chose the structure.
+      // The error shows in the Build menu, where the player chose the structure. Nothing is
+      // highlighted any more, so nothing is being placed.
       state.setMessage("", false);
+      buildMenu.stopBuilding();
       buildMenu.setError(errorMessage);
     }
     viewModel.firePropertyChanged();

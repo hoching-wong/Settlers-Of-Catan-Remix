@@ -7,21 +7,19 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
-import static org.junit.jupiter.api.Assumptions.assumeFalse;
 
 import catan.entity.StructureType;
 import catan.interfaceadapter.controller.SelectStructureController;
 import catan.interfaceadapter.viewmodel.BuildMenuViewModel;
 import catan.usecase.selectstructure.SelectStructureInputData;
+import java.awt.Color;
 import java.awt.Component;
 import java.awt.Container;
-import java.awt.GraphicsEnvironment;
 import java.awt.Point;
 import java.awt.image.BufferedImage;
 import java.util.ArrayList;
 import java.util.List;
 import javax.swing.JButton;
-import javax.swing.JFrame;
 import javax.swing.JLabel;
 import javax.swing.JPanel;
 import javax.swing.SwingUtilities;
@@ -132,7 +130,66 @@ class BuildMenuPanelTest {
     JLabel message = message();
     assertEquals("Roll the dice before building.", message.getText());
     assertEquals(JLabel.CENTER, message.getHorizontalAlignment());
+    assertEquals(new Color(0xB00020), message.getForeground(), "red");
     assertTrue(onPanel(message).y > onPanel(find(panel, "build-City", JButton.class)).y);
+  }
+
+  @Test
+  void whilePlacingTheBottomSaysWhereToPlaceIt() {
+    viewModel.setBuilding("ROAD");
+    flush();
+
+    assertEquals("Place the road on the valid highlighted locations.", message().getText());
+    assertFalse(new Color(0xB00020).equals(message().getForeground()), "not an error");
+  }
+
+  @Test
+  void whilePlacingTheOtherBuildButtonsAreRefused() {
+    viewModel.setBuilding("ROAD");
+
+    find(panel, "build-City", JButton.class).doClick();
+    find(panel, "build-Road", JButton.class).doClick();
+    flush();
+
+    assertTrue(chosen.isEmpty(), "nothing else is asked for");
+    assertEquals(
+        "Can not perform such action. Place the road on the valid highlighted locations.",
+        message().getText());
+  }
+
+  @Test
+  void otherActionsAreAllowedOnlyWhenNothingIsBeingPlaced() {
+    assertTrue(panel.allowOtherAction());
+    assertEquals(" ", message().getText());
+
+    viewModel.setBuilding("SETTLEMENT");
+    flush();
+
+    assertFalse(panel.allowOtherAction());
+    flush();
+    assertEquals(
+        "Can not perform such action. Place the settlement on the valid highlighted locations.",
+        message().getText());
+  }
+
+  @Test
+  void cancelGoesBackToNormalAndClearsTheBoard() {
+    viewModel.setBuilding("CITY");
+
+    panel.cancelBuilding();
+    flush();
+
+    assertEquals(1, cancels);
+    assertFalse(viewModel.isBuilding());
+    assertEquals(" ", message().getText());
+    assertTrue(panel.allowOtherAction());
+  }
+
+  @Test
+  void cancelDoesNothingWhenNothingIsBeingPlaced() {
+    panel.cancelBuilding();
+
+    assertEquals(0, cancels);
   }
 
   @Test
@@ -160,31 +217,6 @@ class BuildMenuPanelTest {
     flush();
 
     assertEquals(" ", message().getText());
-  }
-
-  @Test
-  void cancelLeavesBuildMode() {
-    panel.cancelBuilding();
-
-    assertEquals(1, cancels);
-  }
-
-  @Test
-  void choosingAStructureClosesTheWindowSoThePlayerCanClickTheBoard() {
-    assumeFalse(GraphicsEnvironment.isHeadless());
-    JFrame frame = new JFrame();
-    try {
-      frame.add(panel);
-      frame.pack();
-      assertTrue(frame.isDisplayable());
-
-      viewModel.setChosen("ROAD");
-      flush();
-
-      assertFalse(frame.isDisplayable());
-    } finally {
-      frame.dispose();
-    }
   }
 
   @Test

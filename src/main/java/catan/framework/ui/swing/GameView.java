@@ -13,6 +13,7 @@ import java.awt.Window;
 import java.beans.PropertyChangeEvent;
 import java.beans.PropertyChangeListener;
 import java.util.Objects;
+import java.util.function.BooleanSupplier;
 import java.util.function.Consumer;
 import javax.swing.BorderFactory;
 import javax.swing.BoxLayout;
@@ -35,6 +36,7 @@ public class GameView extends JPanel implements PropertyChangeListener {
   private final LongestRoadPanel longestRoadPanel;
   private Consumer<Window> resourceShopOpener;
   private Consumer<Window> buildMenuOpener;
+  private BooleanSupplier actionGuard = () -> true;
 
   private final JLabel turnLabel = new JLabel(" ");
   private final JLabel instructionLabel = new JLabel(" ");
@@ -87,7 +89,7 @@ public class GameView extends JPanel implements PropertyChangeListener {
     rollDiceButton.setName("rollDice");
     rollDiceButton.addActionListener(
         e -> {
-          if (rollDiceController != null) {
+          if (rollDiceController != null && actionGuard.getAsBoolean()) {
             rollDiceController.rollDice();
           }
         });
@@ -101,7 +103,12 @@ public class GameView extends JPanel implements PropertyChangeListener {
     shopButton.addActionListener(event -> openResourceShop());
 
     endTurnButton.setName("endTurn");
-    endTurnButton.addActionListener(e -> endTurnController.endTurn());
+    endTurnButton.addActionListener(
+        e -> {
+          if (actionGuard.getAsBoolean()) {
+            endTurnController.endTurn();
+          }
+        });
 
     JPanel header = new JPanel();
     header.setLayout(new BoxLayout(header, BoxLayout.Y_AXIS));
@@ -163,7 +170,17 @@ public class GameView extends JPanel implements PropertyChangeListener {
   }
 
   /**
-   * Connects the Build button to the Build menu.
+   * Sets what is asked before Roll Dice, Shop and End Turn do anything. While a building is being
+   * placed it says no, and those buttons do nothing.
+   *
+   * @param guard returns true if the action may go ahead
+   */
+  public void setActionGuard(BooleanSupplier guard) {
+    this.actionGuard = Objects.requireNonNull(guard, "guard");
+  }
+
+  /**
+   * Connects the Build button to the Build menu. Pressing Build again closes the menu.
    *
    * @param opener the callback that opens the Build menu over the game window
    */
@@ -181,7 +198,7 @@ public class GameView extends JPanel implements PropertyChangeListener {
 
   /** Opens the resource shop over the current game window. */
   private void openResourceShop() {
-    if (resourceShopOpener != null) {
+    if (resourceShopOpener != null && actionGuard.getAsBoolean()) {
       resourceShopOpener.accept(SwingUtilities.getWindowAncestor(this));
     }
   }

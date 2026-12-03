@@ -32,8 +32,9 @@ import javax.swing.SwingUtilities;
 /**
  * The Build menu: one row for each building, in the order Road, Settlement, City, with its cost in
  * the middle and a Build button on the right. Pressing Build asks for the spots that building can
- * go; once they are highlighted the menu's window closes so the player can click the board. If it
- * cannot be built, such as when the player cannot afford it, the reason shows at the bottom.
+ * go. Once they are highlighted the player is placing it: the bottom of the menu says where, and
+ * every other action is refused until it is placed or Cancel is pressed. If it cannot be built,
+ * such as when the player cannot afford it, the reason shows at the bottom instead.
  */
 public class BuildMenuPanel extends JPanel implements PropertyChangeListener {
 
@@ -49,6 +50,7 @@ public class BuildMenuPanel extends JPanel implements PropertyChangeListener {
   private static final Color BORDER_COLOR = new Color(0xE6DED0);
   private static final Color SEPARATOR_COLOR = new Color(0xDCD7CD);
   private static final Color ERROR_COLOR = new Color(0xB00020);
+  private static final Color INFO_COLOR = new Color(0x35536B);
 
   private static final int CELL_GAP = 16;
   private static final int CHIP_GAP = 6;
@@ -63,8 +65,8 @@ public class BuildMenuPanel extends JPanel implements PropertyChangeListener {
    * Creates the menu and listens to its view model.
    *
    * @param controller asks where the chosen building can go
-   * @param viewModel says when a building was chosen, or why it cannot be built
-   * @param cancelBuilding leaves build mode, for the Cancel button
+   * @param viewModel says what is being placed, or why it cannot be built
+   * @param cancelBuilding clears the highlights on the board, for Cancel
    */
   public BuildMenuPanel(
       SelectStructureController controller,
@@ -165,39 +167,64 @@ public class BuildMenuPanel extends JPanel implements PropertyChangeListener {
     JButton button = new JButton("Build");
     button.setName("build-" + building);
     button.setToolTipText("Build a " + building.toLowerCase(Locale.ROOT));
-    button.addActionListener(event -> controller.execute(building.toUpperCase(Locale.ROOT)));
+    button.addActionListener(event -> choose(building));
     return button;
   }
 
-  /** Clears the last error, so the menu opens without an old message. */
-  public void prepareForDisplay() {
-    viewModel.reset();
+  /** Asks where the building can go, unless something is already being placed. */
+  private void choose(String building) {
+    if (viewModel.isBuilding()) {
+      viewModel.showActionRefused();
+      return;
+    }
+    controller.execute(building.toUpperCase(Locale.ROOT));
   }
 
-  /** Leaves build mode: nothing stays highlighted on the board. */
+  /** Clears an old error, so the menu opens without it. */
+  public void prepareForDisplay() {
+    viewModel.clearMessage();
+  }
+
+  /**
+   * Stops placing: nothing stays highlighted on the board and the menu goes back to normal. The
+   * menu stays open. Does nothing when nothing is being placed.
+   */
   public void cancelBuilding() {
-    cancelBuilding.run();
+    if (viewModel.isBuilding()) {
+      cancelBuilding.run();
+      viewModel.stopBuilding();
+    }
+  }
+
+  /**
+   * Checks whether another game action, such as Roll Dice, may go ahead. While a building is being
+   * placed it may not, and the menu reminds the player to place it.
+   *
+   * @return true if the action may go ahead
+   */
+  public boolean allowOtherAction() {
+    if (viewModel.isBuilding()) {
+      viewModel.showActionRefused();
+      return false;
+    }
+    return true;
   }
 
   @Override
   public void propertyChange(PropertyChangeEvent event) {
-    SwingThread.run(
-        () -> {
-          if (BuildMenuViewModel.CHOSEN.equals(event.getPropertyName())) {
-            closeWindow();
-          } else {
-            refreshMessage();
-          }
-        });
+    SwingThread.run(this::refreshMessage);
   }
 
-  /** Shows the error, wrapping it onto more lines instead of widening the menu. */
+  /**
+   * Shows the message, red for an error, wrapping it onto more lines instead of widening the menu.
+   */
   private void refreshMessage() {
-    String error = viewModel.getErrorMessage();
-    if (error.isEmpty()) {
+    String message = viewModel.getMessage();
+    messageLabel.setForeground(viewModel.isError() ? ERROR_COLOR : INFO_COLOR);
+    if (message.isEmpty()) {
       messageLabel.setText(" ");
     } else {
-      UiStyle.setWrappedText(messageLabel, error, messageWidth());
+      UiStyle.setWrappedText(messageLabel, message, messageWidth());
     }
     fitOpenWindow();
   }
@@ -215,14 +242,6 @@ public class BuildMenuPanel extends JPanel implements PropertyChangeListener {
     Window window = SwingUtilities.getWindowAncestor(this);
     if (window != null && window.isShowing()) {
       window.pack();
-    }
-  }
-
-  /** A building was chosen and its spots are highlighted, so the player goes back to the board. */
-  private void closeWindow() {
-    Window window = SwingUtilities.getWindowAncestor(this);
-    if (window != null) {
-      window.dispose();
     }
   }
 

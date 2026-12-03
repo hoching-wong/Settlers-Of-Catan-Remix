@@ -107,22 +107,17 @@ class BoardPresentersTest {
   }
 
   @Test
-  void withABuildMenuAChosenStructureTellsTheMenu() {
+  void withABuildMenuAChosenStructureIsPlacedFromTheMenu() {
     BuildMenuViewModel menu = new BuildMenuViewModel();
-    List<String> chosen = new java.util.ArrayList<>();
-    menu.addPropertyChangeListener(
-        e -> {
-          if (BuildMenuViewModel.CHOSEN.equals(e.getPropertyName())) {
-            chosen.add((String) e.getNewValue());
-          }
-        });
 
     new SelectStructurePresenter(vm, menu)
         .prepareSuccessView(new SelectStructureOutputData("CITY", "VERTEX", List.of(7), "Ann"));
 
-    assertEquals(List.of("CITY"), chosen);
+    assertEquals("CITY", menu.getBuilding());
+    assertEquals("Place the city on the valid highlighted locations.", menu.getMessage());
     assertEquals("CITY", vm.getState().getSelectedStructure());
-    assertTrue(vm.getState().getMessage().contains("corner"));
+    assertEquals(java.util.Set.of(7), vm.getState().getHighlightedVertexIds());
+    assertEquals("", vm.getState().getMessage(), "the menu says where to place it");
   }
 
   @Test
@@ -133,10 +128,29 @@ class BoardPresentersTest {
 
     new SelectStructurePresenter(vm, menu).prepareFailView("You do not have enough resources.");
 
-    assertEquals("You do not have enough resources.", menu.getErrorMessage());
+    assertEquals("You do not have enough resources.", menu.getMessage());
+    assertTrue(menu.isError());
+    assertFalse(menu.isBuilding());
     assertEquals("", vm.getState().getMessage());
     assertFalse(vm.getState().isError());
     assertNull(vm.getState().getSelectedStructure());
+  }
+
+  @Test
+  void placingTheStructureTakesTheBuildMenuBackToNormal() {
+    BuildMenuViewModel menu = new BuildMenuViewModel();
+    menu.setBuilding("SETTLEMENT");
+    vm.getState().select("SETTLEMENT", BoardState.VERTEX, java.util.Set.of(1));
+    BuildPresenter p =
+        new BuildPresenter(vm, new LongestRoadPresenter(longestRoadViewModel), () -> {}, menu);
+
+    p.prepareFailView("nope");
+    assertTrue(menu.isBuilding(), "still placing after a rejected spot");
+
+    p.prepareSuccessView(new BuildOutputData(
+        "SETTLEMENT", 1, "Ann", 3, Map.of("ORE", 0), "", 0, false, "", snapshot));
+    assertFalse(menu.isBuilding());
+    assertEquals("", menu.getMessage());
   }
 
   @Test

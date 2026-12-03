@@ -581,6 +581,79 @@ class AppBuilderTest {
     assertNull(board().getSelectedStructure());
   }
 
+  /** Starts a game, finishes the setup and rolls, so the first player can build a road. */
+  private Player readyToBuildARoad() {
+    startNewGame("Toronto", "Ann", "Bob");
+    Game game = repository.get();
+    finishSetup(game);
+    click("rollDice");
+    Player ann = game.getCurrentPlayer();
+    ann.getResources().addResource(ResourceType.LUMBER, 1);
+    ann.getResources().addResource(ResourceType.BRICK, 1);
+    return ann;
+  }
+
+  private String buildMenuMessage() {
+    return find(buildMenu, "buildMessage", JLabel.class).getText();
+  }
+
+  @Test
+  void choosingARoadSaysWhereToPlaceItInTheBuildMenu() {
+    readyToBuildARoad();
+
+    build("Road");
+
+    assertEquals("Place the road on the valid highlighted locations.", buildMenuMessage());
+    assertFalse(board().getHighlightedEdgeIds().isEmpty());
+  }
+
+  @Test
+  void whilePlacingRollDiceShopAndEndTurnAreRefused() {
+    Player ann = readyToBuildARoad();
+    build("Road");
+    final String refused =
+        "Can not perform such action. Place the road on the valid highlighted locations.";
+
+    click("endTurn");
+    assertEquals(ann, repository.get().getCurrentPlayer(), "the turn did not end");
+    assertEquals(refused, buildMenuMessage());
+
+    click("rollDice");
+    assertEquals(refused, buildMenuMessage());
+
+    click("resourceShop");
+    assertEquals(refused, buildMenuMessage());
+    assertEquals("ROAD", board().getSelectedStructure(), "still placing the road");
+  }
+
+  @Test
+  void cancelGoesBackToNormalWithTheMenuStillThere() {
+    Player ann = readyToBuildARoad();
+    build("Road");
+
+    buildMenu.cancelBuilding();
+    flush();
+
+    assertNull(board().getSelectedStructure());
+    assertTrue(board().getHighlightedEdgeIds().isEmpty());
+    assertEquals(" ", buildMenuMessage());
+    click("endTurn");
+    assertNotSame(ann, repository.get().getCurrentPlayer(), "End Turn works again");
+  }
+
+  @Test
+  void placingTheRoadGoesBackToNormal() {
+    readyToBuildARoad();
+    build("Road");
+
+    clickEdge(board().getHighlightedEdgeIds().iterator().next());
+
+    assertEquals(" ", buildMenuMessage());
+    assertNull(board().getSelectedStructure());
+    click("endTurn");
+    assertEquals("Current turn: Bob", label("turn"));
+  }
+
   @Test
   void theBoardViewModelIsOnlyAvailableOnceBuilt() {
     AppBuilder fresh =

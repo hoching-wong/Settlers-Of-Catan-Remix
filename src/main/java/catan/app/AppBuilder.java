@@ -114,8 +114,7 @@ public class AppBuilder {
       (window, panel) -> new LeaderboardDialog(window, panel).open();
   private BiConsumer<Window, ResourceShopPanel> resourceShopOpener =
       (window, panel) -> new ResourceShopDialog(window, panel).open();
-  private BiConsumer<Window, BuildMenuPanel> buildMenuOpener =
-      (window, panel) -> new BuildMenuDialog(window, panel).open();
+  private BiConsumer<Window, BuildMenuPanel> buildMenuOpener = BuildMenuDialog::toggle;
   private BiConsumer<Window, GameSetupPanel> gameSetupOpener =
       (window, panel) -> new GameSetupDialog(window, panel).open();
 
@@ -286,7 +285,11 @@ public class AppBuilder {
         new BuildController(
             new BuildInteractor(
                 gameRepository,
-                new BuildPresenter(boardViewModel, longestRoadPresenter, statusController::execute),
+                new BuildPresenter(
+                    boardViewModel,
+                    longestRoadPresenter,
+                    statusController::execute,
+                    buildMenuViewModel),
                 longestRoadInteractor,
                 new RecordWinInteractor(winRecordRepository, new RecordWinPresenter(logger))));
 
@@ -338,6 +341,15 @@ public class AppBuilder {
     gameView.setBoardComponent(boardView);
     gameView.setGameStatusPanel(statusPanel);
     gameView.setBuildMenuOpener(window -> buildMenuOpener.accept(window, buildMenuPanel));
+    // While a building is being placed, Roll Dice, Shop and End Turn are refused.
+    gameView.setActionGuard(buildMenuPanel::allowOtherAction);
+    // The Build menu does not block the game window, so it is closed when the game ends.
+    viewManager.addPropertyChangeListener(
+        event -> {
+          if (viewManager.getActiveScreen() != Screen.GAME) {
+            BuildMenuDialog.close(buildMenuPanel);
+          }
+        });
     gameView.setResourceShopOpener(window -> resourceShopOpener.accept(window, resourceShopPanel));
 
     GameOverView gameOverView = new GameOverView(gameOver, restartGame);

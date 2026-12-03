@@ -171,7 +171,7 @@ Preconditions:
 Main path:
 1. The player clicks Build under the board and presses Build next to Road, Settlement or City in the Build menu, which shows each one's resource cost
 2. The system checks that the game is in progress, the player has rolled the dice, and the player has enough resources
-3. The system highlights every valid location: edges for a road, corners for a settlement, and the player's own settlements for a city
+3. The system highlights every valid location: edges for a road, corners for a settlement, and the player's own settlements for a city. The Build menu stays open and says "Place the road on the valid highlighted locations." (or settlement, or city)
 4. The player clicks a highlighted location
 5. The system checks whether the selected location is valid according to the game rules
 6. The system deducts the required resources from the player's inventory
@@ -182,7 +182,9 @@ Main path:
 Alternate path:
 2. If the player has not rolled the dice yet, the Build menu displays "Roll the dice before building." at the bottom and nothing is highlighted
 2. If the player does not have enough resources, the Build menu displays an error message with the structure's cost and the player cannot build
-4. If the player clicks Cancel in the Build menu, the system leaves build mode without building anything
+4. While the player is placing a structure, Roll Dice, Shop, End Turn and the other Build buttons do nothing, and the Build menu says "Can not perform such action. Place the road on the valid highlighted locations." (or settlement, or city)
+4. If the player clicks Cancel in the Build menu, the system leaves build mode without building anything and the Build menu stays open
+4. If the player closes the Build menu, with its X or by clicking Build under the board again, the system also leaves build mode
 5. If the selected location is invalid, the system displays an error message and allows the player to select another location
 5. If the player attempts to build a city without an existing settlement at the selected location, the system rejects the action
 
@@ -915,7 +917,7 @@ The program opens on the main menu, with **Play**, **Rules** and **Leaderboard**
 1. Click **Roll Dice** at the beginning of your turn
 2. Receive resources based on the dice result and the weather-based production bonus
 3. Click **Shop** to exchange resources if needed
-4. Build roads, settlements, or cities if you have sufficient resources: click **Build** under the board, press **Build** next to **Road**, **Settlement** or **City**, then click one of the highlighted locations. To stop building, open the Build menu again and click **Cancel**
+4. Build roads, settlements, or cities if you have sufficient resources: click **Build** under the board, press **Build** next to **Road**, **Settlement** or **City**, then click one of the highlighted locations. The Build menu stays open and can be moved out of the way. Until the structure is placed, Roll Dice, Shop and End Turn do nothing. To stop placing it, click **Cancel** in the Build menu or close the menu
 5. View each player's victory points, resource inventory, the current player, the selected city, weather condition, and resource production bonus in the Game Overview panel
 6. View the current Longest Road holder, their road length, and the associated victory point bonus
 7. Click **End Turn** to pass the turn to the next player

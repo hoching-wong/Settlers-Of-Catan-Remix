@@ -1,58 +1,98 @@
 package catan.interfaceadapter.viewmodel;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
-import java.beans.PropertyChangeEvent;
 import java.util.ArrayList;
 import java.util.List;
 import org.junit.jupiter.api.Test;
 
 class BuildMenuViewModelTest {
   private final BuildMenuViewModel viewModel = new BuildMenuViewModel();
-  private final List<PropertyChangeEvent> events = new ArrayList<>();
+  private final List<String> events = new ArrayList<>();
 
   {
-    viewModel.addPropertyChangeListener(events::add);
+    viewModel.addPropertyChangeListener(event -> events.add(event.getPropertyName()));
   }
 
   @Test
-  void startsWithNoError() {
-    assertEquals("", viewModel.getErrorMessage());
+  void startsNeutralWithNoMessage() {
+    assertFalse(viewModel.isBuilding());
+    assertEquals("", viewModel.getBuilding());
+    assertEquals("", viewModel.getMessage());
+    assertFalse(viewModel.isError());
   }
 
   @Test
-  void anErrorIsKeptAndAnnounced() {
+  void placingAStructureSaysWhereToPlaceIt() {
+    viewModel.setBuilding("ROAD");
+
+    assertTrue(viewModel.isBuilding());
+    assertEquals("ROAD", viewModel.getBuilding());
+    assertEquals("Place the road on the valid highlighted locations.", viewModel.getMessage());
+    assertFalse(viewModel.isError());
+    assertEquals(List.of(BuildMenuViewModel.STATE), events);
+  }
+
+  @Test
+  void anotherActionWhilePlacingIsRefusedWithAReminder() {
+    viewModel.setBuilding("SETTLEMENT");
+
+    viewModel.showActionRefused();
+
+    assertEquals(
+        "Can not perform such action. Place the settlement on the valid highlighted locations.",
+        viewModel.getMessage());
+    assertTrue(viewModel.isError());
+    assertTrue(viewModel.isBuilding());
+  }
+
+  @Test
+  void nothingIsRefusedWhenNothingIsBeingPlaced() {
+    viewModel.showActionRefused();
+
+    assertEquals("", viewModel.getMessage());
+    assertTrue(events.isEmpty());
+  }
+
+  @Test
+  void anErrorKeepsWhatIsBeingPlaced() {
     viewModel.setError("Roll the dice before building.");
 
-    assertEquals("Roll the dice before building.", viewModel.getErrorMessage());
-    assertEquals(BuildMenuViewModel.ERROR, events.get(0).getPropertyName());
+    assertEquals("Roll the dice before building.", viewModel.getMessage());
+    assertTrue(viewModel.isError());
+    assertFalse(viewModel.isBuilding());
   }
 
   @Test
-  void aMissingErrorIsEmpty() {
+  void stoppingGoesBackToNeutral() {
+    viewModel.setBuilding("CITY");
+
+    viewModel.stopBuilding();
+
+    assertFalse(viewModel.isBuilding());
+    assertEquals("", viewModel.getMessage());
+    assertFalse(viewModel.isError());
+  }
+
+  @Test
+  void clearingTheMessageKeepsTheReminderWhilePlacing() {
+    viewModel.setError("Roll the dice before building.");
+    viewModel.clearMessage();
+    assertEquals("", viewModel.getMessage());
+
+    viewModel.setBuilding("ROAD");
+    viewModel.showActionRefused();
+    viewModel.clearMessage();
+    assertEquals("Place the road on the valid highlighted locations.", viewModel.getMessage());
+    assertFalse(viewModel.isError());
+  }
+
+  @Test
+  void aMissingMessageIsEmpty() {
     viewModel.setError(null);
 
-    assertEquals("", viewModel.getErrorMessage());
-  }
-
-  @Test
-  void choosingAStructureClearsTheErrorAndSaysWhichOne() {
-    viewModel.setError("Not enough resources.");
-
-    viewModel.setChosen("ROAD");
-
-    assertEquals("", viewModel.getErrorMessage());
-    assertEquals(BuildMenuViewModel.CHOSEN, events.get(1).getPropertyName());
-    assertEquals("ROAD", events.get(1).getNewValue());
-  }
-
-  @Test
-  void resetClearsTheError() {
-    viewModel.setError("Not enough resources.");
-
-    viewModel.reset();
-
-    assertEquals("", viewModel.getErrorMessage());
-    assertEquals(BuildMenuViewModel.RESET, events.get(1).getPropertyName());
+    assertEquals("", viewModel.getMessage());
   }
 }
