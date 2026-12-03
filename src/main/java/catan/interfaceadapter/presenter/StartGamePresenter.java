@@ -63,8 +63,7 @@ public class StartGamePresenter implements StartGameOutputBoundary {
     String weatherText = weatherText(out);
     String bonusText = bonusText(out);
     startMenu.setGameStarted(out.playerNames(), out.cityName(), weatherText, bonusText);
-    game.startGame(out.playerNames(), out.playerNames().get(0), Text.PLACE_SETTLEMENT);
-    game.setWeather(weatherText, bonusText);
+    game.startGame(out.playerNames().get(0), Text.PLACE_SETTLEMENT);
     board.getState().clearSelection();
     board.getState().setSetupTarget(BoardState.VERTEX);
     board.firePropertyChanged();
