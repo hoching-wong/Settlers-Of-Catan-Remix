@@ -83,7 +83,7 @@ class StartMenuFlowTest {
     assertNotNull(repository.get());
     assertEquals(3, repository.get().getPlayers().size());
     assertEquals("Ann", game.getCurrentPlayerName());
-    assertEquals("Place a settlement", game.getInstruction());
+    assertEquals("Place your settlement", game.getInstruction());
     assertEquals("Weather in Toronto: Sunny", startMenu.getWeatherText());
     assertEquals("Bonus: Lumber x2", startMenu.getBonusText());
     assertEquals(" ", error());

@@ -14,6 +14,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import catan.interfaceadapter.controller.EndTurnController;
 import catan.interfaceadapter.controller.RollDiceController;
+import catan.interfaceadapter.viewmodel.ActionPart;
 import catan.interfaceadapter.viewmodel.GameStatusViewModel;
 import catan.interfaceadapter.viewmodel.GameViewModel;
 import catan.interfaceadapter.viewmodel.LongestRoadViewModel;
@@ -55,15 +56,15 @@ class GameViewTest {
 
   @Test
   void showsWhoseTurnItIsAndWhatToDo() {
-    viewModel.startGame("Ann", "Place a settlement");
+    viewModel.startGame("Ann", "Place your settlement");
     flush();
     assertEquals("Current turn: Ann", text("turn"));
-    assertEquals("Place a settlement", text("instruction"));
+    assertEquals("Place your settlement", text("instruction"));
   }
 
   @Test
   void thePlayersAndWeatherAreNotRepeatedAboveTheBoard() {
-    viewModel.startGame("Ann", "Place a settlement");
+    viewModel.startGame("Ann", "Place your settlement");
     flush();
 
     // The game overview on the right already shows them.
@@ -157,10 +158,295 @@ class GameViewTest {
     }
   }
 
+  /**
+   * Lays the view out again from scratch, as the screen would after an update. Off screen, Swing
+   * does not do this by itself, so every panel is told its size may have changed first.
+   */
+  private static void settle(Container container) {
+    for (int i = 0; i < 3; i++) {
+      flush();
+      forgetSizes(container);
+      layOut(container);
+    }
+  }
+
+  private static void forgetSizes(Container container) {
+    container.invalidate();
+    for (Component child : container.getComponents()) {
+      if (child instanceof Container inner) {
+        forgetSizes(inner);
+      }
+    }
+  }
+
+  /** The words of a header line after its bold heading. */
+  private static String afterHeading(Container line) {
+    StringBuilder text = new StringBuilder();
+    for (int i = 1; i < line.getComponentCount(); i++) {
+      text.append(((JLabel) line.getComponent(i)).getText());
+    }
+    return text.toString();
+  }
+
+  private static Rectangle boundsIn(Component part, Container root) {
+    return SwingUtilities.convertRectangle(part.getParent(), part.getBounds(), root);
+  }
+
+  @Test
+  void theHeaderHasTheTurnTheNextActionsAndThePreviousActionInThatOrder() {
+    viewModel.startGame("Ann", "Roll Dice");
+    viewModel.setPreviousAction(List.of(ActionPart.words("Bob ended their turn.")));
+    flush();
+    view.setSize(1100, 760);
+    layOut(view);
+
+    Container turn = find(view, "turnLine", Container.class);
+    Container next = find(view, "nextActions", Container.class);
+    Container previous = find(view, "previousAction", Container.class);
+
+    assertEquals("Current turn: Ann", text("turn"));
+    assertEquals("Next possible actions: ", ((JLabel) next.getComponent(0)).getText());
+    assertEquals("Roll Dice", afterHeading(next));
+    assertEquals("Previous action: ", ((JLabel) previous.getComponent(0)).getText());
+    assertEquals("Bob ended their turn.", afterHeading(previous));
+    assertTrue(turn.getY() < next.getY());
+    assertTrue(next.getY() < previous.getY());
+  }
+
+  @Test
+  void theHeadingsAreBoldAndTheirWordsAreNot() {
+    Container next = find(view, "nextActions", Container.class);
+
+    assertTrue(next.getComponent(0).getFont().isBold());
+    assertFalse(find(view, "instruction", JLabel.class).getFont().isBold());
+  }
+
+  @Test
+  void eachResourceInThePreviousActionHasItsSymbol() {
+    viewModel.setPreviousAction(
+        List.of(
+            ActionPart.words("Ann traded "),
+            ActionPart.resource("4 Ore", "ORE"),
+            ActionPart.words(" for "),
+            ActionPart.resource("1 Wool", "WOOL"),
+            ActionPart.words(".")));
+    flush();
+
+    Container previous = find(view, "previousAction", Container.class);
+    assertEquals("Ann traded 4 Ore for 1 Wool.", afterHeading(previous));
+    List<String> withSymbols = new ArrayList<>();
+    for (int i = 1; i < previous.getComponentCount(); i++) {
+      JLabel part = (JLabel) previous.getComponent(i);
+      if (part.getIcon() != null) {
+        assertInstanceOf(ResourceIcon.class, part.getIcon());
+        withSymbols.add(part.getText().trim());
+      }
+    }
+    assertEquals(List.of("4 Ore", "1 Wool"), withSymbols, "plain words have no symbol");
+  }
+
+  @Test
+  void eachPreviousActionReplacesTheLastOne() {
+    viewModel.setPreviousAction(
+        List.of(ActionPart.words("Ann rolled a 6."), ActionPart.words(" x")));
+    viewModel.setPreviousAction(List.of(ActionPart.words("Ann ended their turn.")));
+    flush();
+
+    assertEquals(
+        "Ann ended their turn.", afterHeading(find(view, "previousAction", Container.class)));
+  }
+
+  @Test
+  void aTwentyLetterNameShrinksTheHeaderInsteadOfReachingTheGameOverview() {
+    GameView gameView =
+        new GameView(
+            viewModel, new EndTurnController(endTurnClicks::add), new LongestRoadViewModel());
+    gameView.setGameStatusPanel(new JPanel());
+    String name = "W".repeat(20);
+    viewModel.startGame(name, "Build, Trade, End Turn");
+    viewModel.setPreviousAction(
+        List.of(
+            ActionPart.words(name + " rolled an 8."),
+            ActionPart.words(" " + name + " got "),
+            ActionPart.resource("2 Lumber", "LUMBER"),
+            ActionPart.words(" "),
+            ActionPart.resource("1 Ore", "ORE"),
+            ActionPart.words(".")));
+    flush();
+    gameView.setSize(820, 760);
+    layOut(gameView);
+    layOut(gameView);
+
+    Rectangle board = boundsIn(find(gameView, "boardColumn", JPanel.class), gameView);
+    JLabel turn = find(gameView, "turn", JLabel.class);
+    Rectangle turnArea = boundsIn(turn, gameView);
+    Container previous = find(gameView, "previousAction", Container.class);
+
+    assertTrue(turn.getFont().getSize2D() < 22f, "the name made the font smaller");
+    assertTrue(
+        turnArea.x + turnArea.width <= board.x + board.width,
+        "the turn stops where the board column does, before the game overview");
+    for (Component part : previous.getComponents()) {
+      Rectangle area = boundsIn(part, gameView);
+      assertTrue(area.x + area.width <= board.x + board.width, ((JLabel) part).getText());
+    }
+  }
+
+  @Test
+  void aLongPreviousActionWrapsBetweenWordsAtFullSize() {
+    GameView gameView =
+        new GameView(
+            viewModel, new EndTurnController(endTurnClicks::add), new LongestRoadViewModel());
+    gameView.setGameStatusPanel(new JPanel());
+    viewModel.startGame("Ann", "Build, Trade, End Turn");
+    viewModel.setPreviousAction(
+        List.of(
+            ActionPart.words("Ann rolled an 8. Bob got "),
+            ActionPart.resource("2 Lumber", "LUMBER"),
+            ActionPart.words(" "),
+            ActionPart.resource("1 Ore", "ORE"),
+            ActionPart.words(", Cat got "),
+            ActionPart.resource("1 Grain", "GRAIN"),
+            ActionPart.words(", Dan got "),
+            ActionPart.resource("3 Wool", "WOOL"),
+            ActionPart.words(".")));
+    flush();
+    gameView.setSize(760, 760);
+    layOut(gameView);
+    layOut(gameView);
+
+    Container previous = find(gameView, "previousAction", Container.class);
+    Rectangle board = boundsIn(find(gameView, "boardColumn", JPanel.class), gameView);
+    int firstRow = previous.getComponent(0).getY();
+    boolean wrapped = false;
+    for (Component part : previous.getComponents()) {
+      assertEquals(GameView.LINE_SIZE, part.getFont().getSize2D(), ((JLabel) part).getText());
+      Rectangle area = boundsIn(part, gameView);
+      assertTrue(area.x + area.width <= board.x + board.width, ((JLabel) part).getText());
+      wrapped |= part.getY() > firstRow;
+      assertFalse(((JLabel) part).getText().startsWith(" "), "no row starts with a space");
+    }
+    assertTrue(wrapped);
+  }
+
+  @Test
+  void whoGotWhatGoesOnTheLineUnderTheRoll() {
+    viewModel.setPreviousAction(
+        List.of(
+            ActionPart.words("Ann rolled an 8."),
+            ActionPart.lineBreak(),
+            ActionPart.words("Bob got "),
+            ActionPart.resource("2 Lumber", "LUMBER"),
+            ActionPart.words(".")));
+    flush();
+    view.setSize(1100, 760);
+    layOut(view);
+    layOut(view);
+
+    Container previous = find(view, "previousAction", Container.class);
+    assertEquals("Ann rolled an 8.Bob got 2 Lumber.", afterHeading(previous));
+    int rollRow = previous.getComponent(1).getY();
+    Component bob = previous.getComponent(5);
+    assertEquals("Bob ", ((JLabel) bob).getText());
+    assertTrue(bob.getY() > rollRow, "on the next line");
+    assertEquals(0, bob.getX(), "at the start of the line");
+  }
+
+  @Test
+  void theNextAndPreviousActionsAreSmallerThanTheTurn() {
+    assertTrue(GameView.LINE_SIZE < 16f);
+    assertEquals(
+        GameView.LINE_SIZE, find(view, "instruction", JLabel.class).getFont().getSize2D());
+    assertEquals(22f, find(view, "turn", JLabel.class).getFont().getSize2D());
+  }
+
+  @Test
+  void theBoardDoesNotMoveWhenTheHeaderSaysMore() {
+    GameView gameView =
+        new GameView(
+            viewModel, new EndTurnController(endTurnClicks::add), new LongestRoadViewModel());
+    gameView.setGameStatusPanel(new JPanel());
+    gameView.setSize(820, 760);
+    viewModel.startGame("Ann", "Place your settlement");
+    settle(gameView);
+    JPanel board = find(gameView, "boardColumn", JPanel.class);
+    Rectangle before = board.getBounds();
+
+    String name = "W".repeat(20);
+    viewModel.setTurn(name, "Place your road");
+    viewModel.setPreviousAction(
+        List.of(
+            ActionPart.words(name + " placed a settlement."),
+            ActionPart.lineBreak(),
+            ActionPart.words(name + " got "),
+            ActionPart.resource("1 Lumber", "LUMBER"),
+            ActionPart.words(" "),
+            ActionPart.resource("2 Grain", "GRAIN"),
+            ActionPart.words(" "),
+            ActionPart.resource("1 Ore", "ORE"),
+            ActionPart.words(".")));
+    settle(gameView);
+
+    assertEquals(before, board.getBounds());
+  }
+
+  @Test
+  void theLongestRollFitsAtFullSizeWithoutMovingTheBoard() {
+    for (int width : new int[] {1100, 820}) {
+      GameViewModel model = new GameViewModel();
+      GameView gameView =
+          new GameView(
+              model, new EndTurnController(endTurnClicks::add), new LongestRoadViewModel());
+      gameView.setGameStatusPanel(new JPanel());
+      gameView.setSize(width, 760);
+      String name = "m".repeat(19) + "x";
+      model.startGame(name, "Roll Dice");
+      settle(gameView);
+      Rectangle before = find(gameView, "boardColumn", JPanel.class).getBounds();
+
+      List<ActionPart> roll = new ArrayList<>();
+      roll.add(ActionPart.words(name + " rolled an 11."));
+      roll.add(ActionPart.lineBreak());
+      for (int player = 0; player < 4; player++) {
+        roll.add(ActionPart.words((player == 0 ? "" : ", ") + name + " got "));
+        roll.add(ActionPart.resource("8 Lumber", "LUMBER"));
+        roll.add(ActionPart.words(" "));
+        roll.add(ActionPart.resource("8 Grain", "GRAIN"));
+      }
+      roll.add(ActionPart.words("."));
+      model.setPreviousAction(roll);
+      settle(gameView);
+
+      Container previous = find(gameView, "previousAction", Container.class);
+      for (Component part : previous.getComponents()) {
+        String text = ((JLabel) part).getText();
+        assertEquals(GameView.LINE_SIZE, part.getFont().getSize2D(), width + ": " + text);
+        assertTrue(
+            part.getY() + part.getHeight() <= previous.getHeight(), width + ": " + text);
+      }
+      assertEquals(before, find(gameView, "boardColumn", JPanel.class).getBounds(), "at " + width);
+    }
+  }
+
+  @Test
+  void aShortNameKeepsTheFullSize() {
+    GameView gameView =
+        new GameView(
+            viewModel, new EndTurnController(endTurnClicks::add), new LongestRoadViewModel());
+    gameView.setGameStatusPanel(new JPanel());
+    viewModel.startGame("Ann", "Place your settlement");
+    flush();
+    gameView.setSize(1100, 760);
+    layOut(gameView);
+    layOut(gameView);
+
+    assertEquals(22f, find(gameView, "turn", JLabel.class).getFont().getSize2D());
+  }
+
   @Test
   void theTurnChangesWhenTheViewModelChanges() {
-    viewModel.startGame("Ann", "Roll the dice");
-    viewModel.setTurn("Bob", "Roll the dice");
+    viewModel.startGame("Ann", "Roll Dice");
+    viewModel.setTurn("Bob", "Roll Dice");
     flush();
     assertEquals("Current turn: Bob", text("turn"));
   }
@@ -370,7 +656,7 @@ class GameViewTest {
 
   @Test
   void updatesFromBackgroundThreadAreShown() throws InterruptedException {
-    Thread worker = new Thread(() -> viewModel.setTurn("Cat", "Roll the dice"));
+    Thread worker = new Thread(() -> viewModel.setTurn("Cat", "Roll Dice"));
     worker.start();
     worker.join();
     flush();
@@ -379,11 +665,13 @@ class GameViewTest {
 
   @Test
   void resettingClearsTheScreen() {
-    viewModel.startGame("Ann", "Roll the dice");
+    viewModel.startGame("Ann", "Roll Dice");
     viewModel.setMessage("m");
     viewModel.setError("e");
+    viewModel.setPreviousAction(List.of(ActionPart.words("Ann ended their turn.")));
     viewModel.reset();
     flush();
+    assertEquals("", afterHeading(find(view, "previousAction", Container.class)));
     for (String name :
         List.of("turn", "instruction", "message", "gameError")) {
       assertEquals(" ", text(name), name);

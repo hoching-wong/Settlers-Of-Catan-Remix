@@ -1,13 +1,37 @@
 package catan.interfaceadapter.presenter;
 
+import catan.interfaceadapter.viewmodel.ActionPart;
+
 /** The wording the player sees, kept in one place so the presenters agree. */
 final class Text {
-  static final String PLACE_SETTLEMENT = "Place a settlement";
-  static final String PLACE_ROAD = "Place a road next to your new settlement";
-  static final String ROLL_DICE = "Roll the dice";
-  static final String BUILD_OR_END_TURN = "Build or end your turn";
+  // What the player can do next, in the order the buttons appear under the board.
+  static final String PLACE_SETTLEMENT = "Place your settlement";
+  static final String PLACE_ROAD = "Place your road";
+  static final String ROLL_DICE = "Roll Dice";
+  static final String BUILD_TRADE_OR_END_TURN = "Build, Trade, End Turn";
 
   private Text() {}
+
+  /**
+   * A dice total with "a" or "an" in front, as it is said: "a 6", "an 8", "an 11".
+   *
+   * @param total the dice total, from 2 to 12
+   * @return the total with its article
+   */
+  static String withArticle(int total) {
+    return (total == 8 || total == 11 ? "an " : "a ") + total;
+  }
+
+  /**
+   * An amount of a resource, such as "2 Grain", with the resource's name for its icon.
+   *
+   * @param count how many
+   * @param resource the resource, such as "GRAIN"
+   * @return the part
+   */
+  static ActionPart amount(int count, String resource) {
+    return ActionPart.resource(count + " " + title(resource), resource);
+  }
 
   /** LUMBER becomes Lumber. */
   static String title(Enum<?> value) {

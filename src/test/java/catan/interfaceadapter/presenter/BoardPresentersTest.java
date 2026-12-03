@@ -7,11 +7,13 @@ import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import catan.entity.BoardFactory;
+import catan.interfaceadapter.viewmodel.ActionPart;
 import catan.interfaceadapter.viewmodel.BoardPoint;
 import catan.interfaceadapter.viewmodel.BoardState;
 import catan.interfaceadapter.viewmodel.BoardViewModel;
 import catan.interfaceadapter.viewmodel.BuildMenuViewModel;
 import catan.interfaceadapter.viewmodel.EdgeView;
+import catan.interfaceadapter.viewmodel.GameViewModel;
 import catan.interfaceadapter.viewmodel.LongestRoadViewModel;
 import catan.interfaceadapter.viewmodel.TileView;
 import catan.interfaceadapter.viewmodel.VertexView;
@@ -175,5 +177,31 @@ class BoardPresentersTest {
 
     assertEquals("Ann", longestRoadViewModel.getHolderName());
     assertEquals(5, longestRoadViewModel.getRoadLength());
+  }
+
+  @Test
+  void aBuildBecomesThePreviousAction() {
+    GameViewModel game = new GameViewModel();
+    BuildPresenter p =
+        new BuildPresenter(vm, new LongestRoadPresenter(longestRoadViewModel), () -> {}, game);
+
+    p.prepareSuccessView(new BuildOutputData(
+        "CITY", 1, "Ann", 10,
+        Map.of("ORE", 0), "Ann", 5,
+        false, "", snapshot));
+
+    assertEquals(List.of(ActionPart.words("Ann built a city.")), game.getPreviousAction());
+  }
+
+  @Test
+  void aRefusedBuildLeavesThePreviousActionAlone() {
+    GameViewModel game = new GameViewModel();
+    game.setPreviousAction(List.of(ActionPart.words("Ann rolled a 6.")));
+    BuildPresenter p =
+        new BuildPresenter(vm, new LongestRoadPresenter(longestRoadViewModel), () -> {}, game);
+
+    p.prepareFailView("You do not have enough resources.");
+
+    assertEquals(List.of(ActionPart.words("Ann rolled a 6.")), game.getPreviousAction());
   }
 }

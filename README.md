@@ -301,6 +301,7 @@ Main Path:
 4. The system indicates whose turn it is.
 5. The system displays the selected city, weather condition, and associated resource production bonus.
 6. The system updates the displayed information after initial placement, resource production, building structures, successful resource exchanges, or ending a turn.
+7. Above the board, the system shows three lines: **Current turn** (the player's name), **Next possible actions** (what the player can do now, in the order of the buttons, without checking their resources), and **Previous action** (the last thing that happened, such as "Ann rolled an 8.", "Ann built a road.", "Ann traded 4 Ore for 1 Wool." or "Ann ended their turn.", with a symbol beside each resource). After a roll, the line underneath says who received what, such as "Bob got 2 Lumber, Ann got 1 Grain."; only players who received something are named, and if nobody did, it says "No resources were distributed."
 
 Alternate Paths:
 - 5a. If weather information is unavailable or unclassified, the system indicates that the weather is unavailable and that no bonus applies.
@@ -308,7 +309,7 @@ Alternate Paths:
 
 Postconditions:
 - Players can view each player's victory points and resource inventory.
-- Players can identify whose turn it is.
+- Players can identify whose turn it is, what they can do next and what the last player did.
 - The selected city, weather condition, and resource production bonus are displayed.
 - The displayed information reflects the current game state.
 
@@ -919,7 +920,7 @@ The program opens on the main menu, with **Play**, **Rules** and **Leaderboard**
 2. Receive resources based on the dice result and the weather-based production bonus
 3. Click **Shop** to exchange resources if needed
 4. Build roads, settlements, or cities if you have sufficient resources: click **Build** under the board, press **Build** next to **Road**, **Settlement** or **City**, then click one of the highlighted locations. The Build menu stays open and can be moved out of the way. Until the structure is placed, Roll Dice, Shop and End Turn do nothing. To stop placing it, click **Cancel** in the Build menu or close the menu
-5. View each player's victory points, resource inventory, the current player, the selected city, weather condition, and resource production bonus in the Game Overview panel
+5. View each player's victory points, resource inventory, the current player, the selected city, weather condition, and resource production bonus in the Game Overview panel. The three lines above the board show whose turn it is, what they can do next and what the last player did. A long name makes the turn line's font smaller so it never runs into the Game Overview, and a long previous action wraps onto another line
 6. View the current Longest Road holder, their road length, and the associated victory point bonus
 7. Click **End Turn** to pass the turn to the next player. The Rolled Dice menu is cleared for the next player's roll
 8. The first player to reach 10 victory points wins the game

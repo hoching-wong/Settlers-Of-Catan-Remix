@@ -4,6 +4,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import catan.interfaceadapter.viewmodel.ActionPart;
 import catan.interfaceadapter.viewmodel.GameViewModel;
 import catan.interfaceadapter.viewmodel.RolledDiceViewModel;
 import catan.usecase.rolldice.RollDiceOutputData;
@@ -26,6 +27,15 @@ class RollDicePresenterTest {
     return new RollDiceOutputData(player, dieOne, dieTwo, dieOne + dieTwo, gains);
   }
 
+  /** The previous action as text, with a line break written as a new line. */
+  private String previousAction() {
+    StringBuilder line = new StringBuilder();
+    for (ActionPart part : game.getPreviousAction()) {
+      line.append(part.text());
+    }
+    return line.toString();
+  }
+
   // ---- a roll ----
 
   @Test
@@ -34,11 +44,42 @@ class RollDicePresenterTest {
     gains.put("Bob", Map.of("LUMBER", 2));
     gains.put("Ann", Map.of("GRAIN", 1));
 
-    presenter.presentRolled(rolled("Ann", 3, 5, gains));
+    presenter.presentRolled(rolled("Ann", 3, 4, gains));
 
     assertEquals("Ann", game.getCurrentPlayerName());
-    assertEquals("Build or end your turn", game.getInstruction());
-    assertEquals("Ann rolled 3 + 5 = 8. Bob +2 Lumber, Ann +1 Grain.", game.getMessage());
+    assertEquals("Build, Trade, End Turn", game.getInstruction());
+    assertEquals("Ann rolled a 7.\nBob got 2 Lumber, Ann got 1 Grain.", previousAction());
+  }
+
+  @Test
+  void theRollIsNotRepeatedUnderTheBoard() {
+    game.setMessage("Bob ended their turn.");
+
+    presenter.presentRolled(rolled("Ann", 3, 4, Map.of()));
+
+    assertEquals("", game.getMessage());
+  }
+
+  @Test
+  void eachAmountCarriesItsResourceSoTheViewCanDrawItsSymbol() {
+    Map<String, Integer> bobsGains = new LinkedHashMap<>();
+    bobsGains.put("LUMBER", 2);
+    bobsGains.put("ORE", 1);
+    Map<String, Map<String, Integer>> gains = new LinkedHashMap<>();
+    gains.put("Bob", bobsGains);
+
+    presenter.presentRolled(rolled("Ann", 4, 5, gains));
+
+    assertEquals(
+        List.of(
+            ActionPart.words("Ann rolled a 9."),
+            ActionPart.lineBreak(),
+            ActionPart.words("Bob got "),
+            ActionPart.resource("2 Lumber", "LUMBER"),
+            ActionPart.words(" "),
+            ActionPart.resource("1 Ore", "ORE"),
+            ActionPart.words(".")),
+        game.getPreviousAction());
   }
 
   @Test
@@ -52,22 +93,24 @@ class RollDicePresenterTest {
 
     presenter.presentRolled(rolled("Ann", 4, 4, gains));
 
-    assertEquals("Ann rolled 4 + 4 = 8. Bob +2 Lumber +1 Ore, Ann +1 Grain.", game.getMessage());
+    assertEquals("Ann rolled an 8.\nBob got 2 Lumber 1 Ore, Ann got 1 Grain.", previousAction());
   }
 
   @Test
-  void sevenSaysNothingIsProduced() {
-    presenter.presentRolled(rolled("Ann", 6, 1, Map.of()));
+  void elevenAndEightTakeAn() {
+    presenter.presentRolled(rolled("Ann", 5, 6, Map.of()));
+    assertEquals("Ann rolled an 11.\nNo resources were distributed.", previousAction());
 
-    assertEquals("Ann rolled 7. No resources are produced.", game.getMessage());
-    assertEquals("Build or end your turn", game.getInstruction());
+    presenter.presentRolled(rolled("Ann", 1, 1, Map.of()));
+    assertEquals("Ann rolled a 2.\nNo resources were distributed.", previousAction());
   }
 
   @Test
   void whenNobodyReceivesAnythingItSaysSo() {
     presenter.presentRolled(rolled("Ann", 4, 2, Map.of()));
 
-    assertEquals("Ann rolled 4 + 2 = 6. No one received resources.", game.getMessage());
+    assertEquals("Ann rolled a 6.\nNo resources were distributed.", previousAction());
+    assertEquals("Build, Trade, End Turn", game.getInstruction());
   }
 
   @Test
@@ -79,14 +122,14 @@ class RollDicePresenterTest {
   }
 
   @Test
-  void rollTellsTheViewTheTurnAndTheMessageChanged() {
+  void rollTellsTheViewTheTurnAndThePreviousActionChanged() {
     List<String> events = new ArrayList<>();
     game.addPropertyChangeListener(event -> events.add(event.getPropertyName()));
 
     presenter.presentRolled(rolled("Ann", 4, 2, Map.of()));
 
     assertTrue(events.contains(GameViewModel.TURN));
-    assertTrue(events.contains(GameViewModel.MESSAGE));
+    assertTrue(events.contains(GameViewModel.PREVIOUS_ACTION));
   }
 
   @Test
@@ -103,14 +146,14 @@ class RollDicePresenterTest {
 
   @Test
   void refusalShowsTheReasonAndChangesNothingElse() {
-    game.setTurn("Ann", "Roll the dice");
+    game.setTurn("Ann", "Roll Dice");
     game.setMessage("Bob ended their turn.");
 
     presenter.presentError("You have already rolled this turn.");
 
     assertEquals("You have already rolled this turn.", game.getErrorMessage());
     assertEquals("Ann", game.getCurrentPlayerName());
-    assertEquals("Roll the dice", game.getInstruction());
+    assertEquals("Roll Dice", game.getInstruction());
     assertEquals("Bob ended their turn.", game.getMessage());
   }
 
@@ -161,7 +204,7 @@ class RollDicePresenterTest {
         .presentRolled(rolled("Ann", 4, 2, Map.of()));
 
     assertEquals("", game.getMessage());
-    assertEquals("Build or end your turn", game.getInstruction());
+    assertEquals("Build, Trade, End Turn", game.getInstruction());
   }
 
   @Test

@@ -71,7 +71,7 @@ class StartGamePresenterTest {
     assertEquals("", startMenu.getErrorMessage());
 
     assertEquals("Ann", game.getCurrentPlayerName());
-    assertEquals("Place a settlement", game.getInstruction());
+    assertEquals("Place your settlement", game.getInstruction());
     assertEquals(Screen.GAME, viewManager.getActiveScreen());
   }
 

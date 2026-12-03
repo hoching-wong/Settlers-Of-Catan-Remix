@@ -1,10 +1,13 @@
 package catan.interfaceadapter.viewmodel;
 
+import java.util.List;
+
 /** What the game screen shows about the current turn. */
 public class GameViewModel extends ViewModel {
   public static final String TURN = "turn";
   public static final String MESSAGE = "message";
   public static final String ERROR = "error";
+  public static final String PREVIOUS_ACTION = "previousAction";
 
   /** The error shown when a button is used before the starting placements are finished. */
   public static final String SETUP_NOT_FINISHED =
@@ -14,6 +17,7 @@ public class GameViewModel extends ViewModel {
   private String instruction = "";
   private String message = "";
   private String errorMessage = "";
+  private List<ActionPart> previousAction = List.of();
   private boolean placingStartingPieces;
 
   /** The player whose turn it is, for the "Current turn" label. */
@@ -21,7 +25,7 @@ public class GameViewModel extends ViewModel {
     return currentPlayerName;
   }
 
-  /** What the current player should do next, for example "Place a settlement". */
+  /** What the current player can do next, for example "Build, Trade, End Turn". */
   public String getInstruction() {
     return instruction;
   }
@@ -37,6 +41,28 @@ public class GameViewModel extends ViewModel {
   }
 
   /**
+   * What the last player did, in pieces, for example "Ann rolled an 8." and then "Ann got" and an
+   * amount of a resource.
+   *
+   * @return the pieces, or an empty list before anything has happened
+   */
+  public List<ActionPart> getPreviousAction() {
+    return previousAction;
+  }
+
+  /**
+   * Sets what the last player did.
+   *
+   * @param parts the pieces, in order
+   */
+  public void setPreviousAction(List<ActionPart> parts) {
+    this.previousAction = List.copyOf(parts);
+    firePropertyChanged(PREVIOUS_ACTION, this.previousAction);
+  }
+
+  /**
+   * A new game has begun: clears the old message, error and previous action, and shows the first
+   * turn.
    * Returns true while the players are placing their starting settlements and roads. The buttons
    * under the board do nothing until they are finished.
    */
@@ -77,6 +103,8 @@ public class GameViewModel extends ViewModel {
     this.placingStartingPieces = true;
     this.message = "";
     this.errorMessage = "";
+    this.previousAction = List.of();
+    firePropertyChanged(PREVIOUS_ACTION, this.previousAction);
     setTurn(firstPlayerName, instruction);
   }
 
@@ -106,9 +134,11 @@ public class GameViewModel extends ViewModel {
     instruction = "";
     message = "";
     errorMessage = "";
+    previousAction = List.of();
     placingStartingPieces = false;
     firePropertyChanged(TURN, currentPlayerName);
     firePropertyChanged(MESSAGE, message);
     firePropertyChanged(ERROR, errorMessage);
+    firePropertyChanged(PREVIOUS_ACTION, previousAction);
   }
 }

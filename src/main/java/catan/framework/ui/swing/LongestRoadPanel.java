@@ -41,6 +41,12 @@ public class LongestRoadPanel extends JPanel implements PropertyChangeListener {
   private static final String NO_BONUS_TEXT = "0 VP";
   private static final String BONUS_TEXT = "+2 VP";
 
+  /**
+   * The size of the holder's name. Small enough that a 20-character name takes no more room than
+   * the same name on a player card, so the game overview never has to grow wider for it.
+   */
+  static final float HOLDER_SIZE = 15f;
+
   private final JLabel holderLabel = new JLabel();
   private final JLabel lengthLabel = new JLabel();
   private final JLabel bonusLabel = new JLabel();
@@ -143,7 +149,7 @@ public class LongestRoadPanel extends JPanel implements PropertyChangeListener {
     JLabel holderTitle = new JLabel("Holder");
 
     UiStyle.styleLabel(holderTitle, HEADING_COLOR, Font.BOLD, 13f);
-    UiStyle.styleLabel(holderLabel, TEXT_COLOR, Font.BOLD, 20f);
+    UiStyle.styleLabel(holderLabel, TEXT_COLOR, Font.BOLD, HOLDER_SIZE);
 
     holderLabel.setName("longest-road-holder");
 

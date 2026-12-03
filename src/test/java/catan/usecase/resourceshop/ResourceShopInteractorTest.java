@@ -165,10 +165,11 @@ class ResourceShopInteractorTest {
 
     ResourceShopOutputData outputData = presenter.successes.getFirst();
 
+    assertEquals(game.getCurrentPlayer().getName(), outputData.playerName());
     assertEquals("BRICK", outputData.offeredResource());
     assertEquals("LUMBER", outputData.requestedResource());
-    assertEquals(4, outputData.offeredAmount());
-    assertEquals(1, outputData.requestedAmount());
+    assertEquals(ResourceShopInteractor.OFFERED_AMOUNT, outputData.offeredAmount());
+    assertEquals(ResourceShopInteractor.REQUESTED_AMOUNT, outputData.requestedAmount());
 
     assertSame(game, repository.get());
     assertEquals(saveCount + 1, repository.saveCount);

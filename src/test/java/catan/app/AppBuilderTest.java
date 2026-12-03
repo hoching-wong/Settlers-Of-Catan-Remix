@@ -75,6 +75,16 @@ class AppBuilderTest {
     return find(app, name, JLabel.class).getText();
   }
 
+  /** The words after "Previous action: " at the top of the game screen. */
+  private String previousAction() {
+    Container line = find(app, "previousAction", Container.class);
+    StringBuilder text = new StringBuilder();
+    for (int i = 1; i < line.getComponentCount(); i++) {
+      text.append(((JLabel) line.getComponent(i)).getText());
+    }
+    return text.toString();
+  }
+
   private static int totalResources(Game game) {
     return game.getPlayers().stream().mapToInt(p -> p.getResources().getTotalResources()).sum();
   }
@@ -247,7 +257,7 @@ class AppBuilderTest {
     assertFalse(isVisibleChain(find(app, "play", JButton.class)));
     assertTrue(isVisibleChain(find(app, "endTurn", JButton.class)));
     assertEquals("Current turn: Ann", label("turn"));
-    assertEquals("Place a settlement", label("instruction"));
+    assertEquals("Place your settlement", label("instruction"));
     assertNull(find(app, "players", JLabel.class), "the game overview lists the players");
     assertNotNull(repository.get());
   }
@@ -334,7 +344,7 @@ class AppBuilderTest {
   void endTurnBeforeRollingShowsTheRefusalOnTheGameScreen() {
     startNewGame("Toronto", "Ann", "Bob");
     finishSetup(repository.get());
-    assertEquals("Roll the dice", label("instruction"));
+    assertEquals("Roll Dice", label("instruction"));
 
     click("endTurn");
     assertEquals("Roll the dice before ending your turn.", label("gameError"));
@@ -350,7 +360,7 @@ class AppBuilderTest {
     click("rollDice");
     click("endTurn");
     assertEquals("Current turn: Bob", label("turn"));
-    assertEquals("Ann ended their turn.", label("message"));
+    assertEquals("Ann ended their turn.", previousAction());
   }
 
   // ---- rolling the dice ----
@@ -362,9 +372,10 @@ class AppBuilderTest {
 
     click("rollDice");
 
+    assertTrue(previousAction().startsWith("Ann rolled a"), previousAction());
+    assertEquals("Build, Trade, End Turn", label("instruction"));
     assertEquals(" ", label("message"), "the Rolled Dice menu shows the roll instead");
     assertTrue(rolledDice.hasRoll());
-    assertEquals("Build or end your turn", label("instruction"));
     assertEquals(" ", label("gameError"));
     assertTrue(repository.get().hasRolled());
   }
@@ -504,7 +515,7 @@ class AppBuilderTest {
     assertEquals("Ann", spot.getBuilding().getOwner().getName());
     assertEquals("SETTLEMENT", board().getVertices().get(spot.getId()).building());
     assertEquals(BoardState.EDGE, board().getSetupTarget());
-    assertEquals("Place a road next to your new settlement", label("instruction"));
+    assertEquals("Place your road", label("instruction"));
 
     Edge road = freeEdgeNextToLastSettlement(game);
     clickEdge(road.getId());
@@ -521,7 +532,7 @@ class AppBuilderTest {
     clickEdge(0);
     assertTrue(game.getBoard().getEdges().stream().noneMatch(Edge::isOccupied));
     assertTrue(game.getBoard().getVertices().stream().noneMatch(Vertex::isOccupied));
-    assertEquals("Place a settlement", label("instruction"));
+    assertEquals("Place your settlement", label("instruction"));
   }
 
   @Test
@@ -545,7 +556,7 @@ class AppBuilderTest {
       clickVertex(firstValidSpot(game).getId());
       clickEdge(freeEdgeNextToLastSettlement(game).getId());
     }
-    assertEquals("Roll the dice", label("instruction"));
+    assertEquals("Roll Dice", label("instruction"));
     assertEquals("Current turn: Ann", label("turn"));
     assertNull(board().getSetupTarget(), "clicks belong to the build menu now");
     long drawnSettlements =
@@ -619,7 +630,7 @@ class AppBuilderTest {
     assertEquals(0, shopsOpened, "the shop did not open");
     assertNull(rolledDice, "the dice were not rolled");
     assertEquals("Current turn: Ann", label("turn"));
-    assertEquals("Place a settlement", label("instruction"));
+    assertEquals("Place your settlement", label("instruction"));
   }
 
   @Test

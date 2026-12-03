@@ -246,6 +246,19 @@ class GameStatusPanelTest {
   }
 
   @Test
+  void aTwentyCharacterLongestRoadHolderNeedsNoMoreRoomThanThePlayerCards() throws Exception {
+    SwingUtilities.invokeAndWait(() -> {
+      status.setStatus(List.of(alice, longName), "Alice", "", "");
+      final int cardsOnly = panel.getPreferredSize().width;
+
+      panel.setLongestRoadPanel(new LongestRoadPanel(new LongestRoadViewModel()));
+
+      // The overview is as wide as the cards make it, so it does not jump wider later on.
+      assertEquals(cardsOnly, panel.getPreferredSize().width);
+    });
+  }
+
+  @Test
   void cardsStayInsideThePanelWhenItIsNarrowerThanItWants() throws Exception {
     SwingUtilities.invokeAndWait(() -> {
       status.setStatus(List.of(alice, longName), longName.playerName(), "", "");
