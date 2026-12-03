@@ -235,7 +235,8 @@ public class RolledDicePanel extends JPanel implements PropertyChangeListener {
   /** The window is sized when it opens, so it is resized when the rows change. */
   private void fitOpenWindow() {
     Window window = SwingUtilities.getWindowAncestor(this);
-    if (window != null && window.isShowing()) {
+    // A window that has not been closed is resized, whether or not it is on screen yet.
+    if (window != null && window.isDisplayable()) {
       window.pack();
     }
   }

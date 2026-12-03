@@ -8,48 +8,59 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.junit.jupiter.api.Assumptions.assumeFalse;
 
 import catan.interfaceadapter.viewmodel.GameStatusViewModel;
+import catan.interfaceadapter.viewmodel.GameStatusViewModel.PlayerStatus;
 import catan.interfaceadapter.viewmodel.RolledDiceViewModel;
 import java.awt.Dimension;
 import java.awt.GraphicsEnvironment;
 import java.awt.Point;
 import java.awt.Rectangle;
-import java.awt.Window;
+import java.util.List;
 import java.util.Map;
 import javax.swing.JDialog;
-import javax.swing.JFrame;
 import javax.swing.SwingUtilities;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Test;
 
-/** The Rolled Dice window: titled, a fixed size, beside the game, and shown after a roll. */
+/**
+ * The Rolled Dice window: titled, a fixed size, beside the game, and shown after a roll. The
+ * window is made but never shown, so no window appears while the tests run.
+ */
 class RolledDiceDialogTest {
   private final RolledDiceViewModel viewModel = new RolledDiceViewModel();
-  private final RolledDicePanel panel = new RolledDicePanel(viewModel, new GameStatusViewModel());
+  private final GameStatusViewModel players = new GameStatusViewModel();
+  private final RolledDicePanel panel = new RolledDicePanel(viewModel, players);
+  private RolledDiceDialog dialog;
 
   @AfterEach
-  void closeWindows() throws Exception {
+  void close() throws Exception {
     if (!GraphicsEnvironment.isHeadless()) {
-      SwingUtilities.invokeAndWait(
+      onSwing(
           () -> {
-            for (Window window : Window.getWindows()) {
-              window.dispose();
+            if (dialog != null) {
+              dialog.dispose();
             }
           });
     }
   }
 
+  /** Runs window work on the Swing thread, where Swing expects it, and waits for it. */
   private static void onSwing(Runnable task) throws Exception {
     SwingUtilities.invokeAndWait(task);
   }
 
-  private JFrame showGame() throws Exception {
-    JFrame game = new JFrame();
+  /** Waits until everything queued on the Swing thread, and anything that queues, has run. */
+  private static void settle() {
+    SwingTestSupport.flush();
+    SwingTestSupport.flush();
+  }
+
+  /** Makes the menu's window ready, as opening it would, without showing it. */
+  private void openWithoutShowing() throws Exception {
     onSwing(
         () -> {
-          game.setBounds(0, 0, 1100, 760);
-          game.setVisible(true);
+          dialog = new RolledDiceDialog(null, panel);
+          dialog.pack();
         });
-    return game;
   }
 
   @Test
@@ -75,54 +86,85 @@ class RolledDiceDialogTest {
   }
 
   @Test
-  void isATitledWindowThatCannotBeResizedAndDoesNotBlockTheGame() {
+  void isATitledWindowThatCannotBeResizedAndDoesNotBlockTheGame() throws Exception {
     assumeFalse(GraphicsEnvironment.isHeadless());
-    RolledDiceDialog dialog = new RolledDiceDialog(null, panel);
+    onSwing(
+        () -> {
+          dialog = new RolledDiceDialog(null, panel);
 
-    assertEquals("Rolled Dice", dialog.getTitle());
-    assertFalse(dialog.isResizable());
-    assertFalse(dialog.isModal());
-    assertEquals(JDialog.DISPOSE_ON_CLOSE, dialog.getDefaultCloseOperation());
+          assertEquals("Rolled Dice", dialog.getTitle());
+          assertFalse(dialog.isResizable());
+          assertFalse(dialog.isModal());
+          assertEquals(JDialog.DISPOSE_ON_CLOSE, dialog.getDefaultCloseOperation());
+        });
   }
+
 
   @Test
   void nothingOpensBeforeTheDiceAreRolled() throws Exception {
-    assumeFalse(GraphicsEnvironment.isHeadless());
-    JFrame game = showGame();
-
-    onSwing(() -> RolledDiceDialog.show(game, panel));
+    onSwing(() -> RolledDiceDialog.show(null, panel));
 
     onSwing(() -> assertNull(SwingUtilities.getWindowAncestor(panel)));
   }
 
-  @Test
-  void aRollOpensTheMenuAndAnotherRollKeepsTheSameWindow() throws Exception {
-    assumeFalse(GraphicsEnvironment.isHeadless());
-    JFrame game = showGame();
-    onSwing(() -> viewModel.setRoll(2, 3, 5, Map.of()));
 
-    onSwing(() -> RolledDiceDialog.show(game, panel));
-    Window[] first = new Window[1];
+  @Test
+  void anotherRollUsesTheMenuThatIsAlreadyOpen() throws Exception {
+    assumeFalse(GraphicsEnvironment.isHeadless());
+    openWithoutShowing();
+
     onSwing(
         () -> {
-          first[0] = SwingUtilities.getWindowAncestor(panel);
-          assertTrue(first[0] instanceof RolledDiceDialog && first[0].isShowing());
-          assertSame(game, first[0].getOwner());
-        });
+          viewModel.setRoll(2, 3, 5, Map.of());
+          RolledDiceDialog.show(null, panel);
 
-    onSwing(() -> RolledDiceDialog.show(game, panel));
-    onSwing(() -> assertSame(first[0], SwingUtilities.getWindowAncestor(panel)));
+          assertSame(dialog, SwingUtilities.getWindowAncestor(panel), "no second window");
+        });
   }
+
 
   @Test
   void closeClosesAnOpenMenu() throws Exception {
     assumeFalse(GraphicsEnvironment.isHeadless());
-    JFrame game = showGame();
-    onSwing(() -> viewModel.setRoll(2, 3, 5, Map.of()));
-    onSwing(() -> RolledDiceDialog.show(game, panel));
+    openWithoutShowing();
 
     onSwing(() -> RolledDiceDialog.close(panel));
+    settle();
 
-    onSwing(() -> assertFalse(SwingUtilities.getWindowAncestor(panel).isShowing()));
+    onSwing(() -> assertFalse(dialog.isDisplayable()));
   }
+
+
+  @Test
+  void anOpenMenuGrowsTallerWhenMorePlayersAreListed() throws Exception {
+    assumeFalse(GraphicsEnvironment.isHeadless());
+    onSwing(
+        () ->
+            players.setStatus(
+                List.of(
+                    new PlayerStatus("Ann", 0, Map.of()), new PlayerStatus("Bob", 0, Map.of())),
+                "Ann",
+                "Sunny",
+                "Lumber x2"));
+    openWithoutShowing();
+    int[] twoPlayers = new int[1];
+
+    onSwing(
+        () -> {
+          twoPlayers[0] = dialog.getHeight();
+          players.setStatus(
+              List.of(
+                  new PlayerStatus("Ann", 0, Map.of()),
+                  new PlayerStatus("Bob", 0, Map.of()),
+                  new PlayerStatus("Cat", 0, Map.of()),
+                  new PlayerStatus("Dan", 0, Map.of())),
+              "Ann",
+              "Sunny",
+              "Lumber x2");
+        });
+    settle();
+
+    onSwing(() -> assertTrue(dialog.getHeight() > twoPlayers[0]));
+  }
+
 }
