@@ -4,6 +4,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 
 import catan.interfaceadapter.viewmodel.GameViewModel;
+import catan.interfaceadapter.viewmodel.RolledDiceViewModel;
 import catan.usecase.endturn.EndTurnOutputData;
 import org.junit.jupiter.api.Test;
 
@@ -37,5 +38,27 @@ class EndTurnPresenterTest {
   @Test
   void rejectsNullViewModel() {
     assertThrows(NullPointerException.class, () -> new EndTurnPresenter(null));
+  }
+
+  @Test
+  void endingTheTurnClearsTheRolledDiceMenu() {
+    RolledDiceViewModel menu = new RolledDiceViewModel();
+    menu.setRoll(3, 3, 6, java.util.Map.of("Ann", java.util.Map.of("ORE", 1)));
+
+    new EndTurnPresenter(game, () -> {}, menu)
+        .presentTurnEnded(new EndTurnOutputData("Ann", "Bob"));
+
+    assertEquals(0, menu.getTotal());
+    assertEquals(java.util.Map.of(), menu.getReceived("Ann"));
+  }
+
+  @Test
+  void aRefusedEndOfTurnKeepsTheRoll() {
+    RolledDiceViewModel menu = new RolledDiceViewModel();
+    menu.setRoll(3, 3, 6, java.util.Map.of());
+
+    new EndTurnPresenter(game, () -> {}, menu).presentError("Roll the dice first.");
+
+    assertEquals(6, menu.getTotal());
   }
 }

@@ -23,6 +23,7 @@ import catan.framework.persistence.InMemoryGameRepository;
 import catan.framework.ui.swing.BoardPanel;
 import catan.framework.ui.swing.BuildMenuPanel;
 import catan.framework.ui.swing.GameSetupPanel;
+import catan.framework.ui.swing.RolledDicePanel;
 import catan.framework.ui.swing.ScreenSwitcher;
 import catan.interfaceadapter.viewmodel.BoardPoint;
 import catan.interfaceadapter.viewmodel.BoardState;
@@ -53,6 +54,8 @@ class AppBuilderTest {
   private GameSetupPanel setup;
   /** The Build menu, handed over by the Build button instead of opening in a window. */
   private BuildMenuPanel buildMenu;
+  /** The Rolled Dice menu, handed over after a roll instead of opening in a window. */
+  private RolledDicePanel rolledDice;
   private final ScreenSwitcher app = buildWithoutSetupWindow(builder);
 
   // ---- helpers ----
@@ -61,6 +64,7 @@ class AppBuilderTest {
   private ScreenSwitcher buildWithoutSetupWindow(AppBuilder appBuilder) {
     appBuilder.setGameSetupOpener((window, panel) -> setup = panel);
     appBuilder.setBuildMenuOpener((window, panel) -> buildMenu = panel);
+    appBuilder.setRolledDiceOpener((window, panel) -> rolledDice = panel);
     return appBuilder.buildScreens();
   }
 
@@ -355,7 +359,8 @@ class AppBuilderTest {
 
     click("rollDice");
 
-    assertTrue(label("message").startsWith("Ann rolled "), label("message"));
+    assertEquals(" ", label("message"), "the Rolled Dice menu shows the roll instead");
+    assertTrue(rolledDice.hasRoll());
     assertEquals("Build or end your turn", label("instruction"));
     assertEquals(" ", label("gameError"));
     assertTrue(repository.get().hasRolled());
@@ -595,6 +600,38 @@ class AppBuilderTest {
 
   private String buildMenuMessage() {
     return find(buildMenu, "buildMessage", JLabel.class).getText();
+  }
+
+  @Test
+  void rollingShowsTheDiceTheTotalAndEveryPlayerInTheRolledDiceMenu() {
+    startNewGame("Toronto", "Ann", "Bob");
+    finishSetup(repository.get());
+
+    click("rollDice");
+
+    assertNotNull(rolledDice, "the menu is shown after the roll");
+    int one = Integer.parseInt(find(rolledDice, "dieOneValue", JLabel.class).getText());
+    int two = Integer.parseInt(find(rolledDice, "dieTwoValue", JLabel.class).getText());
+    assertTrue(one >= 1 && one <= 6 && two >= 1 && two <= 6);
+    assertEquals(
+        "Total value rolled: " + (one + two),
+        find(rolledDice, "totalValue", JLabel.class).getText());
+    assertEquals("Ann received:", find(rolledDice, "received-Ann", JLabel.class).getText());
+    assertEquals("Bob received:", find(rolledDice, "received-Bob", JLabel.class).getText());
+  }
+
+  @Test
+  void endingTheTurnWipesTheRolledDiceMenu() {
+    startNewGame("Toronto", "Ann", "Bob");
+    finishSetup(repository.get());
+    click("rollDice");
+
+    click("endTurn");
+
+    assertEquals(" ", find(rolledDice, "dieOneValue", JLabel.class).getText());
+    assertEquals(" ", find(rolledDice, "dieTwoValue", JLabel.class).getText());
+    assertEquals(
+        "Total value rolled: ", find(rolledDice, "totalValue", JLabel.class).getText());
   }
 
   @Test

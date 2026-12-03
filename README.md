@@ -203,12 +203,12 @@ Preconditions:
 Main path:
 1. The player selects the Roll Dice button
 2. The system generates a random result from rolling 2 six-sided dice
-3. The system displays the total dice result
+3. The system opens the Rolled Dice menu, which shows each die, the total value rolled, and every player in turn order
 4. The system identifies all hexes with a matching number
 5. The system checks which players have settlements or cities adjacent to those hexes
 6. The system calculates the resources each eligible player should receive, applying the weather-based production bonus when applicable.
 7. The system adds the resources to each player's inventory
-8. The system updates the resource counts displayed on the screen
+8. The system shows the resources each player received in the Rolled Dice menu and updates the resource counts displayed on the screen
 9. The system allows the active player to continue their turn
 
 Alternate path:
@@ -216,7 +216,7 @@ Alternate path:
 5. If no players have settlements or cities adjacent to the matching hexes, no resources are distributed.
 
 Post conditions:
-- The dice result is displayed
+- The dice result is displayed in the Rolled Dice menu until the turn ends
 - All eligible players receive the appropriate resources
 - Player inventories are updated
 
@@ -914,13 +914,13 @@ The program opens on the main menu, with **Play**, **Rules** and **Leaderboard**
 
 ### Playing the Game
 
-1. Click **Roll Dice** at the beginning of your turn
+1. Click **Roll Dice** at the beginning of your turn. The Rolled Dice menu opens and shows both dice, the total, and what every player received. It can be moved or closed, and it is cleared when the turn ends
 2. Receive resources based on the dice result and the weather-based production bonus
 3. Click **Shop** to exchange resources if needed
 4. Build roads, settlements, or cities if you have sufficient resources: click **Build** under the board, press **Build** next to **Road**, **Settlement** or **City**, then click one of the highlighted locations. The Build menu stays open and can be moved out of the way. Until the structure is placed, Roll Dice, Shop and End Turn do nothing. To stop placing it, click **Cancel** in the Build menu or close the menu
 5. View each player's victory points, resource inventory, the current player, the selected city, weather condition, and resource production bonus in the Game Overview panel
 6. View the current Longest Road holder, their road length, and the associated victory point bonus
-7. Click **End Turn** to pass the turn to the next player
+7. Click **End Turn** to pass the turn to the next player. The Rolled Dice menu is cleared for the next player's roll
 8. The first player to reach 10 victory points wins the game
 
 ### Using the Resource Shop

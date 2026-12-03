@@ -21,6 +21,8 @@ import catan.framework.ui.swing.LeaderboardPanel;
 import catan.framework.ui.swing.QuitBar;
 import catan.framework.ui.swing.ResourceShopDialog;
 import catan.framework.ui.swing.ResourceShopPanel;
+import catan.framework.ui.swing.RolledDiceDialog;
+import catan.framework.ui.swing.RolledDicePanel;
 import catan.framework.ui.swing.ScreenSwitcher;
 import catan.framework.ui.swing.StartMenuView;
 import catan.framework.weather.OpenMeteoWeatherDataAccessObject;
@@ -57,6 +59,7 @@ import catan.interfaceadapter.viewmodel.GameViewModel;
 import catan.interfaceadapter.viewmodel.LeaderboardViewModel;
 import catan.interfaceadapter.viewmodel.LongestRoadViewModel;
 import catan.interfaceadapter.viewmodel.ResourceShopViewModel;
+import catan.interfaceadapter.viewmodel.RolledDiceViewModel;
 import catan.interfaceadapter.viewmodel.StartMenuViewModel;
 import catan.interfaceadapter.viewmodel.ViewManagerModel;
 import catan.interfaceadapter.viewmodel.ViewManagerModel.Screen;
@@ -115,6 +118,7 @@ public class AppBuilder {
   private BiConsumer<Window, ResourceShopPanel> resourceShopOpener =
       (window, panel) -> new ResourceShopDialog(window, panel).open();
   private BiConsumer<Window, BuildMenuPanel> buildMenuOpener = BuildMenuDialog::toggle;
+  private BiConsumer<Window, RolledDicePanel> rolledDiceOpener = RolledDiceDialog::show;
   private BiConsumer<Window, GameSetupPanel> gameSetupOpener =
       (window, panel) -> new GameSetupDialog(window, panel).open();
 
@@ -196,6 +200,16 @@ public class AppBuilder {
    */
   void setBuildMenuOpener(BiConsumer<Window, BuildMenuPanel> opener) {
     this.buildMenuOpener = Objects.requireNonNull(opener, "opener");
+  }
+
+  /**
+   * Changes how the Rolled Dice menu is shown after a roll. Call before building the screens. Tests
+   * use it so no window opens.
+   *
+   * @param opener the callback that displays the Rolled Dice menu
+   */
+  void setRolledDiceOpener(BiConsumer<Window, RolledDicePanel> opener) {
+    this.rolledDiceOpener = Objects.requireNonNull(opener, "opener");
   }
 
   /**
@@ -293,16 +307,20 @@ public class AppBuilder {
                 longestRoadInteractor,
                 new RecordWinInteractor(winRecordRepository, new RecordWinPresenter(logger))));
 
-    // UC2: the Roll Dice button rolls for the current player and hands out the resources.
+    // UC2: the Roll Dice button rolls for the current player and hands out the resources. The
+    // Rolled Dice menu shows the roll until the turn ends.
+    final RolledDiceViewModel rolledDiceViewModel = new RolledDiceViewModel();
     final RollDiceController rollDice =
         new RollDiceController(
             new RollDiceInteractor(
-                gameRepository, new RollDicePresenter(game, statusController::execute)));
+                gameRepository,
+                new RollDicePresenter(game, statusController::execute, rolledDiceViewModel)));
 
     final EndTurnController endTurn =
         new EndTurnController(
             new EndTurnInteractor(
-                gameRepository, new EndTurnPresenter(game, statusController::execute)));
+                gameRepository,
+                new EndTurnPresenter(game, statusController::execute, rolledDiceViewModel)));
 
     final RestartGameController restartGame =
         new RestartGameController(
@@ -341,13 +359,18 @@ public class AppBuilder {
     gameView.setBoardComponent(boardView);
     gameView.setGameStatusPanel(statusPanel);
     gameView.setBuildMenuOpener(window -> buildMenuOpener.accept(window, buildMenuPanel));
+    RolledDicePanel rolledDicePanel = new RolledDicePanel(rolledDiceViewModel, statusViewModel);
+    gameView.setRolledDiceOpener(window -> rolledDiceOpener.accept(window, rolledDicePanel));
     // While a building is being placed, Roll Dice, Shop and End Turn are refused.
     gameView.setActionGuard(buildMenuPanel::allowOtherAction);
-    // The Build menu does not block the game window, so it is closed when the game ends.
+    // The Build and Rolled Dice menus do not block the game window, so they are closed when the
+    // game ends, and the roll is cleared for the next game.
     viewManager.addPropertyChangeListener(
         event -> {
           if (viewManager.getActiveScreen() != Screen.GAME) {
             BuildMenuDialog.close(buildMenuPanel);
+            RolledDiceDialog.close(rolledDicePanel);
+            rolledDiceViewModel.clear();
           }
         });
     gameView.setResourceShopOpener(window -> resourceShopOpener.accept(window, resourceShopPanel));
