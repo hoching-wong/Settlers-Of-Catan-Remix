@@ -1,7 +1,6 @@
 package catan.interfaceadapter.viewmodel;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.util.ArrayList;
@@ -18,7 +17,6 @@ class GameViewModelTest {
 
   @Test
   void startsEmpty() {
-    assertTrue(viewModel.getPlayerNames().isEmpty());
     assertEquals("", viewModel.getCurrentPlayerName());
     assertEquals("", viewModel.getInstruction());
     assertEquals("", viewModel.getMessage());
@@ -26,23 +24,19 @@ class GameViewModelTest {
   }
 
   @Test
-  void startGameSetsPlayersAndTheFirstTurn() {
-    List<String> names = new ArrayList<>(List.of("Ann", "Bob"));
-    viewModel.startGame(names, "Ann", "Place a settlement");
-    names.add("late");
+  void startGameSetsTheFirstTurn() {
+    viewModel.startGame("Ann", "Place a settlement");
 
-    assertEquals(List.of("Ann", "Bob"), viewModel.getPlayerNames());
     assertEquals("Ann", viewModel.getCurrentPlayerName());
     assertEquals("Place a settlement", viewModel.getInstruction());
-    assertEquals(List.of(GameViewModel.PLAYERS, GameViewModel.TURN), events);
-    assertThrows(UnsupportedOperationException.class, () -> viewModel.getPlayerNames().add("x"));
+    assertEquals(List.of(GameViewModel.TURN), events);
   }
 
   @Test
   void startGameClearsOldMessages() {
     viewModel.setMessage("old");
     viewModel.setError("old error");
-    viewModel.startGame(List.of("Ann", "Bob"), "Ann", "Roll the dice");
+    viewModel.startGame("Ann", "Roll the dice");
     assertEquals("", viewModel.getMessage());
     assertEquals("", viewModel.getErrorMessage());
   }
@@ -82,45 +76,18 @@ class GameViewModelTest {
 
   @Test
   void resetEmptiesEverythingAndTellsTheView() {
-    viewModel.startGame(List.of("Ann", "Bob"), "Ann", "x");
+    viewModel.startGame("Ann", "x");
     viewModel.setMessage("m");
     viewModel.setError("e");
     events.clear();
     viewModel.reset();
 
-    assertTrue(viewModel.getPlayerNames().isEmpty());
     assertEquals("", viewModel.getCurrentPlayerName());
     assertEquals("", viewModel.getInstruction());
     assertEquals("", viewModel.getMessage());
     assertEquals("", viewModel.getErrorMessage());
     assertEquals(
-        List.of(
-            GameViewModel.PLAYERS,
-            GameViewModel.TURN,
-            GameViewModel.MESSAGE,
-            GameViewModel.ERROR,
-            GameViewModel.WEATHER),
-        events);
-  }
-
-  @Test
-  void weatherIsStoredAndTellsTheView() {
-    assertEquals("", viewModel.getWeatherText());
-    assertEquals("", viewModel.getBonusText());
-    viewModel.setWeather("Weather in Toronto: Sunny", "Bonus: Lumber x2");
-    assertEquals("Weather in Toronto: Sunny", viewModel.getWeatherText());
-    assertEquals("Bonus: Lumber x2", viewModel.getBonusText());
-    assertEquals(List.of(GameViewModel.WEATHER), events);
-  }
-
-  @Test
-  void resetForgetsTheWeather() {
-    viewModel.setWeather("w", "b");
-    events.clear();
-    viewModel.reset();
-    assertEquals("", viewModel.getWeatherText());
-    assertEquals("", viewModel.getBonusText());
-    assertTrue(events.contains(GameViewModel.WEATHER));
+        List.of(GameViewModel.TURN, GameViewModel.MESSAGE, GameViewModel.ERROR), events);
   }
 
   @Test
