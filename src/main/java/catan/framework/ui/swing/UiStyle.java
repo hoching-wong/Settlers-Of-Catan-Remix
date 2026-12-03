@@ -25,6 +25,8 @@ final class UiStyle {
           "WOOL", new Color(0xF0F1F2),
           "ORE", new Color(0xE6DDF1));
 
+  private static final Color CHIP_TEXT_COLOR = new Color(0x333333);
+
   /** Each player's colour, in player order: rose, blue, orange, green. */
   private static final Color[] PLAYER_COLORS = {
     new Color(0xB45B72), new Color(0x5686B2), new Color(0xBF8342), new Color(0x568C65)

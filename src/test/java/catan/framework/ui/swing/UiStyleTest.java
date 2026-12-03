@@ -77,4 +77,15 @@ class UiStyleTest {
     assertEquals(UiStyle.playerColor(0), UiStyle.playerColor(4));
     assertEquals(UiStyle.playerLightColor(1), UiStyle.playerLightColor(5));
   }
+
+  @Test
+  void aResourceChipHasTheResourceColourIconAndText() {
+    JPanel chip = UiStyle.createResourceChip("ORE", "3 Ore");
+    JLabel label = (JLabel) chip.getComponent(0);
+
+    assertEquals("chip-ORE", chip.getName());
+    assertEquals(UiStyle.resourceColor("ORE"), chip.getBackground());
+    assertEquals("3 Ore", label.getText());
+    assertTrue(label.getIcon() instanceof ResourceIcon);
+  }
 }
