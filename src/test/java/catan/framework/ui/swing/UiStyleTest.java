@@ -4,6 +4,9 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import java.awt.Color;
+import java.util.HashSet;
+import java.util.Set;
 import javax.swing.JLabel;
 import javax.swing.JPanel;
 import org.junit.jupiter.api.Test;
@@ -52,6 +55,27 @@ class UiStyleTest {
 
     assertTrue(label.getText().contains("&lt;b&gt;Bold &amp; big&lt;/b&gt;"));
     assertFalse(label.getText().contains("<b>"));
+  }
+
+  @Test
+  void eachPlayerHasTheirOwnColourAndALightVersionOfIt() {
+    Set<Color> colours = new HashSet<>();
+    for (int player = 0; player < 4; player++) {
+      Color colour = UiStyle.playerColor(player);
+      Color light = UiStyle.playerLightColor(player);
+      colours.add(colour);
+      assertTrue(
+          light.getRed() + light.getGreen() + light.getBlue()
+              > colour.getRed() + colour.getGreen() + colour.getBlue(),
+          "player " + player + " light colour is lighter");
+    }
+    assertEquals(4, colours.size(), "four different colours");
+  }
+
+  @Test
+  void playerColoursStartAgainAfterTheFourth() {
+    assertEquals(UiStyle.playerColor(0), UiStyle.playerColor(4));
+    assertEquals(UiStyle.playerLightColor(1), UiStyle.playerLightColor(5));
   }
 
   @Test

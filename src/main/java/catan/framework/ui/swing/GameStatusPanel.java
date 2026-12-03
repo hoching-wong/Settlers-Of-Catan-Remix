@@ -59,14 +59,6 @@ public class GameStatusPanel extends JPanel implements PropertyChangeListener {
   private static final Color NO_BONUS_COLOR = new Color(0xF1EEE8);
   private static final Color TROPHY_COLOR = new Color(0xB4893E);
 
-  private static final Color[] PLAYER_HEADER_COLORS = {
-    new Color(0xE7BDC8), new Color(0xC9DDF2), new Color(0xEBCFAE), new Color(0xC9DDCC)
-  };
-
-  private static final Color[] PLAYER_ACCENT_COLORS = {
-    new Color(0xB45B72), new Color(0x5686B2), new Color(0xBF8342), new Color(0x568C65)
-  };
-
   private final GameStatusViewModel viewModel;
   private final StartMenuViewModel startMenuViewModel;
   private final JLabel cityLabel = new JLabel();
@@ -392,8 +384,8 @@ public class GameStatusPanel extends JPanel implements PropertyChangeListener {
    */
   private JPanel createPlayerCard(
       GameStatusViewModel.PlayerStatus player, int playerIndex, boolean currentPlayer) {
-    final Color headerColor = PLAYER_HEADER_COLORS[playerIndex];
-    final Color accentColor = PLAYER_ACCENT_COLORS[playerIndex];
+    final Color headerColor = UiStyle.playerLightColor(playerIndex);
+    final Color accentColor = UiStyle.playerColor(playerIndex);
 
     Color outlineColor = BORDER_COLOR;
     if (currentPlayer) {
@@ -501,7 +493,7 @@ public class GameStatusPanel extends JPanel implements PropertyChangeListener {
 
     UiStyle.styleLabel(nameLabel, TEXT_COLOR, Font.BOLD, 16f);
 
-    nameLabel.setIcon(new DotIcon(PLAYER_ACCENT_COLORS[playerIndex]));
+    nameLabel.setIcon(new DotIcon(UiStyle.playerColor(playerIndex)));
     nameLabel.setIconTextGap(7);
     nameLabel.setToolTipText(player.playerName());
 

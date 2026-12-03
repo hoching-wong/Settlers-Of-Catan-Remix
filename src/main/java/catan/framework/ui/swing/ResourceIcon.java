@@ -21,6 +21,8 @@ final class ResourceIcon implements Icon {
           "WOOL", new Color(0x858B92),
           "ORE", new Color(0x7A6798));
 
+  private static final Color UNKNOWN_COLOR = new Color(0x333333);
+
   private final String resource;
 
   /**
@@ -30,6 +32,16 @@ final class ResourceIcon implements Icon {
    */
   ResourceIcon(String resource) {
     this.resource = resource;
+  }
+
+  /**
+   * Returns the colour a resource's icon is drawn in, darker than its chip's background.
+   *
+   * @param resource the resource, such as "LUMBER"
+   * @return the colour, or dark grey for an unknown resource
+   */
+  static Color color(String resource) {
+    return RESOURCE_ICON_COLORS.getOrDefault(resource, UNKNOWN_COLOR);
   }
 
   @Override
@@ -46,7 +58,7 @@ final class ResourceIcon implements Icon {
   public void paintIcon(Component component, Graphics graphics, int x, int y) {
     final Graphics2D drawing = UiStyle.iconGraphics(graphics, x, y, 1.3f);
 
-    drawing.setColor(RESOURCE_ICON_COLORS.getOrDefault(resource, new Color(0x333333)));
+    drawing.setColor(color(resource));
 
     switch (resource) {
       case "LUMBER" -> drawLumber(drawing);
