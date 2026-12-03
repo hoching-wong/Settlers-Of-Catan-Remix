@@ -21,9 +21,10 @@ class StartMenuRulesButtonTest {
   private final List<StartGameInputData> started = new ArrayList<>();
   private final StartMenuView view =
       new StartMenuView(
-          new StartMenuViewModel(List.of("Toronto")),
-          new StartGameController(started::add),
-          Runnable::run);
+          new GameSetupPanel(
+              new StartMenuViewModel(List.of("Toronto")),
+              new StartGameController(started::add),
+              Runnable::run));
 
   @Test
   void theRulesButtonIsAlwaysShown() {

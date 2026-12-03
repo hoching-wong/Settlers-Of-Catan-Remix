@@ -46,8 +46,8 @@ class StartMenuFlowTest {
         return 0; // sunny
       };
 
-  private final StartMenuView view =
-      new StartMenuView(
+  private final GameSetupPanel view =
+      new GameSetupPanel(
           startMenu,
           new StartGameController(
               new StartGameInteractor(
