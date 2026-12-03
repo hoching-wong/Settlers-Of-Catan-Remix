@@ -36,6 +36,7 @@ public class GameView extends JPanel implements PropertyChangeListener {
   private final LongestRoadPanel longestRoadPanel;
   private Consumer<Window> resourceShopOpener;
   private Consumer<Window> buildMenuOpener;
+  private Consumer<Window> rolledDiceOpener;
   private BooleanSupplier actionGuard = () -> true;
 
   private final JLabel turnLabel = new JLabel(" ");
@@ -91,6 +92,9 @@ public class GameView extends JPanel implements PropertyChangeListener {
         e -> {
           if (rollDiceController != null && actionGuard.getAsBoolean()) {
             rollDiceController.rollDice();
+            if (rolledDiceOpener != null) {
+              rolledDiceOpener.accept(SwingUtilities.getWindowAncestor(this));
+            }
           }
         });
 
@@ -167,6 +171,15 @@ public class GameView extends JPanel implements PropertyChangeListener {
   public void setResourceShopOpener(Consumer<Window> opener) {
     this.resourceShopOpener = Objects.requireNonNull(opener, "opener");
     shopButton.setEnabled(true);
+  }
+
+  /**
+   * Sets what shows the Rolled Dice menu after Roll Dice is pressed.
+   *
+   * @param opener the callback that shows the menu over the game window
+   */
+  public void setRolledDiceOpener(Consumer<Window> opener) {
+    this.rolledDiceOpener = Objects.requireNonNull(opener, "opener");
   }
 
   /**

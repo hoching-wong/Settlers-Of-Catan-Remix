@@ -229,6 +229,30 @@ class GameViewTest {
   }
 
   @Test
+  void rollingShowsTheRolledDiceMenuAfterTheRoll() {
+    List<String> order = new ArrayList<>();
+    view.setRollDiceController(new RollDiceController(data -> order.add("rolled")));
+    view.setRolledDiceOpener(window -> order.add("menu"));
+
+    find(view, "rollDice", JButton.class).doClick();
+
+    assertEquals(List.of("rolled", "menu"), order);
+  }
+
+  @Test
+  void aRefusedRollDoesNotShowTheRolledDiceMenu() {
+    List<Window> shown = new ArrayList<>();
+    view.setRollDiceController(new RollDiceController(data -> {}));
+    view.setRolledDiceOpener(shown::add);
+    view.setActionGuard(() -> false);
+
+    find(view, "rollDice", JButton.class).doClick();
+
+    assertTrue(shown.isEmpty());
+    assertThrows(NullPointerException.class, () -> view.setRolledDiceOpener(null));
+  }
+
+  @Test
   void rollDiceButtonCallsTheController() {
     List<RollDiceInputData> rollClicks = new ArrayList<>();
     view.setRollDiceController(new RollDiceController(rollClicks::add));
