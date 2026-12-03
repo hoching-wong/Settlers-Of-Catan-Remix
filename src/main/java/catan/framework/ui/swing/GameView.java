@@ -24,9 +24,9 @@ import javax.swing.SwingConstants;
 import javax.swing.SwingUtilities;
 
 /**
- * The game screen: whose turn it is and what they should do, the weather and its bonus, the latest
- * message, and the game action buttons. The board goes in the middle: see {@link
- * #setBoardComponent(JComponent)}.
+ * The game screen: whose turn it is and what they should do at the top, the board in the middle
+ * with the game action buttons and the latest message right under it, and the game overview on the
+ * right. The board goes in through {@link #setBoardComponent(JComponent)}.
  */
 public class GameView extends JPanel implements PropertyChangeListener {
   private final GameViewModel viewModel;
@@ -37,8 +37,6 @@ public class GameView extends JPanel implements PropertyChangeListener {
 
   private final JLabel turnLabel = new JLabel(" ");
   private final JLabel instructionLabel = new JLabel(" ");
-  private final JLabel playersLabel = new JLabel(" ");
-  private final JLabel weatherLabel = new JLabel(" ");
   private final JLabel messageLabel = new JLabel(" ", SwingConstants.CENTER);
   private final JLabel errorLabel = new JLabel(" ", SwingConstants.CENTER);
   private final JButton rollDiceButton = new JButton("Roll Dice");
@@ -80,8 +78,6 @@ public class GameView extends JPanel implements PropertyChangeListener {
     turnLabel.setFont(turnLabel.getFont().deriveFont(Font.BOLD, 22f));
     instructionLabel.setName("instruction");
     instructionLabel.setFont(instructionLabel.getFont().deriveFont(Font.PLAIN, 16f));
-    playersLabel.setName("players");
-    weatherLabel.setName("weather");
     messageLabel.setName("message");
     errorLabel.setName("gameError");
     errorLabel.setForeground(new Color(0xB00020));
@@ -105,16 +101,12 @@ public class GameView extends JPanel implements PropertyChangeListener {
     header.setLayout(new BoxLayout(header, BoxLayout.Y_AXIS));
     header.add(turnLabel);
     header.add(instructionLabel);
-    header.add(playersLabel);
-    header.add(weatherLabel);
     add(header, BorderLayout.NORTH);
 
     JLabel placeholder = new JLabel("The board will appear here", SwingConstants.CENTER);
     placeholder.setName("boardPlaceholder");
     boardSlot.setName("boardSlot");
-    boardSlot.setBorder(BorderFactory.createLineBorder(Color.GRAY));
     boardSlot.add(placeholder, BorderLayout.CENTER);
-    add(boardSlot, BorderLayout.CENTER);
 
     if (longestRoadPanel != null) {
       longestRoadPanel.setPreferredSize(new Dimension(320, 150));
@@ -122,22 +114,30 @@ public class GameView extends JPanel implements PropertyChangeListener {
       add(sidePanel, BorderLayout.EAST);
     }
 
+    // The buttons and messages go right under the board, centred on it, not on the whole window.
     JPanel footer = new JPanel();
+    footer.setName("boardFooter");
     footer.setLayout(new BoxLayout(footer, BoxLayout.Y_AXIS));
     messageLabel.setAlignmentX(CENTER_ALIGNMENT);
     errorLabel.setAlignmentX(CENTER_ALIGNMENT);
 
-    JPanel buttons = new JPanel(new FlowLayout(FlowLayout.CENTER));
+    JPanel buttons = new JPanel(new FlowLayout(FlowLayout.CENTER, 5, 0));
+    buttons.setName("gameButtons");
     buttons.setAlignmentX(CENTER_ALIGNMENT);
 
     buttons.add(rollDiceButton);
     buttons.add(shopButton);
     buttons.add(endTurnButton);
 
+    footer.add(buttons);
     footer.add(messageLabel);
     footer.add(errorLabel);
-    footer.add(buttons);
-    add(footer, BorderLayout.SOUTH);
+
+    JPanel boardColumn = new JPanel(new BorderLayout());
+    boardColumn.setName("boardColumn");
+    boardColumn.add(boardSlot, BorderLayout.CENTER);
+    boardColumn.add(footer, BorderLayout.SOUTH);
+    add(boardColumn, BorderLayout.CENTER);
   }
 
   /** What the Roll Dice button calls. Until it is set, the button does nothing. */
@@ -222,14 +222,6 @@ public class GameView extends JPanel implements PropertyChangeListener {
     String current = viewModel.getCurrentPlayerName();
     turnLabel.setText(current.isEmpty() ? " " : "Current turn: " + current);
     instructionLabel.setText(orSpace(viewModel.getInstruction()));
-    playersLabel.setText(
-        viewModel.getPlayerNames().isEmpty()
-            ? " "
-            : "Players: " + String.join(", ", viewModel.getPlayerNames()));
-    weatherLabel.setText(
-        viewModel.getWeatherText().isEmpty()
-            ? " "
-            : viewModel.getWeatherText() + "   |   " + viewModel.getBonusText());
     messageLabel.setText(orSpace(viewModel.getMessage()));
     errorLabel.setText(orSpace(viewModel.getErrorMessage()));
   }

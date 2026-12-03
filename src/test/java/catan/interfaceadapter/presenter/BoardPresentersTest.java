@@ -70,6 +70,16 @@ class BoardPresentersTest {
   }
 
   @Test
+  void aNewBoardClearsTheMessageInsteadOfAnnouncingIt() {
+    vm.getState().setMessage("Not enough resources.", true);
+
+    new GenerateBoardPresenter(vm).prepareSuccessView(new GenerateBoardOutputData(snapshot));
+
+    assertEquals("", vm.getState().getMessage());
+    assertFalse(vm.getState().isError());
+  }
+
+  @Test
   void generatePresenterFillsTheBoard() {
     new GenerateBoardPresenter(vm).prepareSuccessView(new GenerateBoardOutputData(snapshot));
     assertEquals(19, vm.getState().getTiles().size());

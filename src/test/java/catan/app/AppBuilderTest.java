@@ -230,7 +230,7 @@ class AppBuilderTest {
     assertTrue(isVisibleChain(find(app, "endTurn", JButton.class)));
     assertEquals("Current turn: Ann", label("turn"));
     assertEquals("Place a settlement", label("instruction"));
-    assertEquals("Players: Ann, Bob", label("players"));
+    assertNull(find(app, "players", JLabel.class), "the game overview lists the players");
     assertNotNull(repository.get());
   }
 
@@ -244,9 +244,26 @@ class AppBuilderTest {
   }
 
   @Test
-  void theWeatherIsShownOnTheGameScreen() {
+  void theWeatherIsShownInTheGameOverviewOnly() {
     startNewGame("Toronto", "Ann", "Bob");
-    assertEquals("Weather in Toronto: Sunny   |   Bonus: Lumber x2", label("weather"));
+    assertTrue(isVisibleChain(labelWithText(app, "Sunny")), "in the game overview");
+    assertNull(find(app, "weather", JLabel.class), "no second weather line above the board");
+  }
+
+  /** The first label below root that shows exactly this text, or null. */
+  private static JLabel labelWithText(Container root, String text) {
+    for (Component c : root.getComponents()) {
+      if (c instanceof JLabel l && text.equals(l.getText())) {
+        return l;
+      }
+      if (c instanceof Container inner) {
+        JLabel found = labelWithText(inner, text);
+        if (found != null) {
+          return found;
+        }
+      }
+    }
+    return null;
   }
 
   @Test
@@ -267,9 +284,8 @@ class AppBuilderTest {
     find(setup, "name2", JTextField.class).setText("Bob");
     find(setup, "start", JButton.class).doClick();
     flush();
-    assertEquals(
-        "Weather unavailable: normal resource production   |   Bonus: none",
-        find(offlineApp, "weather", JLabel.class).getText());
+    assertEquals("Current turn: Ann", find(offlineApp, "turn", JLabel.class).getText());
+    assertNotNull(labelWithText(offlineApp, "Unavailable"), "the game overview says so");
   }
 
   @Test

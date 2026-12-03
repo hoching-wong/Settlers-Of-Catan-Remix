@@ -20,7 +20,6 @@ import java.awt.geom.Ellipse2D;
 import java.awt.geom.Line2D;
 import java.awt.geom.Path2D;
 import java.awt.geom.Point2D;
-import java.awt.geom.RoundRectangle2D;
 import java.util.ArrayList;
 import java.util.List;
 import javax.swing.JPanel;
@@ -31,9 +30,12 @@ import javax.swing.JPanel;
  * {@link BoardClickListener}s.
  */
 public class BoardPanel extends JPanel {
-  /** Half the width and height of the board in board units, plus a margin of sea. */
-  private static final double HALF_WIDTH = Math.sqrt(3) * 2.5 + 0.55;
-  private static final double HALF_HEIGHT = 4.0 + 0.55;
+  /**
+   * Half the width and height of the board in board units, plus a margin just big enough for a
+   * highlighted corner on the outside of the board.
+   */
+  private static final double HALF_WIDTH = Math.sqrt(3) * 2.5 + 0.4;
+  private static final double HALF_HEIGHT = 4.0 + 0.4;
   /** How close (in board units) the mouse must be to pick a corner or an edge. */
   private static final double PICK_RADIUS = 0.32;
 
@@ -42,11 +44,14 @@ public class BoardPanel extends JPanel {
   private int hoverVertex = -1;
   private int hoverEdge = -1;
 
-  /** Creates the panel and redraws it whenever the view model changes. */
+  /**
+   * Creates the panel and redraws it whenever the view model changes. It is see-through, so only
+   * the tiles are drawn, on whatever is behind the board.
+   */
   public BoardPanel(BoardViewModel viewModel) {
     this.viewModel = viewModel;
     setPreferredSize(new Dimension(720, 640));
-    setBackground(new Color(0xEDE6D6));
+    setOpaque(false);
     viewModel.addPropertyChangeListener(evt -> repaint());
 
     MouseAdapter mouse = new MouseAdapter() {
@@ -172,7 +177,6 @@ public class BoardPanel extends JPanel {
     BoardState state = viewModel.getState();
     double s = scale();
 
-    drawSea(g, s);
     for (TileView tile : state.getTiles()) {
       drawTile(g, tile, s);
     }
@@ -193,19 +197,6 @@ public class BoardPanel extends JPanel {
       }
     }
     g.dispose();
-  }
-
-  private void drawSea(Graphics2D g, double s) {
-    double w = 2 * HALF_WIDTH * s;
-    double h = 2 * HALF_HEIGHT * s;
-    double x = (getWidth() - w) / 2;
-    double y = (getHeight() - h) / 2;
-    RoundRectangle2D sea = new RoundRectangle2D.Double(x, y, w, h, s * 1.2, s * 1.2);
-    g.setColor(BoardColors.SEA);
-    g.fill(sea);
-    g.setColor(BoardColors.SEA_EDGE);
-    g.setStroke(new BasicStroke((float) (s * 0.08)));
-    g.draw(sea);
   }
 
   private void drawTile(Graphics2D g, TileView tile, double s) {

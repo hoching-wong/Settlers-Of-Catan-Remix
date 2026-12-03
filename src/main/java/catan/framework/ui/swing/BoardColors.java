@@ -5,8 +5,6 @@ import java.util.Map;
 
 /** The colours used to draw the board. Only the Swing layer knows about colours. */
 public final class BoardColors {
-  public static final Color SEA = new Color(0x2F6F9F);
-  public static final Color SEA_EDGE = new Color(0x245A82);
   public static final Color HEX_BORDER = new Color(0xF3E7C9);
   public static final Color TOKEN_FILL = new Color(0xFBF4E2);
   public static final Color TOKEN_BORDER = new Color(0x6B5B3E);
