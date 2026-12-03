@@ -99,6 +99,15 @@ public class BackgroundPanel extends JPanel implements PropertyChangeListener {
     drawing.dispose();
   }
 
+  /**
+   * Returns false, because the panel's children may overlap, such as the Quit button laid over the
+   * screens. Swing then repaints whatever is under a child that changes.
+   */
+  @Override
+  public boolean isOptimizedDrawingEnabled() {
+    return false;
+  }
+
   /** Repaints when the screen changes, so the photo appears and disappears with its screen. */
   @Override
   public void propertyChange(PropertyChangeEvent event) {

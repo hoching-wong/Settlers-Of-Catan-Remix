@@ -7,6 +7,7 @@ import catan.framework.persistence.InMemoryGameRepository;
 import catan.framework.persistence.JsonFileWinRecordRepository;
 import catan.framework.ui.swing.BackgroundPanel;
 import catan.framework.ui.swing.BoardView;
+import catan.framework.ui.swing.CornerOverlayLayout;
 import catan.framework.ui.swing.GameOverView;
 import catan.framework.ui.swing.GameSetupDialog;
 import catan.framework.ui.swing.GameSetupPanel;
@@ -76,7 +77,6 @@ import catan.usecase.viewgamestatus.ViewGameStatusInteractor;
 import catan.usecase.weather.WeatherDataAccessInterface;
 import catan.usecase.weather.WeatherInputBoundary;
 import catan.usecase.weather.WeatherInteractor;
-import java.awt.BorderLayout;
 import java.awt.Dimension;
 import java.awt.Window;
 import java.awt.image.BufferedImage;
@@ -335,8 +335,9 @@ public class AppBuilder {
   }
 
   /**
-   * Builds the screens with a Quit button above them that stays on every screen. The start menu's
-   * photo fills the whole window behind the menu and the Quit button.
+   * Builds the screens with a Quit button in the top right corner that stays on every screen. The
+   * button sits over the screens, not above them, so each screen can use the whole window. The
+   * start menu's photo fills the whole window behind the menu and the Quit button.
    *
    * @param quit what happens once the player has agreed to quit
    * @return the window's content
@@ -358,8 +359,10 @@ public class AppBuilder {
     screens.setOpaque(false);
 
     JPanel content = new BackgroundPanel(viewManager, Screen.START_MENU, photo);
-    content.add(quitBar, BorderLayout.NORTH);
-    content.add(screens, BorderLayout.CENTER);
+    content.setLayout(new CornerOverlayLayout());
+    // The Quit bar is added first, so it is drawn over the screens and gets the clicks.
+    content.add(quitBar, CornerOverlayLayout.CORNER);
+    content.add(screens, CornerOverlayLayout.FILL);
     return content;
   }
 
