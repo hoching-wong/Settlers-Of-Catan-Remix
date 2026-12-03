@@ -4,13 +4,17 @@ import catan.interfaceadapter.viewmodel.LongestRoadViewModel;
 import java.awt.BorderLayout;
 import java.awt.Color;
 import java.awt.Component;
+import java.awt.Dimension;
 import java.awt.Font;
+import java.awt.FontMetrics;
 import java.awt.Graphics;
 import java.awt.Graphics2D;
 import java.awt.RenderingHints;
 import java.awt.geom.RoundRectangle2D;
 import java.beans.PropertyChangeEvent;
 import java.beans.PropertyChangeListener;
+import java.util.ArrayList;
+import java.util.List;
 import java.util.Objects;
 import javax.swing.BorderFactory;
 import javax.swing.Icon;
@@ -32,6 +36,10 @@ public class LongestRoadPanel extends JPanel implements PropertyChangeListener {
   private static final Color BONUS_COLOR = new Color(0xFBF1D4);
   private static final Color NO_BONUS_COLOR = new Color(0xF1EEE8);
   private static final Color INACTIVE_COLOR = new Color(0x96958D);
+
+  private static final String NO_HOLDER_TEXT = "None";
+  private static final String NO_BONUS_TEXT = "0 VP";
+  private static final String BONUS_TEXT = "+2 VP";
 
   private final JLabel holderLabel = new JLabel();
   private final JLabel lengthLabel = new JLabel();
@@ -62,6 +70,46 @@ public class LongestRoadPanel extends JPanel implements PropertyChangeListener {
     viewModel.addPropertyChangeListener(this);
 
     refreshFromViewModel();
+    reserveWidthFor(List.of());
+  }
+
+  /**
+   * Keeps room for the longest of these names, so the holder's name is never cut off and the panel
+   * does not change width when Longest Road passes to another player or to no one.
+   *
+   * @param names the names of every player who could hold Longest Road
+   * @throws NullPointerException if the list or any name is null
+   */
+  public void reserveWidthFor(List<String> names) {
+    List<String> holderTexts = new ArrayList<>(List.copyOf(names));
+    holderTexts.add(NO_HOLDER_TEXT);
+
+    reserveWidth(holderLabel, holderTexts);
+    reserveWidth(bonusLabel, List.of(NO_BONUS_TEXT, BONUS_TEXT));
+
+    revalidate();
+    repaint();
+  }
+
+  /**
+   * Makes a label as wide as it would be with the widest of these texts, whatever it shows.
+   *
+   * @param label the label
+   * @param texts every text the label can show
+   */
+  private static void reserveWidth(JLabel label, List<String> texts) {
+    label.setPreferredSize(null);
+
+    final Dimension natural = label.getPreferredSize();
+    final FontMetrics metrics = label.getFontMetrics(label.getFont());
+    final int otherWidth = natural.width - metrics.stringWidth(label.getText());
+    int width = natural.width;
+
+    for (String text : texts) {
+      width = Math.max(width, otherWidth + metrics.stringWidth(text));
+    }
+
+    label.setPreferredSize(new Dimension(width, natural.height));
   }
 
   /** Creates the Longest Road heading and its separator. */
@@ -159,14 +207,14 @@ public class LongestRoadPanel extends JPanel implements PropertyChangeListener {
    */
   private void updateLongestRoad(String holderName, int roadLength) {
     if (holderName == null) {
-      holderLabel.setText("None");
+      holderLabel.setText(NO_HOLDER_TEXT);
       holderLabel.setForeground(INACTIVE_COLOR);
       holderLabel.setToolTipText(null);
 
       lengthLabel.setText("-");
       lengthLabel.setForeground(INACTIVE_COLOR);
 
-      bonusLabel.setText("0 VP");
+      bonusLabel.setText(NO_BONUS_TEXT);
       bonusLabel.setForeground(INACTIVE_COLOR);
       bonusBlock.setBackground(NO_BONUS_COLOR);
 
@@ -179,7 +227,7 @@ public class LongestRoadPanel extends JPanel implements PropertyChangeListener {
       lengthLabel.setText(String.valueOf(roadLength));
       lengthLabel.setForeground(POINTS_COLOR);
 
-      bonusLabel.setText("+2 VP");
+      bonusLabel.setText(BONUS_TEXT);
       bonusLabel.setForeground(GOLD_COLOR);
       bonusBlock.setBackground(BONUS_COLOR);
 

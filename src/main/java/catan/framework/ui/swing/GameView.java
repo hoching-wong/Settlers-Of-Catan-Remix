@@ -180,7 +180,11 @@ public class GameView extends JPanel implements PropertyChangeListener {
   public void setGameStatusPanel(JComponent statusPanel) {
     Objects.requireNonNull(statusPanel, "statusPanel");
 
-    statusPanel.setPreferredSize(new Dimension(320, 520));
+    // A GameStatusPanel sizes itself so long player names fit; any other panel gets a fixed size.
+    if (!(statusPanel instanceof GameStatusPanel)) {
+      statusPanel.setPreferredSize(
+          new Dimension(GameStatusPanel.DEFAULT_WIDTH, GameStatusPanel.DEFAULT_HEIGHT));
+    }
 
     JComponent previousPanel =
         (JComponent) ((BorderLayout) sidePanel.getLayout()).getLayoutComponent(BorderLayout.CENTER);

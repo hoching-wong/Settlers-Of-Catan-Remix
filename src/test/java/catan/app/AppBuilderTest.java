@@ -21,6 +21,7 @@ import catan.entity.Tile;
 import catan.entity.Vertex;
 import catan.framework.persistence.InMemoryGameRepository;
 import catan.framework.ui.swing.BoardPanel;
+import catan.framework.ui.swing.GameSetupPanel;
 import catan.framework.ui.swing.ScreenSwitcher;
 import catan.interfaceadapter.viewmodel.BoardPoint;
 import catan.interfaceadapter.viewmodel.BoardState;
@@ -46,10 +47,19 @@ class AppBuilderTest {
   private final WeatherDataAccessInterface sunny = city -> 0;
   private final FakeWinRecordRepository winRecords = new FakeWinRecordRepository();
   private final AppBuilder builder =
-      new AppBuilder(new Random(5), sunny, repository, winRecords, Runnable::run);
-  private final ScreenSwitcher app = builder.buildScreens();
+      new AppBuilder(
+          new Random(5), sunny, repository, new FakeWinRecordRepository(), Runnable::run);
+  /** The game setup form, handed over by the Play button instead of opening in a window. */
+  private GameSetupPanel setup;
+  private final ScreenSwitcher app = buildWithoutSetupWindow(builder);
 
   // ---- helpers ----
+
+  /** Builds the screens with Play handing over its form, since a window would wait for a click. */
+  private ScreenSwitcher buildWithoutSetupWindow(AppBuilder appBuilder) {
+    appBuilder.setGameSetupOpener((window, panel) -> setup = panel);
+    return appBuilder.buildScreens();
+  }
 
   private String label(String name) {
     return find(app, name, JLabel.class).getText();
@@ -91,12 +101,14 @@ class AppBuilderTest {
   }
 
   private void startNewGame(String city, String... names) {
-    find(app, "playerCount", JComboBox.class).setSelectedItem(names.length);
+    click("play");
+    find(setup, "playerCount", JComboBox.class).setSelectedItem(names.length);
     for (int i = 0; i < names.length; i++) {
-      find(app, "name" + (i + 1), JTextField.class).setText(names[i]);
+      find(setup, "name" + (i + 1), JTextField.class).setText(names[i]);
     }
-    find(app, "city", JComboBox.class).setSelectedItem(city);
-    click("start");
+    find(setup, "city", JComboBox.class).setSelectedItem(city);
+    find(setup, "start", JButton.class).doClick();
+    flush();
   }
 
   private static <T extends Component> T findType(Container root, Class<T> type) {
@@ -203,7 +215,10 @@ class AppBuilderTest {
 
   @Test
   void opensOnTheStartMenu() {
-    assertTrue(isVisibleChain(find(app, "start", JButton.class)));
+    assertTrue(isVisibleChain(find(app, "play", JButton.class)));
+    assertTrue(isVisibleChain(find(app, "rules", JButton.class)));
+    assertTrue(isVisibleChain(find(app, "leaderboard", JButton.class)));
+    assertNull(find(app, "start", JButton.class), "the setup form only opens from Play");
     assertFalse(isVisibleChain(find(app, "endTurn", JButton.class)));
     assertFalse(isVisibleChain(find(app, "backToMenu", JButton.class)));
   }
@@ -212,7 +227,7 @@ class AppBuilderTest {
   void validStartShowsTheGameScreenWithTheTurn() {
     startNewGame("Toronto", "Ann", "Bob");
 
-    assertFalse(isVisibleChain(find(app, "start", JButton.class)));
+    assertFalse(isVisibleChain(find(app, "play", JButton.class)));
     assertTrue(isVisibleChain(find(app, "endTurn", JButton.class)));
     assertEquals("Current turn: Ann", label("turn"));
     assertEquals("Place a settlement", label("instruction"));
@@ -223,9 +238,9 @@ class AppBuilderTest {
   @Test
   void missingCityKeepsTheStartMenuAndShowsTheMessage() {
     startNewGame(null, "Ann", "Bob");
-    assertTrue(isVisibleChain(find(app, "start", JButton.class)));
+    assertTrue(isVisibleChain(find(app, "play", JButton.class)));
     assertEquals(
-        "Please select a city.", find(app, "startMenuError", JLabel.class).getText().strip());
+        "Please select a city.", find(setup, "startMenuError", JLabel.class).getText().strip());
     assertNull(repository.get());
   }
 
@@ -246,11 +261,12 @@ class AppBuilderTest {
             new InMemoryGameRepository(),
             new FakeWinRecordRepository(),
             Runnable::run);
-    ScreenSwitcher offlineApp = offline.buildScreens();
-    ((JComboBox<?>) find(offlineApp, "city", JComboBox.class)).setSelectedItem("Tokyo");
-    find(offlineApp, "name1", JTextField.class).setText("Ann");
-    find(offlineApp, "name2", JTextField.class).setText("Bob");
-    find(offlineApp, "start", JButton.class).doClick();
+    ScreenSwitcher offlineApp = buildWithoutSetupWindow(offline);
+    find(offlineApp, "play", JButton.class).doClick();
+    ((JComboBox<?>) find(setup, "city", JComboBox.class)).setSelectedItem("Tokyo");
+    find(setup, "name1", JTextField.class).setText("Ann");
+    find(setup, "name2", JTextField.class).setText("Bob");
+    find(setup, "start", JButton.class).doClick();
     flush();
     assertEquals(
         "Weather unavailable: normal resource production   |   Bonus: none",
@@ -400,9 +416,9 @@ class AppBuilderTest {
     assertEquals("Bob: 2 points", label("score1"));
 
     click("backToMenu");
-    assertTrue(isVisibleChain(find(app, "start", JButton.class)));
+    assertTrue(isVisibleChain(find(app, "play", JButton.class)));
     assertNull(repository.get());
-    assertEquals("", find(app, "name1", JTextField.class).getText());
+    assertEquals("", find(setup, "name1", JTextField.class).getText());
 
     startNewGame("Tokyo", "Cat", "Dan", "Eve");
     assertEquals("Current turn: Cat", label("turn"));

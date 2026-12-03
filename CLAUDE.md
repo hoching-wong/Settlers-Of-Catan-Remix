@@ -1,4 +1,4 @@
-# Settlers of Catan Remix
+# Catan Remix
 
 Java 26, Maven, Swing. A local 2-4 player Catan variant with a weather-based resource bonus from the Open-Meteo API. The README is the source of truth for the game rules, use cases and entity signatures. Read it before changing any entity.
 

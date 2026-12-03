@@ -13,6 +13,7 @@ import catan.entity.Vertex;
 import catan.framework.persistence.InMemoryGameRepository;
 import catan.framework.persistence.JsonFileWinRecordRepository;
 import catan.framework.ui.swing.BoardPanel;
+import catan.framework.ui.swing.GameSetupPanel;
 import catan.framework.ui.swing.LeaderboardPanel;
 import catan.framework.ui.swing.ScreenSwitcher;
 import catan.interfaceadapter.viewmodel.BoardPoint;
@@ -54,6 +55,8 @@ class AppBuilderWinRecordsTest {
   private final List<LeaderboardPanel> openedPanels = new ArrayList<>();
   private AppBuilder builder;
   private ScreenSwitcher app;
+  /** The game setup form, handed over by the Play button instead of opening in a window. */
+  private GameSetupPanel setup;
 
   private Path statsFile() {
     return dir.resolve("data").resolve("game_stats.json");
@@ -63,6 +66,7 @@ class AppBuilderWinRecordsTest {
   private void build(WinRecordRepository winRecords) {
     builder = new AppBuilder(new Random(5), city -> 0, games, winRecords, Runnable::run);
     builder.setLeaderboardOpener((window, panel) -> openedPanels.add(panel));
+    builder.setGameSetupOpener((window, panel) -> setup = panel);
     app = builder.buildScreens();
   }
 
@@ -111,12 +115,14 @@ class AppBuilderWinRecordsTest {
   // ---- driving a game ----
 
   private void startGame(String... names) {
-    find(app, "playerCount", JComboBox.class).setSelectedItem(names.length);
+    click("play");
+    find(setup, "playerCount", JComboBox.class).setSelectedItem(names.length);
     for (int i = 0; i < names.length; i++) {
-      find(app, "name" + (i + 1), JTextField.class).setText(names[i]);
+      find(setup, "name" + (i + 1), JTextField.class).setText(names[i]);
     }
-    find(app, "city", JComboBox.class).setSelectedItem("Toronto");
-    click("start");
+    find(setup, "city", JComboBox.class).setSelectedItem("Toronto");
+    find(setup, "start", JButton.class).doClick();
+    flush();
   }
 
   private void finishSetup(Game game) {

@@ -16,6 +16,7 @@ import catan.entity.GamePhase;
 import catan.entity.Player;
 import catan.entity.Vertex;
 import catan.framework.persistence.InMemoryGameRepository;
+import catan.framework.ui.swing.GameSetupPanel;
 import catan.framework.ui.swing.QuitBar;
 import catan.framework.ui.swing.ScreenSwitcher;
 import catan.usecase.port.FakeWinRecordRepository;
@@ -48,22 +49,27 @@ class AppBuilderQuitTest {
   private int questions;
   private boolean answerYes;
 
+  /** The game setup form, handed over by the Play button instead of opening in a window. */
+  private GameSetupPanel setup;
+
   {
     builder.setQuitConfirm(
         window -> {
           questions++;
           return answerYes;
         });
+    builder.setGameSetupOpener((window, panel) -> setup = panel);
   }
 
   // ---- helpers ----
 
-  private static void startGame(Container root) {
-    find(root, "playerCount", JComboBox.class).setSelectedItem(2);
-    find(root, "name1", JTextField.class).setText("Ann");
-    find(root, "name2", JTextField.class).setText("Bob");
-    find(root, "city", JComboBox.class).setSelectedItem("Toronto");
-    find(root, "start", JButton.class).doClick();
+  private void startGame(Container root) {
+    find(root, "play", JButton.class).doClick();
+    find(setup, "playerCount", JComboBox.class).setSelectedItem(2);
+    find(setup, "name1", JTextField.class).setText("Ann");
+    find(setup, "name2", JTextField.class).setText("Bob");
+    find(setup, "city", JComboBox.class).setSelectedItem("Toronto");
+    find(setup, "start", JButton.class).doClick();
     flush();
   }
 

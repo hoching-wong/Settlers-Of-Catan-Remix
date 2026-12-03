@@ -1,4 +1,4 @@
-# Settlers-Of-Catan-Remix
+# Catan-Remix
 
 ## Team Information
 
@@ -13,7 +13,7 @@
 ## Project Description
 
 ### Domain
-Our own rendition of the classic board game Settlers of Catan.
+Our own rendition of the classic board game Catan.
 
 A local multiplayer strategy board game where players compete to build and expand their civilizations. Place roads, settlements (1 point each), and cities (2 points each), and roll dice to gather resources. Build more infrastructure, compete for the Longest Road, and be the first to reach 10 victory points!
 
@@ -25,7 +25,7 @@ Our game also incorporates real-world weather conditions to influence resource p
 
 ### 1. Game Setup
 - The game supports 2–4 players playing locally on the same device
-- Each player enters a unique name before starting the game
+- Each player enters a unique name of at most 20 characters (spaces included) before starting the game. Spaces at the start and end of a name are removed
 - Players select a city from six predefined locations: Toronto, London, Tokyo, New York, Paris, and Sydney
 - A new board is randomly generated for each game. The desert is placed in the centre, while the other 18 resource hexes and number tokens are shuffled. The red numbers (6 and 8) are never placed on neighbouring hexes
 - After the game starts, players take turns placing their initial settlements and roads
@@ -225,22 +225,27 @@ Preconditions:
 - The game has been launched
 
 Main path:
-1. The system prompts the player to select the number of players (2–4)
-2. The player selects the desired number of players
-3. The system prompts each player to enter their name.
-4. Each player enters their name and confirms their selection
-5. The system initializes a shared game board
-6. The system establishes the initial placement order using a snake order (forward order followed by reverse order), and each player places one settlement and one adjacent road during each placement turn. After a player places their second settlement, the system gives them 1 resource for each resource tile adjacent to it (the desert gives nothing).
-7. Once all players have placed two settlements and two roads, regular gameplay begins with Player 1, following the player order (P1 → P2 → P3 → P4, depending on the number of players).
-8. The system displays the game board and indicates which player's turn it is
-9. Players take turns interacting with the same board
-10. After a player's turn ends, the system switches control to the next player
+1. The player clicks **Play** on the main menu
+2. The system opens the **Game Setup** window, which cannot be resized
+3. The system prompts the player to select the number of players (2–4)
+4. The player selects the desired number of players
+5. The system prompts each player to enter their name.
+6. Each player enters their name and confirms their selection by clicking **Start Game** at the bottom of the Game Setup window
+7. The system closes the Game Setup window and initializes a shared game board
+8. The system establishes the initial placement order using a snake order (forward order followed by reverse order), and each player places one settlement and one adjacent road during each placement turn. After a player places their second settlement, the system gives them 1 resource for each resource tile adjacent to it (the desert gives nothing).
+9. Once all players have placed two settlements and two roads, regular gameplay begins with Player 1, following the player order (P1 → P2 → P3 → P4, depending on the number of players).
+10. The system displays the game board and indicates which player's turn it is
+11. Players take turns interacting with the same board
+12. After a player's turn ends, the system switches control to the next player
 
 Alternate path:
-2. If the player selects fewer than 2 or more than 4 players, the system does not allow the selection.
-4. If a player enters an empty or invalid name, the system prompts them to enter a valid name.
-4. If two players enter the same name, the system prompts them to choose different names.
-9. If a player attempts to perform an action during another player's turn, the system prevents the action.
+2. If the player closes the Game Setup window without clicking Start Game, the system returns to the main menu and no game is started.
+4. If the player selects fewer than 2 or more than 4 players, the system does not allow the selection.
+6. If a player enters an empty or invalid name, the system prompts them to enter a valid name.
+6. If two players enter the same name, the system prompts them to choose different names.
+6. The name field does not accept more than 20 characters, spaces included. If a longer name still reaches the system, it prompts the player to enter a name of at most 20 characters.
+6. If the system prompts for a valid name, the Game Setup window stays open so the names can be fixed.
+11. If a player attempts to perform an action during another player's turn, the system prevents the action.
 
 Post-conditions:
 - A game with 2–4 players is successfully initialized
@@ -894,13 +899,16 @@ The weather API integration is tested using a local HTTP server to verify succes
 
 ### Starting a Game
 
-1. Select the number of players (2–4)
-2. Enter a unique name for each player
-3. Select a city from the predefined list (Toronto, London, Tokyo, New York, Paris, or Sydney)
-4. Click **Start Game**
-5. The system retrieves the weather information, determines the corresponding resource production bonus, and generates a new game board
-6. Players take turns placing their initial settlements and roads: click a corner of the board to place a settlement, then click an edge next to it to place a road
-7. Once all players have placed two settlements and two roads, regular gameplay begins
+The program opens on the main menu, with **Play**, **Rules** and **Leaderboard** stacked in the middle of the screen.
+
+1. Click **Play** to open the **Game Setup** window (it cannot be resized and closes by itself once the game starts)
+2. Select the number of players (2–4)
+3. Enter a unique name for each player
+4. Select a city from the predefined list (Toronto, London, Tokyo, New York, Paris, or Sydney)
+5. Click **Start Game** at the bottom of the window
+6. The system retrieves the weather information, determines the corresponding resource production bonus, and generates a new game board
+7. Players take turns placing their initial settlements and roads: click a corner of the board to place a settlement, then click an edge next to it to place a road
+8. Once all players have placed two settlements and two roads, regular gameplay begins
 
 ### Playing the Game
 
@@ -942,7 +950,7 @@ Only the current player can exchange resources. Resource exchanges are not allow
 ### Reading the Rules
 
 1. Click **Rules** on the main menu
-2. Scroll through a short summary of the game rules: setup, a turn, building costs, the weather bonus, the Resource Shop, Longest Road and winning
+2. Scroll through the game rules, written for players who have never played Catan: the goal, the board, setup, a turn, building costs, the weather bonus, the Resource Shop, Longest Road and winning
 3. Click **Close** to return to the main menu
 
 ### Viewing the Leaderboard

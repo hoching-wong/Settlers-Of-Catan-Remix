@@ -34,6 +34,34 @@ final class UiStyle {
     label.setFont(label.getFont().deriveFont(style, size));
   }
 
+  /**
+   * Shows centred text in a label. Text wider than the given width wraps onto more lines, so a long
+   * message is never cut off and never widens its window. Text that fits is shown as it is.
+   *
+   * @param label the label
+   * @param text the text to show
+   * @param width the widest the text may be, in pixels
+   */
+  static void setWrappedText(JLabel label, String text, int width) {
+    if (label.getFontMetrics(label.getFont()).stringWidth(text) <= width) {
+      label.setText(text);
+      return;
+    }
+
+    // Swing's HTML draws one "pt" as one pixel; a "px" would come out about a third wider.
+    label.setText(
+        "<html><div style='text-align: center; width: "
+            + width
+            + "pt'>"
+            + escapeHtml(text)
+            + "</div></html>");
+  }
+
+  /** Stops characters in the text, such as a player's name, from being read as HTML. */
+  private static String escapeHtml(String text) {
+    return text.replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;");
+  }
+
   /** Creates a translated, antialiased graphics context for an icon. */
   static Graphics2D iconGraphics(Graphics graphics, int x, int y, float stroke) {
     Graphics2D drawing = (Graphics2D) graphics.create();
