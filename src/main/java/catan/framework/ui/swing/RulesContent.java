@@ -204,9 +204,9 @@ final class RulesContent {
                       "If you need a different resource, click Shop to trade (see Resource"
                           + " Shop)."),
                   Rule.plain(
-                      "To build, choose Road, Settlement or City from the Build menu above the"
-                          + " board, then click one of the highlighted spots. You can build as"
-                          + " many times as you can afford."),
+                      "To build, click Build under the board, choose Road, Settlement or City,"
+                          + " then click one of the highlighted spots. You can build as many times"
+                          + " as you can afford."),
                   Rule.plain(
                       "Click End Turn. Play passes to the next player (P1, P2, P3, P4, then back"
                           + " to P1)."))),
@@ -309,6 +309,26 @@ final class RulesContent {
                           + " the middle of their turn."))));
 
   private RulesContent() {}
+
+  /**
+   * Returns what a building costs, as the rules show it under Building Costs.
+   *
+   * @param building the building's name, such as "Road"
+   * @return its cost, one chip per resource
+   * @throws IllegalArgumentException if the rules give no cost for it
+   */
+  static List<Chip> buildingCost(String building) {
+    for (Section section : SECTIONS) {
+      if (section.title().equals("Building Costs")) {
+        for (Rule rule : section.rules()) {
+          if (building.equals(rule.label()) && !rule.chips().isEmpty()) {
+            return rule.chips();
+          }
+        }
+      }
+    }
+    throw new IllegalArgumentException("The rules give no cost for " + building);
+  }
 
   /**
    * Returns the rules as plain text: each title in capitals, then its rules. Sentences are plain

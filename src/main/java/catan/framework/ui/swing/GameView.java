@@ -34,12 +34,14 @@ public class GameView extends JPanel implements PropertyChangeListener {
   private RollDiceController rollDiceController;
   private final LongestRoadPanel longestRoadPanel;
   private Consumer<Window> resourceShopOpener;
+  private Consumer<Window> buildMenuOpener;
 
   private final JLabel turnLabel = new JLabel(" ");
   private final JLabel instructionLabel = new JLabel(" ");
   private final JLabel messageLabel = new JLabel(" ", SwingConstants.CENTER);
   private final JLabel errorLabel = new JLabel(" ", SwingConstants.CENTER);
   private final JButton rollDiceButton = new JButton("Roll Dice");
+  private final JButton buildButton = new JButton("Build");
   private final JButton shopButton = new JButton("Shop");
   private final JButton endTurnButton = new JButton("End Turn");
   private final JPanel boardSlot = new JPanel(new BorderLayout());
@@ -90,6 +92,10 @@ public class GameView extends JPanel implements PropertyChangeListener {
           }
         });
 
+    buildButton.setName("build");
+    buildButton.setEnabled(false);
+    buildButton.addActionListener(event -> openBuildMenu());
+
     shopButton.setName("resourceShop");
     shopButton.setEnabled(false);
     shopButton.addActionListener(event -> openResourceShop());
@@ -126,6 +132,7 @@ public class GameView extends JPanel implements PropertyChangeListener {
     buttons.setAlignmentX(CENTER_ALIGNMENT);
 
     buttons.add(rollDiceButton);
+    buttons.add(buildButton);
     buttons.add(shopButton);
     buttons.add(endTurnButton);
 
@@ -153,6 +160,23 @@ public class GameView extends JPanel implements PropertyChangeListener {
   public void setResourceShopOpener(Consumer<Window> opener) {
     this.resourceShopOpener = Objects.requireNonNull(opener, "opener");
     shopButton.setEnabled(true);
+  }
+
+  /**
+   * Connects the Build button to the Build menu.
+   *
+   * @param opener the callback that opens the Build menu over the game window
+   */
+  public void setBuildMenuOpener(Consumer<Window> opener) {
+    this.buildMenuOpener = Objects.requireNonNull(opener, "opener");
+    buildButton.setEnabled(true);
+  }
+
+  /** Opens the Build menu over the current game window. */
+  private void openBuildMenu() {
+    if (buildMenuOpener != null) {
+      buildMenuOpener.accept(SwingUtilities.getWindowAncestor(this));
+    }
   }
 
   /** Opens the resource shop over the current game window. */

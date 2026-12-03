@@ -1,14 +1,18 @@
 package catan.framework.ui.swing;
 
 import java.awt.BasicStroke;
+import java.awt.BorderLayout;
 import java.awt.Color;
 import java.awt.Dimension;
+import java.awt.Font;
 import java.awt.Graphics;
 import java.awt.Graphics2D;
 import java.awt.RenderingHints;
 import java.util.Map;
+import javax.swing.BorderFactory;
 import javax.swing.JLabel;
 import javax.swing.JPanel;
+import javax.swing.SwingConstants;
 
 /** Shared Swing styling and icon drawing helpers for the overview panels. */
 final class UiStyle {
@@ -21,7 +25,32 @@ final class UiStyle {
           "WOOL", new Color(0xF0F1F2),
           "ORE", new Color(0xE6DDF1));
 
+  private static final Color CHIP_TEXT_COLOR = new Color(0x333333);
+
   private UiStyle() {}
+
+  /**
+   * Creates a rounded chip in a resource's colour with its icon and some text, such as "1 Lumber"
+   * in a building cost. The rules and the Build menu use the same chips.
+   *
+   * @param resource the resource, such as "LUMBER"
+   * @param text what the chip says
+   * @return the chip, named "chip-" and the resource
+   */
+  static JPanel createResourceChip(String resource, String text) {
+    final RoundedPanel block = new RoundedPanel(9, null);
+    block.setName("chip-" + resource);
+    block.setLayout(new BorderLayout());
+    block.setBackground(resourceColor(resource));
+    block.setBorder(BorderFactory.createEmptyBorder(3, 6, 3, 8));
+
+    JLabel label = new JLabel(text, new ResourceIcon(resource), SwingConstants.LEFT);
+    styleLabel(label, CHIP_TEXT_COLOR, Font.PLAIN, 13f);
+    label.setIconTextGap(4);
+    block.add(label, BorderLayout.CENTER);
+
+    return block;
+  }
 
   /** Returns the background colour for a resource, or null if it is unknown. */
   static Color resourceColor(String resource) {

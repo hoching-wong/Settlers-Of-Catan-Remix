@@ -21,6 +21,7 @@ import catan.entity.Tile;
 import catan.entity.Vertex;
 import catan.framework.persistence.InMemoryGameRepository;
 import catan.framework.ui.swing.BoardPanel;
+import catan.framework.ui.swing.BuildMenuPanel;
 import catan.framework.ui.swing.GameSetupPanel;
 import catan.framework.ui.swing.ScreenSwitcher;
 import catan.interfaceadapter.viewmodel.BoardPoint;
@@ -50,6 +51,8 @@ class AppBuilderTest {
           new Random(5), sunny, repository, new FakeWinRecordRepository(), Runnable::run);
   /** The game setup form, handed over by the Play button instead of opening in a window. */
   private GameSetupPanel setup;
+  /** The Build menu, handed over by the Build button instead of opening in a window. */
+  private BuildMenuPanel buildMenu;
   private final ScreenSwitcher app = buildWithoutSetupWindow(builder);
 
   // ---- helpers ----
@@ -57,6 +60,7 @@ class AppBuilderTest {
   /** Builds the screens with Play handing over its form, since a window would wait for a click. */
   private ScreenSwitcher buildWithoutSetupWindow(AppBuilder appBuilder) {
     appBuilder.setGameSetupOpener((window, panel) -> setup = panel);
+    appBuilder.setBuildMenuOpener((window, panel) -> buildMenu = panel);
     return appBuilder.buildScreens();
   }
 
@@ -97,6 +101,13 @@ class AppBuilderTest {
       }
     }
     return true;
+  }
+
+  /** Opens the Build menu and presses Build next to a building, such as "Road". */
+  private void build(String building) {
+    click("build");
+    find(buildMenu, "build-" + building, JButton.class).doClick();
+    flush();
   }
 
   private void startNewGame(String city, String... names) {
@@ -428,9 +439,10 @@ class AppBuilderTest {
   void theBoardViewTakesThePlaceOfThePlaceholder() {
     assertNull(find(app, "boardPlaceholder", JLabel.class));
     assertNotNull(findType(app, BoardPanel.class));
-    assertNotNull(buttonWithText(app, "Road"));
-    assertNotNull(buttonWithText(app, "Settlement"));
-    assertNotNull(buttonWithText(app, "City"));
+    assertNotNull(find(app, "build", JButton.class), "Build under the board");
+    assertNull(buttonWithText(app, "Road"), "no build buttons above the board");
+    assertNull(buttonWithText(app, "Settlement"));
+    assertNull(buttonWithText(app, "City"));
   }
 
   @Test
@@ -537,10 +549,13 @@ class AppBuilderTest {
   void theBuildMenuAsksForTheDiceFirst() {
     startNewGame("Toronto", "Ann", "Bob");
     finishSetup(repository.get());
-    buttonWithText(app, "Road").doClick();
-    flush();
-    assertEquals("Roll the dice before building.", board().getMessage());
-    assertTrue(board().isError());
+    build("Road");
+    assertEquals(
+        "Roll the dice before building.",
+        find(buildMenu, "buildMessage", JLabel.class).getText(),
+        "shown in the Build menu");
+    assertEquals("", board().getMessage(), "not on the board");
+    assertNull(board().getSelectedStructure());
   }
 
   @Test
@@ -554,8 +569,7 @@ class AppBuilderTest {
     ann.getResources().addResource(ResourceType.BRICK, 1);
     final int roadsBefore = ann.getRoads().size();
 
-    buttonWithText(app, "Road").doClick();
-    flush();
+    build("Road");
     assertEquals("ROAD", board().getSelectedStructure());
     assertFalse(board().getHighlightedEdgeIds().isEmpty());
 

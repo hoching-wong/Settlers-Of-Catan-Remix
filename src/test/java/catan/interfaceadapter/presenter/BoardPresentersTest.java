@@ -10,6 +10,7 @@ import catan.entity.BoardFactory;
 import catan.interfaceadapter.viewmodel.BoardPoint;
 import catan.interfaceadapter.viewmodel.BoardState;
 import catan.interfaceadapter.viewmodel.BoardViewModel;
+import catan.interfaceadapter.viewmodel.BuildMenuViewModel;
 import catan.interfaceadapter.viewmodel.EdgeView;
 import catan.interfaceadapter.viewmodel.LongestRoadViewModel;
 import catan.interfaceadapter.viewmodel.TileView;
@@ -103,6 +104,39 @@ class BoardPresentersTest {
     assertNull(vm.getState().getSelectedStructure());
     assertTrue(vm.getState().getHighlightedEdgeIds().isEmpty());
     assertTrue(vm.getState().isError());
+  }
+
+  @Test
+  void withABuildMenuAChosenStructureTellsTheMenu() {
+    BuildMenuViewModel menu = new BuildMenuViewModel();
+    List<String> chosen = new java.util.ArrayList<>();
+    menu.addPropertyChangeListener(
+        e -> {
+          if (BuildMenuViewModel.CHOSEN.equals(e.getPropertyName())) {
+            chosen.add((String) e.getNewValue());
+          }
+        });
+
+    new SelectStructurePresenter(vm, menu)
+        .prepareSuccessView(new SelectStructureOutputData("CITY", "VERTEX", List.of(7), "Ann"));
+
+    assertEquals(List.of("CITY"), chosen);
+    assertEquals("CITY", vm.getState().getSelectedStructure());
+    assertTrue(vm.getState().getMessage().contains("corner"));
+  }
+
+  @Test
+  void withABuildMenuTheErrorShowsInTheMenuNotOnTheBoard() {
+    BuildMenuViewModel menu = new BuildMenuViewModel();
+    vm.getState().select("ROAD", BoardState.EDGE, java.util.Set.of(3));
+    vm.getState().setMessage("Ann: click a highlighted edge to build a road.", false);
+
+    new SelectStructurePresenter(vm, menu).prepareFailView("You do not have enough resources.");
+
+    assertEquals("You do not have enough resources.", menu.getErrorMessage());
+    assertEquals("", vm.getState().getMessage());
+    assertFalse(vm.getState().isError());
+    assertNull(vm.getState().getSelectedStructure());
   }
 
   @Test

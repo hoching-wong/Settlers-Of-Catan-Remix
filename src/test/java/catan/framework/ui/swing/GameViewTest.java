@@ -160,6 +160,41 @@ class GameViewTest {
   }
 
   @Test
+  void theButtonsAreRollDiceBuildShopThenEndTurn() {
+    JPanel buttons = find(view, "gameButtons", JPanel.class);
+    List<String> names = new ArrayList<>();
+    for (java.awt.Component c : buttons.getComponents()) {
+      names.add(c.getName());
+    }
+
+    assertEquals(List.of("rollDice", "build", "resourceShop", "endTurn"), names);
+    assertEquals("Build", find(view, "build", JButton.class).getText());
+  }
+
+  @Test
+  void buildIsOffUntilTheBuildMenuIsConnected() {
+    JButton build = find(view, "build", JButton.class);
+    assertFalse(build.isEnabled());
+    assertDoesNotThrow(build::doClick);
+
+    view.setBuildMenuOpener(window -> {});
+
+    assertTrue(build.isEnabled());
+  }
+
+  @Test
+  void buildOpensTheBuildMenuEachTime() {
+    List<Window> opened = new ArrayList<>();
+    view.setBuildMenuOpener(opened::add);
+
+    find(view, "build", JButton.class).doClick();
+    find(view, "build", JButton.class).doClick();
+
+    assertEquals(2, opened.size());
+    assertThrows(NullPointerException.class, () -> view.setBuildMenuOpener(null));
+  }
+
+  @Test
   void rollDiceButtonCallsTheController() {
     List<RollDiceInputData> rollClicks = new ArrayList<>();
     view.setRollDiceController(new RollDiceController(rollClicks::add));
