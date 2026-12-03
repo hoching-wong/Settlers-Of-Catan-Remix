@@ -225,23 +225,27 @@ Preconditions:
 - The game has been launched
 
 Main path:
-1. The system prompts the player to select the number of players (2–4)
-2. The player selects the desired number of players
-3. The system prompts each player to enter their name.
-4. Each player enters their name and confirms their selection
-5. The system initializes a shared game board
-6. The system establishes the initial placement order using a snake order (forward order followed by reverse order), and each player places one settlement and one adjacent road during each placement turn. After a player places their second settlement, the system gives them 1 resource for each resource tile adjacent to it (the desert gives nothing).
-7. Once all players have placed two settlements and two roads, regular gameplay begins with Player 1, following the player order (P1 → P2 → P3 → P4, depending on the number of players).
-8. The system displays the game board and indicates which player's turn it is
-9. Players take turns interacting with the same board
-10. After a player's turn ends, the system switches control to the next player
+1. The player clicks **Play** on the main menu
+2. The system opens the **Game Setup** window, which cannot be resized
+3. The system prompts the player to select the number of players (2–4)
+4. The player selects the desired number of players
+5. The system prompts each player to enter their name.
+6. Each player enters their name and confirms their selection by clicking **Start Game** at the bottom of the Game Setup window
+7. The system closes the Game Setup window and initializes a shared game board
+8. The system establishes the initial placement order using a snake order (forward order followed by reverse order), and each player places one settlement and one adjacent road during each placement turn. After a player places their second settlement, the system gives them 1 resource for each resource tile adjacent to it (the desert gives nothing).
+9. Once all players have placed two settlements and two roads, regular gameplay begins with Player 1, following the player order (P1 → P2 → P3 → P4, depending on the number of players).
+10. The system displays the game board and indicates which player's turn it is
+11. Players take turns interacting with the same board
+12. After a player's turn ends, the system switches control to the next player
 
 Alternate path:
-2. If the player selects fewer than 2 or more than 4 players, the system does not allow the selection.
-4. If a player enters an empty or invalid name, the system prompts them to enter a valid name.
-4. If two players enter the same name, the system prompts them to choose different names.
-4. The name field does not accept more than 20 characters, spaces included. If a longer name still reaches the system, it prompts the player to enter a name of at most 20 characters.
-9. If a player attempts to perform an action during another player's turn, the system prevents the action.
+2. If the player closes the Game Setup window without clicking Start Game, the system returns to the main menu and no game is started.
+4. If the player selects fewer than 2 or more than 4 players, the system does not allow the selection.
+6. If a player enters an empty or invalid name, the system prompts them to enter a valid name.
+6. If two players enter the same name, the system prompts them to choose different names.
+6. The name field does not accept more than 20 characters, spaces included. If a longer name still reaches the system, it prompts the player to enter a name of at most 20 characters.
+6. If the system prompts for a valid name, the Game Setup window stays open so the names can be fixed.
+11. If a player attempts to perform an action during another player's turn, the system prevents the action.
 
 Post-conditions:
 - A game with 2–4 players is successfully initialized
