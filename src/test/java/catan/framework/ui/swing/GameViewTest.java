@@ -175,7 +175,7 @@ class GameViewTest {
   void buildIsOffUntilTheBuildMenuIsConnected() {
     JButton build = find(view, "build", JButton.class);
     assertFalse(build.isEnabled());
-    assertDoesNotThrow(build::doClick);
+    assertDoesNotThrow(() -> build.doClick());
 
     view.setBuildMenuOpener(window -> {});
 
