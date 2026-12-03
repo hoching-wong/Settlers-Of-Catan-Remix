@@ -159,6 +159,27 @@ class AppBuilderQuitTest {
   }
 
   @Test
+  void theStartMenuPhotoFillsTheWindowBehindTheQuitBar() {
+    JComponent content = builder.buildContent(() -> quits++);
+    BackgroundPanel background = assertInstanceOf(BackgroundPanel.class, content);
+    BorderLayout layout = (BorderLayout) content.getLayout();
+
+    assertTrue(background.isShowingImage());
+    assertFalse(layout.getLayoutComponent(BorderLayout.NORTH).isOpaque(), "the Quit bar");
+    assertFalse(layout.getLayoutComponent(BorderLayout.CENTER).isOpaque(), "the screens");
+    assertTrue(find(content, "backgroundCredit", JPanel.class).isVisible());
+  }
+
+  @Test
+  void thePhotoIsOnlyBehindTheStartMenu() {
+    JComponent content = builder.buildContent(() -> quits++);
+
+    startGame(content);
+
+    assertFalse(((BackgroundPanel) content).isShowingImage());
+  }
+
+  @Test
   void quitWorksOnEveryScreenAndOnlyAsksDuringGame() {
     JComponent content = builder.buildContent(() -> quits++);
     JButton quit = find(content, "quit", JButton.class);
