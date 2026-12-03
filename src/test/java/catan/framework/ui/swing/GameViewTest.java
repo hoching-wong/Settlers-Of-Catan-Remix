@@ -254,6 +254,43 @@ class GameViewTest {
   }
 
   @Test
+  void duringTheStartingPlacementsTheButtonsDoNothingAndSayWhy() {
+    List<RollDiceInputData> rolls = new ArrayList<>();
+    List<Window> opened = new ArrayList<>();
+    view.setRollDiceController(new RollDiceController(rolls::add));
+    view.setRolledDiceOpener(opened::add);
+    view.setBuildMenuOpener(opened::add);
+    view.setResourceShopOpener(opened::add);
+    viewModel.startGame(List.of("Ann", "Bob"), "Ann", "Place a settlement");
+
+    for (String button : List.of("rollDice", "build", "resourceShop", "endTurn")) {
+      viewModel.setError("");
+      find(view, button, JButton.class).doClick();
+      flush();
+      assertEquals(
+          "Finish placing the starting settlements and roads first.", text("gameError"), button);
+    }
+
+    assertTrue(rolls.isEmpty());
+    assertTrue(opened.isEmpty(), "no menu opens");
+    assertTrue(endTurnClicks.isEmpty());
+  }
+
+  @Test
+  void afterTheStartingPlacementsTheButtonsWorkAgain() {
+    List<Window> opened = new ArrayList<>();
+    view.setBuildMenuOpener(opened::add);
+    viewModel.startGame(List.of("Ann", "Bob"), "Ann", "Place a settlement");
+
+    viewModel.setPlacingStartingPieces(false);
+    find(view, "build", JButton.class).doClick();
+    find(view, "endTurn", JButton.class).doClick();
+
+    assertEquals(1, opened.size());
+    assertEquals(1, endTurnClicks.size());
+  }
+
+  @Test
   void rollDiceButtonCallsTheController() {
     List<RollDiceInputData> rollClicks = new ArrayList<>();
     view.setRollDiceController(new RollDiceController(rollClicks::add));

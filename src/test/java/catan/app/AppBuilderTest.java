@@ -56,6 +56,8 @@ class AppBuilderTest {
   private BuildMenuPanel buildMenu;
   /** The Rolled Dice menu, handed over after a roll instead of opening in a window. */
   private RolledDicePanel rolledDice;
+  /** How many times the shop was opened; it is counted instead of opening a window. */
+  private int shopsOpened;
   private final ScreenSwitcher app = buildWithoutSetupWindow(builder);
 
   // ---- helpers ----
@@ -65,6 +67,7 @@ class AppBuilderTest {
     appBuilder.setGameSetupOpener((window, panel) -> setup = panel);
     appBuilder.setBuildMenuOpener((window, panel) -> buildMenu = panel);
     appBuilder.setRolledDiceOpener((window, panel) -> rolledDice = panel);
+    appBuilder.setResourceShopOpener((window, panel) -> shopsOpened++);
     return appBuilder.buildScreens();
   }
 
@@ -600,6 +603,35 @@ class AppBuilderTest {
 
   private String buildMenuMessage() {
     return find(buildMenu, "buildMessage", JLabel.class).getText();
+  }
+
+  @Test
+  void duringTheStartingPlacementsTheButtonsUnderTheBoardOnlyShowAnError() {
+    startNewGame("Toronto", "Ann", "Bob");
+    final String error = "Finish placing the starting settlements and roads first.";
+
+    for (String button : java.util.List.of("rollDice", "build", "resourceShop", "endTurn")) {
+      click(button);
+      assertEquals(error, label("gameError"), button);
+    }
+
+    assertNull(buildMenu, "the Build menu did not open");
+    assertEquals(0, shopsOpened, "the shop did not open");
+    assertNull(rolledDice, "the dice were not rolled");
+    assertEquals("Current turn: Ann", label("turn"));
+    assertEquals("Place a settlement", label("instruction"));
+  }
+
+  @Test
+  void afterTheStartingPlacementsBuildAndShopOpen() {
+    startNewGame("Toronto", "Ann", "Bob");
+    finishSetup(repository.get());
+
+    click("build");
+    click("resourceShop");
+
+    assertNotNull(buildMenu);
+    assertEquals(1, shopsOpened);
   }
 
   @Test

@@ -90,6 +90,9 @@ public class GameView extends JPanel implements PropertyChangeListener {
     rollDiceButton.setName("rollDice");
     rollDiceButton.addActionListener(
         e -> {
+          if (viewModel.refuseDuringSetup()) {
+            return;
+          }
           if (rollDiceController != null && actionGuard.getAsBoolean()) {
             rollDiceController.rollDice();
             if (rolledDiceOpener != null) {
@@ -100,7 +103,12 @@ public class GameView extends JPanel implements PropertyChangeListener {
 
     buildButton.setName("build");
     buildButton.setEnabled(false);
-    buildButton.addActionListener(event -> openBuildMenu());
+    buildButton.addActionListener(
+        event -> {
+          if (!viewModel.refuseDuringSetup()) {
+            openBuildMenu();
+          }
+        });
 
     shopButton.setName("resourceShop");
     shopButton.setEnabled(false);
@@ -109,7 +117,7 @@ public class GameView extends JPanel implements PropertyChangeListener {
     endTurnButton.setName("endTurn");
     endTurnButton.addActionListener(
         e -> {
-          if (actionGuard.getAsBoolean()) {
+          if (!viewModel.refuseDuringSetup() && actionGuard.getAsBoolean()) {
             endTurnController.endTurn();
           }
         });
@@ -211,6 +219,9 @@ public class GameView extends JPanel implements PropertyChangeListener {
 
   /** Opens the resource shop over the current game window. */
   private void openResourceShop() {
+    if (viewModel.refuseDuringSetup()) {
+      return;
+    }
     if (resourceShopOpener != null && actionGuard.getAsBoolean()) {
       resourceShopOpener.accept(SwingUtilities.getWindowAncestor(this));
     }

@@ -1,6 +1,7 @@
 package catan.interfaceadapter.viewmodel;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
@@ -131,5 +132,50 @@ class GameViewModelTest {
     viewModel.removePropertyChangeListener(listener);
     viewModel.setMessage("x");
     assertTrue(heard.isEmpty());
+  }
+
+  // ---- the starting placements ----
+
+  @Test
+  void aNewGameStartsWithTheStartingPlacements() {
+    GameViewModel game = new GameViewModel();
+    assertFalse(game.isPlacingStartingPieces());
+
+    game.startGame(List.of("Ann", "Bob"), "Ann", "Place a settlement");
+
+    assertTrue(game.isPlacingStartingPieces());
+  }
+
+  @Test
+  void duringTheStartingPlacementsAButtonIsRefusedWithAnError() {
+    GameViewModel game = new GameViewModel();
+    game.startGame(List.of("Ann", "Bob"), "Ann", "Place a settlement");
+
+    assertTrue(game.refuseDuringSetup());
+
+    assertEquals(GameViewModel.SETUP_NOT_FINISHED, game.getErrorMessage());
+    assertEquals(
+        "Finish placing the starting settlements and roads first.", game.getErrorMessage());
+  }
+
+  @Test
+  void onceTheStartingPlacementsAreFinishedNothingIsRefused() {
+    GameViewModel game = new GameViewModel();
+    game.startGame(List.of("Ann", "Bob"), "Ann", "Place a settlement");
+
+    game.setPlacingStartingPieces(false);
+
+    assertFalse(game.refuseDuringSetup());
+    assertEquals("", game.getErrorMessage());
+  }
+
+  @Test
+  void resetEndsTheStartingPlacements() {
+    GameViewModel game = new GameViewModel();
+    game.startGame(List.of("Ann", "Bob"), "Ann", "Place a settlement");
+
+    game.reset();
+
+    assertFalse(game.isPlacingStartingPieces());
   }
 }

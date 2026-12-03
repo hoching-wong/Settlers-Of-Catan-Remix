@@ -12,6 +12,10 @@ public class GameViewModel extends ViewModel {
   public static final String ERROR = "error";
   public static final String WEATHER = "weather";
 
+  /** The error shown when a button is used before the starting placements are finished. */
+  public static final String SETUP_NOT_FINISHED =
+      "Finish placing the starting settlements and roads first.";
+
   private String weatherText = "";
   private String bonusText = "";
   private List<String> playerNames = List.of();
@@ -19,6 +23,7 @@ public class GameViewModel extends ViewModel {
   private String instruction = "";
   private String message = "";
   private String errorMessage = "";
+  private boolean placingStartingPieces;
 
   public List<String> getPlayerNames() {
     return playerNames;
@@ -61,9 +66,40 @@ public class GameViewModel extends ViewModel {
     firePropertyChanged(WEATHER, weatherText);
   }
 
-  /** A new game has begun. */
+  /**
+   * Returns true while the players are placing their starting settlements and roads. The buttons
+   * under the board do nothing until they are finished.
+   */
+  public boolean isPlacingStartingPieces() {
+    return placingStartingPieces;
+  }
+
+  /**
+   * Says whether the players are still placing their starting settlements and roads.
+   *
+   * @param placing true until the last starting road is placed
+   */
+  public void setPlacingStartingPieces(boolean placing) {
+    this.placingStartingPieces = placing;
+  }
+
+  /**
+   * Refuses a button while the starting placements are not finished, and shows why.
+   *
+   * @return true if the button was refused
+   */
+  public boolean refuseDuringSetup() {
+    if (!placingStartingPieces) {
+      return false;
+    }
+    setError(SETUP_NOT_FINISHED);
+    return true;
+  }
+
+  /** A new game has begun: the players start by placing their settlements and roads. */
   public void startGame(List<String> playerNames, String firstPlayerName, String instruction) {
     this.playerNames = Collections.unmodifiableList(new ArrayList<>(playerNames));
+    this.placingStartingPieces = true;
     this.message = "";
     this.errorMessage = "";
     firePropertyChanged(PLAYERS, this.playerNames);
@@ -99,6 +135,7 @@ public class GameViewModel extends ViewModel {
     errorMessage = "";
     weatherText = "";
     bonusText = "";
+    placingStartingPieces = false;
     firePropertyChanged(PLAYERS, playerNames);
     firePropertyChanged(TURN, currentPlayerName);
     firePropertyChanged(MESSAGE, message);

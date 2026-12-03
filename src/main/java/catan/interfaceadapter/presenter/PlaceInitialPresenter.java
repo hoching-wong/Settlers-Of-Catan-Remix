@@ -50,6 +50,7 @@ public class PlaceInitialPresenter implements PlaceInitialOutputBoundary {
     } else {
       instruction = Text.PLACE_SETTLEMENT;
     }
+    game.setPlacingStartingPieces(!out.setupComplete());
     game.setTurn(out.nextPlayerName(), instruction);
     game.setMessage(message(out));
 
