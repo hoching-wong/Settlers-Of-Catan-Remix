@@ -50,6 +50,9 @@ class ResourceShopIntegrationTest {
 
       builder.setGameSetupOpener((window, panel) -> setup = panel);
 
+      // Rolling would open the Rolled Dice window; this test only needs the roll itself.
+      builder.setRolledDiceOpener((window, panel) -> {});
+
       app = builder.buildScreens();
       startGame();
       finishSetup();
