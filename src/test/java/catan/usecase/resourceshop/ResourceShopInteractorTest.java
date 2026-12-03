@@ -272,7 +272,8 @@ class ResourceShopInteractorTest {
 
     game.getCurrentPlayer().getResources().addResource(ResourceType.BRICK, 8);
 
-    assertRejected(game, "BRICK", "LUMBER", "Finish the initial placement first.");
+    assertRejected(
+        game, "BRICK", "LUMBER", "Finish placing the starting settlements and roads first.");
   }
 
   @Test
