@@ -366,7 +366,7 @@ public class AppBuilder {
    */
   JFrame buildWindow(Runnable exit) {
     Objects.requireNonNull(exit, "exit");
-    JFrame frame = new JFrame("Settlers of Catan Remix");
+    JFrame frame = new JFrame("Catan Remix");
     // The X button goes through the same check as the Quit button, so it must not close by itself.
     frame.setDefaultCloseOperation(WindowConstants.DO_NOTHING_ON_CLOSE);
     frame.setContentPane(

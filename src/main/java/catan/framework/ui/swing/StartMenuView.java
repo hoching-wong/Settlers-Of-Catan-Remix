@@ -64,9 +64,9 @@ public class StartMenuView extends JPanel {
     setLayout(new GridBagLayout());
     setBorder(BorderFactory.createEmptyBorder(24, 32, 24, 32));
 
-    JLabel title = new JLabel("Settlers of Catan Remix", SwingConstants.CENTER);
-    title.setName("menuTitle");
-    title.setFont(title.getFont().deriveFont(Font.BOLD, 28f));
+    JLabel title = new JLabel("Catan Remix", SwingConstants.CENTER);
+
+    title.setFont(title.getFont().deriveFont(Font.BOLD, 24f));
 
     GridBagConstraints c = new GridBagConstraints();
     c.gridx = 0;
