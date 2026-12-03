@@ -218,18 +218,7 @@ final class RulesPanel extends JPanel {
 
   /** A rounded chip in the resource's colour with its icon, such as "1 Lumber". */
   private static JPanel createChip(RulesContent.Chip chip) {
-    final RoundedPanel block = new RoundedPanel(9, null);
-    block.setName("chip-" + chip.resource());
-    block.setLayout(new BorderLayout());
-    block.setBackground(UiStyle.resourceColor(chip.resource()));
-    block.setBorder(BorderFactory.createEmptyBorder(3, 6, 3, 8));
-
-    JLabel text = new JLabel(chip.text(), new ResourceIcon(chip.resource()), SwingConstants.LEFT);
-    UiStyle.styleLabel(text, TEXT_COLOR, Font.PLAIN, 13f);
-    text.setIconTextGap(4);
-    block.add(text, BorderLayout.CENTER);
-
-    return block;
+    return UiStyle.createResourceChip(chip.resource(), chip.text());
   }
 
   /** A one-line label in the body text style. */

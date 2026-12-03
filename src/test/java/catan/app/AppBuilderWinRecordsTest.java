@@ -13,6 +13,7 @@ import catan.entity.Vertex;
 import catan.framework.persistence.InMemoryGameRepository;
 import catan.framework.persistence.JsonFileWinRecordRepository;
 import catan.framework.ui.swing.BoardPanel;
+import catan.framework.ui.swing.BuildMenuPanel;
 import catan.framework.ui.swing.GameSetupPanel;
 import catan.framework.ui.swing.LeaderboardPanel;
 import catan.framework.ui.swing.ScreenSwitcher;
@@ -33,7 +34,6 @@ import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Random;
-import javax.swing.AbstractButton;
 import javax.swing.JButton;
 import javax.swing.JComboBox;
 import javax.swing.JLabel;
@@ -57,6 +57,8 @@ class AppBuilderWinRecordsTest {
   private ScreenSwitcher app;
   /** The game setup form, handed over by the Play button instead of opening in a window. */
   private GameSetupPanel setup;
+  /** The Build menu, handed over by the Build button instead of opening in a window. */
+  private BuildMenuPanel buildMenu;
 
   private Path statsFile() {
     return dir.resolve("data").resolve("game_stats.json");
@@ -67,6 +69,7 @@ class AppBuilderWinRecordsTest {
     builder = new AppBuilder(new Random(5), city -> 0, games, winRecords, Runnable::run);
     builder.setLeaderboardOpener((window, panel) -> openedPanels.add(panel));
     builder.setGameSetupOpener((window, panel) -> setup = panel);
+    builder.setBuildMenuOpener((window, panel) -> buildMenu = panel);
     app = builder.buildScreens();
   }
 
@@ -146,21 +149,6 @@ class AppBuilderWinRecordsTest {
     flush();
   }
 
-  private static AbstractButton buttonWithText(Container root, String text) {
-    for (Component c : root.getComponents()) {
-      if (c instanceof AbstractButton b && text.equals(b.getText())) {
-        return b;
-      }
-      if (c instanceof Container inner) {
-        AbstractButton found = buttonWithText(inner, text);
-        if (found != null) {
-          return found;
-        }
-      }
-    }
-    return null;
-  }
-
   private static BoardPanel findBoardPanel(Container root) {
     for (Component c : root.getComponents()) {
       if (c instanceof BoardPanel panel) {
@@ -217,7 +205,8 @@ class AppBuilderWinRecordsTest {
     assertEquals(9, ann.getVictoryPoints());
     TestGames.give(ann, 5);
 
-    buttonWithText(app, "City").doClick();
+    find(app, "build", JButton.class).doClick();
+    find(buildMenu, "build-City", JButton.class).doClick();
     flush();
     int target = builder.getBoardViewModel().getState().getHighlightedVertexIds().iterator().next();
     clickVertex(target);

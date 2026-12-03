@@ -101,16 +101,51 @@ class GameViewTest {
   }
 
   @Test
-  void theMessagesAreUnderTheButtons() {
+  void messagesAndErrorsShowInTheSamePlaceUnderTheButtons() {
     layOut(view);
 
     JPanel buttons = find(view, "gameButtons", JPanel.class);
     JLabel message = find(view, "message", JLabel.class);
     JLabel error = find(view, "gameError", JLabel.class);
+    int messageTop = SwingUtilities.convertPoint(message, 0, 0, view).y;
+    int errorTop = SwingUtilities.convertPoint(error, 0, 0, view).y;
+    int buttonsBottom = SwingUtilities.convertPoint(buttons, 0, buttons.getHeight(), view).y;
 
-    assertTrue(buttons.getY() < message.getY());
-    assertTrue(message.getY() < error.getY());
-    assertSame(buttons.getParent(), message.getParent());
+    assertEquals(messageTop, errorTop, "the same line");
+    assertSame(message.getParent(), error.getParent());
+    assertTrue(messageTop > buttonsBottom, "under the buttons");
+  }
+
+  @Test
+  void theMessageLineIsHalfALineBelowTheButtons() {
+    viewModel.setMessage("Setup complete.");
+    flush();
+    layOut(view);
+
+    JPanel buttons = find(view, "gameButtons", JPanel.class);
+    JLabel message = find(view, "message", JLabel.class);
+    int gap =
+        SwingUtilities.convertPoint(message, 0, 0, view).y
+            - SwingUtilities.convertPoint(buttons, 0, buttons.getHeight(), view).y;
+
+    assertEquals(message.getHeight() / 2.0, gap, 1, "halfway between the two old lines");
+  }
+
+  @Test
+  void anErrorTakesTheMessagesPlaceUntilItIsCleared() {
+    viewModel.setMessage("Setup complete.");
+    viewModel.setError("That spot is too close to another settlement.");
+    flush();
+
+    assertTrue(find(view, "gameError", JLabel.class).isVisible());
+    assertFalse(find(view, "message", JLabel.class).isVisible());
+
+    viewModel.setTurn("Ann", "Place a settlement");
+    flush();
+
+    assertFalse(find(view, "gameError", JLabel.class).isVisible());
+    assertTrue(find(view, "message", JLabel.class).isVisible());
+    assertEquals("Setup complete.", text("message"));
   }
 
   /** Lays out a container and everything inside it, as showing it in a window would. */
@@ -442,6 +477,137 @@ class GameViewTest {
     assertNotNull(rollDice);
     assertEquals("Roll Dice", rollDice.getText());
     assertSame(find(view, "endTurn", JButton.class).getParent(), rollDice.getParent());
+  }
+
+  @Test
+  void theButtonsAreRollDiceBuildShopThenEndTurn() {
+    JPanel buttons = find(view, "gameButtons", JPanel.class);
+    List<String> names = new ArrayList<>();
+    for (java.awt.Component c : buttons.getComponents()) {
+      names.add(c.getName());
+    }
+
+    assertEquals(List.of("rollDice", "build", "resourceShop", "endTurn"), names);
+    assertEquals("Build", find(view, "build", JButton.class).getText());
+  }
+
+  @Test
+  void buildIsOffUntilTheBuildMenuIsConnected() {
+    JButton build = find(view, "build", JButton.class);
+    assertFalse(build.isEnabled());
+    assertDoesNotThrow(() -> build.doClick());
+
+    view.setBuildMenuOpener(window -> {});
+
+    assertTrue(build.isEnabled());
+  }
+
+  @Test
+  void buildOpensTheBuildMenuEachTime() {
+    List<Window> opened = new ArrayList<>();
+    view.setBuildMenuOpener(opened::add);
+
+    find(view, "build", JButton.class).doClick();
+    find(view, "build", JButton.class).doClick();
+
+    assertEquals(2, opened.size());
+    assertThrows(NullPointerException.class, () -> view.setBuildMenuOpener(null));
+  }
+
+  @Test
+  void whileTheGuardSaysNoRollDiceShopAndEndTurnDoNothing() {
+    List<RollDiceInputData> rolls = new ArrayList<>();
+    List<Window> shops = new ArrayList<>();
+    int[] asked = {0};
+    view.setRollDiceController(new RollDiceController(rolls::add));
+    view.setResourceShopOpener(shops::add);
+    view.setActionGuard(
+        () -> {
+          asked[0]++;
+          return false;
+        });
+
+    find(view, "rollDice", JButton.class).doClick();
+    find(view, "resourceShop", JButton.class).doClick();
+    find(view, "endTurn", JButton.class).doClick();
+
+    assertTrue(rolls.isEmpty());
+    assertTrue(shops.isEmpty());
+    assertTrue(endTurnClicks.isEmpty());
+    assertEquals(3, asked[0]);
+  }
+
+  @Test
+  void theGuardNeverStopsTheBuildButton() {
+    List<Window> opened = new ArrayList<>();
+    view.setBuildMenuOpener(opened::add);
+    view.setActionGuard(() -> false);
+
+    find(view, "build", JButton.class).doClick();
+
+    assertEquals(1, opened.size(), "Build still opens and closes the menu");
+    assertThrows(NullPointerException.class, () -> view.setActionGuard(null));
+  }
+
+  @Test
+  void rollingShowsTheRolledDiceMenuAfterTheRoll() {
+    List<String> order = new ArrayList<>();
+    view.setRollDiceController(new RollDiceController(data -> order.add("rolled")));
+    view.setRolledDiceOpener(window -> order.add("menu"));
+
+    find(view, "rollDice", JButton.class).doClick();
+
+    assertEquals(List.of("rolled", "menu"), order);
+  }
+
+  @Test
+  void aRefusedRollDoesNotShowTheRolledDiceMenu() {
+    List<Window> shown = new ArrayList<>();
+    view.setRollDiceController(new RollDiceController(data -> {}));
+    view.setRolledDiceOpener(shown::add);
+    view.setActionGuard(() -> false);
+
+    find(view, "rollDice", JButton.class).doClick();
+
+    assertTrue(shown.isEmpty());
+    assertThrows(NullPointerException.class, () -> view.setRolledDiceOpener(null));
+  }
+
+  @Test
+  void duringTheStartingPlacementsTheButtonsDoNothingAndSayWhy() {
+    List<RollDiceInputData> rolls = new ArrayList<>();
+    List<Window> opened = new ArrayList<>();
+    view.setRollDiceController(new RollDiceController(rolls::add));
+    view.setRolledDiceOpener(opened::add);
+    view.setBuildMenuOpener(opened::add);
+    view.setResourceShopOpener(opened::add);
+    viewModel.startGame("Ann", "Place a settlement");
+
+    for (String button : List.of("rollDice", "build", "resourceShop", "endTurn")) {
+      viewModel.setError("");
+      find(view, button, JButton.class).doClick();
+      flush();
+      assertEquals(
+          "Finish placing the starting settlements and roads first.", text("gameError"), button);
+    }
+
+    assertTrue(rolls.isEmpty());
+    assertTrue(opened.isEmpty(), "no menu opens");
+    assertTrue(endTurnClicks.isEmpty());
+  }
+
+  @Test
+  void afterTheStartingPlacementsTheButtonsWorkAgain() {
+    List<Window> opened = new ArrayList<>();
+    view.setBuildMenuOpener(opened::add);
+    viewModel.startGame("Ann", "Place a settlement");
+
+    viewModel.setPlacingStartingPieces(false);
+    find(view, "build", JButton.class).doClick();
+    find(view, "endTurn", JButton.class).doClick();
+
+    assertEquals(1, opened.size());
+    assertEquals(1, endTurnClicks.size());
   }
 
   @Test

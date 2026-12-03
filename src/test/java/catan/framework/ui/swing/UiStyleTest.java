@@ -5,6 +5,7 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import javax.swing.JLabel;
+import javax.swing.JPanel;
 import org.junit.jupiter.api.Test;
 
 /** Tests the shared label helpers. */
@@ -51,5 +52,16 @@ class UiStyleTest {
 
     assertTrue(label.getText().contains("&lt;b&gt;Bold &amp; big&lt;/b&gt;"));
     assertFalse(label.getText().contains("<b>"));
+  }
+
+  @Test
+  void aResourceChipHasTheResourceColourIconAndText() {
+    JPanel chip = UiStyle.createResourceChip("ORE", "3 Ore");
+    JLabel label = (JLabel) chip.getComponent(0);
+
+    assertEquals("chip-ORE", chip.getName());
+    assertEquals(UiStyle.resourceColor("ORE"), chip.getBackground());
+    assertEquals("3 Ore", label.getText());
+    assertTrue(label.getIcon() instanceof ResourceIcon);
   }
 }

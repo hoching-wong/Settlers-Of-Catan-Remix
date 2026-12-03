@@ -1,6 +1,5 @@
 package catan.interfaceadapter.presenter;
 
-import catan.entity.ResourceType;
 import catan.entity.SetupStep;
 import catan.interfaceadapter.viewmodel.ActionPart;
 import catan.interfaceadapter.viewmodel.BoardState;
@@ -8,9 +7,6 @@ import catan.interfaceadapter.viewmodel.BoardViewModel;
 import catan.interfaceadapter.viewmodel.GameViewModel;
 import catan.usecase.placeinitial.PlaceInitialOutputBoundary;
 import catan.usecase.placeinitial.PlaceInitialOutputData;
-import java.util.ArrayList;
-import java.util.List;
-import java.util.Map;
 import java.util.Objects;
 
 /**
@@ -51,6 +47,7 @@ public class PlaceInitialPresenter implements PlaceInitialOutputBoundary {
     } else {
       instruction = Text.PLACE_SETTLEMENT;
     }
+    game.setPlacingStartingPieces(!out.setupComplete());
     game.setTurn(out.nextPlayerName(), instruction);
     game.setMessage(message(out));
     game.setPreviousAction(previousAction(out));
@@ -100,21 +97,10 @@ public class PlaceInitialPresenter implements PlaceInitialOutputBoundary {
     return parts;
   }
 
+   * The note under the buttons: "Setup complete." once the last road is placed, otherwise nothing.
+   * The starting resources are not announced; the player panel already shows them.
+   */
   private static String message(PlaceInitialOutputData out) {
-    if (!out.resourcesGained().isEmpty()) {
-      return out.playerName() + " received " + gains(out.resourcesGained()) + ".";
-    }
-    if (out.setupComplete()) {
-      return "Setup complete.";
-    }
-    return "";
-  }
-
-  private static String gains(Map<ResourceType, Integer> gained) {
-    List<String> parts = new ArrayList<>();
-    for (Map.Entry<ResourceType, Integer> e : gained.entrySet()) {
-      parts.add(e.getValue() + " " + Text.title(e.getKey()));
-    }
-    return String.join(", ", parts);
+    return out.setupComplete() ? "Setup complete." : "";
   }
 }

@@ -2,6 +2,7 @@ package catan.interfaceadapter.presenter;
 
 import catan.interfaceadapter.viewmodel.ActionPart;
 import catan.interfaceadapter.viewmodel.GameViewModel;
+import catan.interfaceadapter.viewmodel.RolledDiceViewModel;
 import catan.usecase.endturn.EndTurnOutputBoundary;
 import catan.usecase.endturn.EndTurnOutputData;
 import java.util.List;
@@ -11,6 +12,7 @@ import java.util.Objects;
 public class EndTurnPresenter implements EndTurnOutputBoundary {
   private final GameViewModel game;
   private final Runnable refreshGameStatus;
+  private final RolledDiceViewModel rolledDice;
 
   /** Creates a presenter that updates only the game screen. */
   public EndTurnPresenter(GameViewModel game) {
@@ -19,8 +21,22 @@ public class EndTurnPresenter implements EndTurnOutputBoundary {
 
   /** Creates a presenter that also refreshes the game status panel after each turn. */
   public EndTurnPresenter(GameViewModel game, Runnable refreshGameStatus) {
+    this(game, refreshGameStatus, null);
+  }
+
+  /**
+   * Creates a presenter that also clears the Rolled Dice menu when a turn ends, so the next player
+   * starts with blank dice.
+   *
+   * @param game the view model to update
+   * @param refreshGameStatus run after each turn
+   * @param rolledDice the Rolled Dice menu, or null for none
+   */
+  public EndTurnPresenter(
+      GameViewModel game, Runnable refreshGameStatus, RolledDiceViewModel rolledDice) {
     this.game = Objects.requireNonNull(game, "game");
     this.refreshGameStatus = Objects.requireNonNull(refreshGameStatus, "refreshGameStatus");
+    this.rolledDice = rolledDice;
   }
 
   @Override
@@ -30,6 +46,10 @@ public class EndTurnPresenter implements EndTurnOutputBoundary {
     game.setMessage("");
     game.setPreviousAction(
         List.of(ActionPart.words(out.previousPlayerName() + " ended their turn.")));
+    game.setMessage(out.previousPlayerName() + " ended their turn.");
+    if (rolledDice != null) {
+      rolledDice.clear();
+    }
     refreshGameStatus.run();
   }
 

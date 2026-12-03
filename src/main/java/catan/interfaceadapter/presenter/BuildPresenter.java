@@ -4,6 +4,7 @@ import catan.interfaceadapter.viewmodel.BoardState;
 import catan.interfaceadapter.viewmodel.ActionPart;
 import catan.interfaceadapter.viewmodel.BoardViewModel;
 import catan.interfaceadapter.viewmodel.GameViewModel;
+import catan.interfaceadapter.viewmodel.BuildMenuViewModel;
 import catan.usecase.build.BuildOutputBoundary;
 import catan.usecase.build.BuildOutputData;
 import catan.usecase.longestroad.LongestRoadOutputBoundary;
@@ -18,6 +19,7 @@ public class BuildPresenter implements BuildOutputBoundary {
   private final LongestRoadOutputBoundary longestRoadPresenter;
   private final Runnable refreshGameStatus;
   private final GameViewModel game;
+  private final BuildMenuViewModel buildMenu;
 
   /** Creates a presenter that only updates the board. */
   public BuildPresenter(BoardViewModel viewModel) {
@@ -46,17 +48,22 @@ public class BuildPresenter implements BuildOutputBoundary {
   /**
    * Creates a presenter that also shows each build at the top of the game screen as the previous
    * action.
+   * Creates a presenter that also tells the Build menu when the structure has been placed, so the
+   * menu goes back to normal.
    *
    * @param viewModel the board
    * @param longestRoadPresenter receives the Longest Road results
    * @param refreshGameStatus refreshes the game status after each build
    * @param game the game screen, or null for none
+   * @param buildMenu the Build menu, or null for none
    */
   public BuildPresenter(BoardViewModel viewModel,
               LongestRoadOutputBoundary longestRoadPresenter,
               Runnable refreshGameStatus,
               GameViewModel game) {
     this.game = game;
+              BuildMenuViewModel buildMenu) {
+    this.buildMenu = buildMenu;
     this.viewModel = viewModel;
     this.longestRoadPresenter =
         Objects.requireNonNull(longestRoadPresenter, "longestRoadPresenter");
@@ -94,6 +101,8 @@ public class BuildPresenter implements BuildOutputBoundary {
                       + " built a "
                       + outputData.structure().toLowerCase(Locale.ROOT)
                       + ".")));
+    if (buildMenu != null) {
+      buildMenu.stopBuilding();
     }
     refreshGameStatus.run();
   }

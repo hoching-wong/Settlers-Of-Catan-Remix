@@ -6,6 +6,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import catan.interfaceadapter.viewmodel.ActionPart;
 import catan.interfaceadapter.viewmodel.GameViewModel;
+import catan.interfaceadapter.viewmodel.RolledDiceViewModel;
 import catan.usecase.rolldice.RollDiceOutputData;
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
@@ -177,5 +178,41 @@ class RollDicePresenterTest {
   @Test
   void rejectsNullRefreshCallback() {
     assertThrows(NullPointerException.class, () -> new RollDicePresenter(game, null));
+  }
+
+  // ---- the Rolled Dice menu ----
+
+  @Test
+  void theRollAndWhatEachPlayerReceivedGoToTheRolledDiceMenu() {
+    RolledDiceViewModel menu = new RolledDiceViewModel();
+    Map<String, Map<String, Integer>> gains = new LinkedHashMap<>();
+    gains.put("Bob", Map.of("LUMBER", 2));
+
+    new RollDicePresenter(game, () -> {}, menu).presentRolled(rolled("Ann", 4, 2, gains));
+
+    assertEquals(4, menu.getDieOne());
+    assertEquals(2, menu.getDieTwo());
+    assertEquals(6, menu.getTotal());
+    assertEquals(Map.of("LUMBER", 2), menu.getReceived("Bob"));
+  }
+
+  @Test
+  void withTheRolledDiceMenuTheRollIsNotRepeatedUnderTheButtons() {
+    game.setMessage("Bob ended their turn.");
+
+    new RollDicePresenter(game, () -> {}, new RolledDiceViewModel())
+        .presentRolled(rolled("Ann", 4, 2, Map.of()));
+
+    assertEquals("", game.getMessage());
+    assertEquals("Build or end your turn", game.getInstruction());
+  }
+
+  @Test
+  void aRefusedRollLeavesTheRolledDiceMenuAlone() {
+    RolledDiceViewModel menu = new RolledDiceViewModel();
+
+    new RollDicePresenter(game, () -> {}, menu).presentError("You have already rolled.");
+
+    assertEquals(0, menu.getTotal());
   }
 }

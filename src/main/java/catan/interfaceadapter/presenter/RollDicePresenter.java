@@ -2,6 +2,7 @@ package catan.interfaceadapter.presenter;
 
 import catan.interfaceadapter.viewmodel.ActionPart;
 import catan.interfaceadapter.viewmodel.GameViewModel;
+import catan.interfaceadapter.viewmodel.RolledDiceViewModel;
 import catan.usecase.rolldice.RollDiceOutputBoundary;
 import catan.usecase.rolldice.RollDiceOutputData;
 import java.util.ArrayList;
@@ -13,6 +14,7 @@ import java.util.Objects;
 public class RollDicePresenter implements RollDiceOutputBoundary {
   private final GameViewModel game;
   private final Runnable refreshGameStatus;
+  private final RolledDiceViewModel rolledDice;
 
   /**
    * Creates a presenter that does nothing extra after a roll.
@@ -31,8 +33,22 @@ public class RollDicePresenter implements RollDiceOutputBoundary {
    *     panel. It is not run when the roll fails.
    */
   public RollDicePresenter(GameViewModel game, Runnable refreshGameStatus) {
+    this(game, refreshGameStatus, null);
+  }
+
+  /**
+   * Creates a presenter that shows each roll in the Rolled Dice menu instead of in a line on the
+   * game screen.
+   *
+   * @param game the view model to update
+   * @param refreshGameStatus run after a successful roll
+   * @param rolledDice the Rolled Dice menu, or null for none
+   */
+  public RollDicePresenter(
+      GameViewModel game, Runnable refreshGameStatus, RolledDiceViewModel rolledDice) {
     this.game = Objects.requireNonNull(game, "game");
     this.refreshGameStatus = Objects.requireNonNull(refreshGameStatus, "refreshGameStatus");
+    this.rolledDice = rolledDice;
   }
 
   @Override
@@ -41,6 +57,14 @@ public class RollDicePresenter implements RollDiceOutputBoundary {
     // The roll is shown at the top as the previous action, so it is not repeated under the board.
     game.setMessage("");
     game.setPreviousAction(describe(out));
+    game.setTurn(out.playerName(), Text.BUILD_OR_END_TURN);
+    if (rolledDice == null) {
+      game.setMessage(describe(out));
+    } else {
+      // The Rolled Dice menu shows the roll, so the line under the buttons is cleared.
+      game.setMessage("");
+      rolledDice.setRoll(out.dieOne(), out.dieTwo(), out.total(), out.gains());
+    }
     refreshGameStatus.run();
   }
 

@@ -18,6 +18,7 @@ import java.util.HashSet;
 import java.util.List;
 import java.util.Objects;
 import java.util.Set;
+import java.util.function.BooleanSupplier;
 import java.util.function.Consumer;
 import javax.swing.BorderFactory;
 import javax.swing.BoxLayout;
@@ -25,6 +26,7 @@ import javax.swing.JButton;
 import javax.swing.JComponent;
 import javax.swing.JLabel;
 import javax.swing.JPanel;
+import javax.swing.OverlayLayout;
 import javax.swing.SwingConstants;
 import javax.swing.SwingUtilities;
 
@@ -46,6 +48,9 @@ public class GameView extends JPanel implements PropertyChangeListener {
   private RollDiceController rollDiceController;
   private final LongestRoadPanel longestRoadPanel;
   private Consumer<Window> resourceShopOpener;
+  private Consumer<Window> buildMenuOpener;
+  private Consumer<Window> rolledDiceOpener;
+  private BooleanSupplier actionGuard = () -> true;
 
   private final JLabel turnLabel = new JLabel(" ");
   private final JLabel instructionLabel = new JLabel(" ");
@@ -58,6 +63,7 @@ public class GameView extends JPanel implements PropertyChangeListener {
   private final JLabel messageLabel = new JLabel(" ", SwingConstants.CENTER);
   private final JLabel errorLabel = new JLabel(" ", SwingConstants.CENTER);
   private final JButton rollDiceButton = new JButton("Roll Dice");
+  private final JButton buildButton = new JButton("Build");
   private final JButton shopButton = new JButton("Shop");
   private final JButton endTurnButton = new JButton("End Turn");
   private final JPanel boardSlot = new JPanel(new BorderLayout());
@@ -101,8 +107,23 @@ public class GameView extends JPanel implements PropertyChangeListener {
     rollDiceButton.setName("rollDice");
     rollDiceButton.addActionListener(
         e -> {
-          if (rollDiceController != null) {
+          if (viewModel.refuseDuringSetup()) {
+            return;
+          }
+          if (rollDiceController != null && actionGuard.getAsBoolean()) {
             rollDiceController.rollDice();
+            if (rolledDiceOpener != null) {
+              rolledDiceOpener.accept(SwingUtilities.getWindowAncestor(this));
+            }
+          }
+        });
+
+    buildButton.setName("build");
+    buildButton.setEnabled(false);
+    buildButton.addActionListener(
+        event -> {
+          if (!viewModel.refuseDuringSetup()) {
+            openBuildMenu();
           }
         });
 
@@ -111,7 +132,12 @@ public class GameView extends JPanel implements PropertyChangeListener {
     shopButton.addActionListener(event -> openResourceShop());
 
     endTurnButton.setName("endTurn");
-    endTurnButton.addActionListener(e -> endTurnController.endTurn());
+    endTurnButton.addActionListener(
+        e -> {
+          if (!viewModel.refuseDuringSetup() && actionGuard.getAsBoolean()) {
+            endTurnController.endTurn();
+          }
+        });
 
     add(buildHeader(), BorderLayout.NORTH);
 
@@ -130,20 +156,18 @@ public class GameView extends JPanel implements PropertyChangeListener {
     JPanel footer = new JPanel();
     footer.setName("boardFooter");
     footer.setLayout(new BoxLayout(footer, BoxLayout.Y_AXIS));
-    messageLabel.setAlignmentX(CENTER_ALIGNMENT);
-    errorLabel.setAlignmentX(CENTER_ALIGNMENT);
 
     JPanel buttons = new JPanel(new FlowLayout(FlowLayout.CENTER, 5, 0));
     buttons.setName("gameButtons");
     buttons.setAlignmentX(CENTER_ALIGNMENT);
 
     buttons.add(rollDiceButton);
+    buttons.add(buildButton);
     buttons.add(shopButton);
     buttons.add(endTurnButton);
 
     footer.add(buttons);
-    footer.add(messageLabel);
-    footer.add(errorLabel);
+    footer.add(createStatusLine());
 
     JPanel boardColumn = new JPanel(new BorderLayout());
     boardColumn.setName("boardColumn");
@@ -200,6 +224,25 @@ public class GameView extends JPanel implements PropertyChangeListener {
     header.add(lines, BorderLayout.CENTER);
     header.add(besideOverview, BorderLayout.EAST);
     return header;
+   * The line under the buttons where every message and error appears, in the same place. The two
+   * labels sit on top of each other and only one shows at a time: an error while there is one,
+   * otherwise the latest message. The line starts half a line below the buttons.
+   */
+  private JPanel createStatusLine() {
+    final JPanel statusLine = new JPanel();
+    statusLine.setName("statusLine");
+    statusLine.setLayout(new OverlayLayout(statusLine));
+    statusLine.setAlignmentX(CENTER_ALIGNMENT);
+
+    for (JLabel label : new JLabel[] {errorLabel, messageLabel}) {
+      label.setAlignmentX(CENTER_ALIGNMENT);
+      label.setAlignmentY(TOP_ALIGNMENT);
+      statusLine.add(label);
+    }
+
+    int halfLine = messageLabel.getPreferredSize().height / 2;
+    statusLine.setBorder(BorderFactory.createEmptyBorder(halfLine, 0, 0, 0));
+    return statusLine;
   }
 
   /** What the Roll Dice button calls. Until it is set, the button does nothing. */
@@ -217,9 +260,48 @@ public class GameView extends JPanel implements PropertyChangeListener {
     shopButton.setEnabled(true);
   }
 
+  /**
+   * Sets what shows the Rolled Dice menu after Roll Dice is pressed.
+   *
+   * @param opener the callback that shows the menu over the game window
+   */
+  public void setRolledDiceOpener(Consumer<Window> opener) {
+    this.rolledDiceOpener = Objects.requireNonNull(opener, "opener");
+  }
+
+  /**
+   * Sets what is asked before Roll Dice, Shop and End Turn do anything. While a building is being
+   * placed it says no, and those buttons do nothing.
+   *
+   * @param guard returns true if the action may go ahead
+   */
+  public void setActionGuard(BooleanSupplier guard) {
+    this.actionGuard = Objects.requireNonNull(guard, "guard");
+  }
+
+  /**
+   * Connects the Build button to the Build menu. Pressing Build again closes the menu.
+   *
+   * @param opener the callback that opens the Build menu over the game window
+   */
+  public void setBuildMenuOpener(Consumer<Window> opener) {
+    this.buildMenuOpener = Objects.requireNonNull(opener, "opener");
+    buildButton.setEnabled(true);
+  }
+
+  /** Opens the Build menu over the current game window. */
+  private void openBuildMenu() {
+    if (buildMenuOpener != null) {
+      buildMenuOpener.accept(SwingUtilities.getWindowAncestor(this));
+    }
+  }
+
   /** Opens the resource shop over the current game window. */
   private void openResourceShop() {
-    if (resourceShopOpener != null) {
+    if (viewModel.refuseDuringSetup()) {
+      return;
+    }
+    if (resourceShopOpener != null && actionGuard.getAsBoolean()) {
       resourceShopOpener.accept(SwingUtilities.getWindowAncestor(this));
     }
   }
@@ -287,6 +369,11 @@ public class GameView extends JPanel implements PropertyChangeListener {
     showPreviousAction(viewModel.getPreviousAction());
     messageLabel.setText(orSpace(viewModel.getMessage()));
     errorLabel.setText(orSpace(viewModel.getErrorMessage()));
+
+    // Both share one spot under the buttons, so only one shows: the error if there is one.
+    boolean error = !viewModel.getErrorMessage().isEmpty();
+    errorLabel.setVisible(error);
+    messageLabel.setVisible(!error);
   }
 
   /**
