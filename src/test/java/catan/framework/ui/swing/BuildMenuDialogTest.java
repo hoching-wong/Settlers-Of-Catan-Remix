@@ -16,6 +16,7 @@ import java.awt.Rectangle;
 import java.awt.event.WindowEvent;
 import javax.swing.JButton;
 import javax.swing.JDialog;
+import javax.swing.JLabel;
 import javax.swing.SwingUtilities;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
@@ -209,17 +210,21 @@ class BuildMenuDialogTest {
     onSwing(
         () -> {
           before[0] = dialog.getSize();
+          // Long enough to need more than one line on any computer, whatever its fonts.
           viewModel.setError(
               "You do not have enough resources to build a settlement. You need 1 Lumber,"
-                  + " 1 Brick, 1 Grain and 1 Wool, so trade at the shop first.");
+                  + " 1 Brick, 1 Grain and 1 Wool, so trade at the shop or wait for your next"
+                  + " roll. Roads only need 1 Lumber and 1 Brick, and a city needs 2 Grain and"
+                  + " 3 Ore on top of a settlement you already have.");
         });
     settle();
 
     onSwing(
         () -> {
-          assertEquals(before[0].width, dialog.getWidth());
-          assertTrue(dialog.getHeight() > before[0].height);
+          String message = find(panel, "buildMessage", JLabel.class).getText();
+          assertTrue(message.startsWith("<html>"), "the error wraps onto more lines");
+          assertEquals(before[0].width, dialog.getWidth(), "no wider");
+          assertTrue(dialog.getHeight() > before[0].height, "taller");
         });
   }
-
 }
