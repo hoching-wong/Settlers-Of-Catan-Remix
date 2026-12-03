@@ -24,14 +24,14 @@ class WeatherStartMenuIntegrationTest {
   private final List<StartGameInputData> requests = new ArrayList<>();
   private final StartMenuViewModel viewModel =
       new StartMenuViewModel(CityLocation.defaults().stream().map(CityLocation::getName).toList());
-  private StartMenuView startMenu;
+  private GameSetupPanel startMenu;
   private WeatherSelectionPanel weatherPanel;
 
   @BeforeEach
   void setUp() throws Exception {
     SwingUtilities.invokeAndWait(() -> {
       StartGameController controller = new StartGameController(requests::add);
-      startMenu = new StartMenuView(viewModel, controller, Runnable::run);
+      startMenu = new GameSetupPanel(viewModel, controller, Runnable::run);
       weatherPanel = findComponent(startMenu, WeatherSelectionPanel.class);
       assertNotNull(weatherPanel);
     });
