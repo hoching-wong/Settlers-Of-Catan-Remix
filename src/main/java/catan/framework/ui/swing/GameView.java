@@ -37,8 +37,6 @@ public class GameView extends JPanel implements PropertyChangeListener {
 
   private final JLabel turnLabel = new JLabel(" ");
   private final JLabel instructionLabel = new JLabel(" ");
-  private final JLabel playersLabel = new JLabel(" ");
-  private final JLabel weatherLabel = new JLabel(" ");
   private final JLabel messageLabel = new JLabel(" ", SwingConstants.CENTER);
   private final JLabel errorLabel = new JLabel(" ", SwingConstants.CENTER);
   private final JButton rollDiceButton = new JButton("Roll Dice");
@@ -80,8 +78,6 @@ public class GameView extends JPanel implements PropertyChangeListener {
     turnLabel.setFont(turnLabel.getFont().deriveFont(Font.BOLD, 22f));
     instructionLabel.setName("instruction");
     instructionLabel.setFont(instructionLabel.getFont().deriveFont(Font.PLAIN, 16f));
-    playersLabel.setName("players");
-    weatherLabel.setName("weather");
     messageLabel.setName("message");
     errorLabel.setName("gameError");
     errorLabel.setForeground(new Color(0xB00020));
@@ -105,8 +101,6 @@ public class GameView extends JPanel implements PropertyChangeListener {
     header.setLayout(new BoxLayout(header, BoxLayout.Y_AXIS));
     header.add(turnLabel);
     header.add(instructionLabel);
-    header.add(playersLabel);
-    header.add(weatherLabel);
     add(header, BorderLayout.NORTH);
 
     JLabel placeholder = new JLabel("The board will appear here", SwingConstants.CENTER);
@@ -222,14 +216,6 @@ public class GameView extends JPanel implements PropertyChangeListener {
     String current = viewModel.getCurrentPlayerName();
     turnLabel.setText(current.isEmpty() ? " " : "Current turn: " + current);
     instructionLabel.setText(orSpace(viewModel.getInstruction()));
-    playersLabel.setText(
-        viewModel.getPlayerNames().isEmpty()
-            ? " "
-            : "Players: " + String.join(", ", viewModel.getPlayerNames()));
-    weatherLabel.setText(
-        viewModel.getWeatherText().isEmpty()
-            ? " "
-            : viewModel.getWeatherText() + "   |   " + viewModel.getBonusText());
     messageLabel.setText(orSpace(viewModel.getMessage()));
     errorLabel.setText(orSpace(viewModel.getErrorMessage()));
   }

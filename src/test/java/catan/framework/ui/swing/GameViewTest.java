@@ -44,8 +44,6 @@ class GameViewTest {
   void startsBlankWithEndTurnButtonAndBoardPlaceholder() {
     assertEquals(" ", text("turn"));
     assertEquals(" ", text("instruction"));
-    assertEquals(" ", text("players"));
-    assertEquals(" ", text("weather"));
     assertEquals(" ", text("message"));
     assertEquals(" ", text("gameError"));
     assertNotNull(find(view, "endTurn", JButton.class));
@@ -58,7 +56,17 @@ class GameViewTest {
     flush();
     assertEquals("Current turn: Ann", text("turn"));
     assertEquals("Place a settlement", text("instruction"));
-    assertEquals("Players: Ann, Bob, Cat", text("players"));
+  }
+
+  @Test
+  void thePlayersAndWeatherAreNotRepeatedAboveTheBoard() {
+    viewModel.startGame(List.of("Ann", "Bob", "Cat"), "Ann", "Place a settlement");
+    viewModel.setWeather("Weather in Toronto: Sunny", "Bonus: Lumber x2");
+    flush();
+
+    // The game overview on the right already shows them.
+    assertNull(find(view, "players", JLabel.class));
+    assertNull(find(view, "weather", JLabel.class));
   }
 
   @Test
@@ -67,13 +75,6 @@ class GameViewTest {
     viewModel.setTurn("Bob", "Roll the dice");
     flush();
     assertEquals("Current turn: Bob", text("turn"));
-  }
-
-  @Test
-  void showsTheWeatherAndBonus() {
-    viewModel.setWeather("Weather in Toronto: Sunny", "Bonus: Lumber x2");
-    flush();
-    assertEquals("Weather in Toronto: Sunny   |   Bonus: Lumber x2", text("weather"));
   }
 
   @Test
@@ -166,7 +167,7 @@ class GameViewTest {
     viewModel.reset();
     flush();
     for (String name :
-        List.of("turn", "instruction", "players", "weather", "message", "gameError")) {
+        List.of("turn", "instruction", "message", "gameError")) {
       assertEquals(" ", text(name), name);
     }
   }
