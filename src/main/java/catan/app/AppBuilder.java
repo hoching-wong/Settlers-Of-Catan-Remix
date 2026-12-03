@@ -98,6 +98,8 @@ import javax.swing.WindowConstants;
  * else depends on interfaces.
  */
 public class AppBuilder {
+  /** The window's size when it opens: the board at a comfortable size beside the side panel. */
+  static final Dimension WINDOW_SIZE = new Dimension(1100, 760);
 
   private final Random random;
   private final WeatherDataAccessInterface weatherDataAccessObject;
@@ -396,7 +398,7 @@ public class AppBuilder {
     frame.addWindowListener(quitBar.closeButtonListener());
     frame.setMinimumSize(new Dimension(720, 680));
     // Wide enough for the board next to a side panel that has grown for 20-character names.
-    frame.setPreferredSize(new Dimension(1200, 860));
+    frame.setPreferredSize(WINDOW_SIZE);
     frame.pack();
     frame.setLocationRelativeTo(null);
     return frame;
