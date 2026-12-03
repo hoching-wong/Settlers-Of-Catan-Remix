@@ -21,6 +21,9 @@ import catan.interfaceadapter.viewmodel.StartMenuViewModel;
 import catan.usecase.endturn.EndTurnInputData;
 import catan.usecase.rolldice.RollDiceInputData;
 import java.awt.BorderLayout;
+import java.awt.Component;
+import java.awt.Container;
+import java.awt.Rectangle;
 import java.awt.Window;
 import java.util.ArrayList;
 import java.util.List;
@@ -72,6 +75,52 @@ class GameViewTest {
   @Test
   void theBoardHasNoBoxAroundIt() {
     assertNull(find(view, "boardSlot", JPanel.class).getBorder());
+  }
+
+  @Test
+  void theButtonsAreRightUnderTheBoardAndCentredOnIt() {
+    GameView gameView =
+        new GameView(
+            viewModel, new EndTurnController(endTurnClicks::add), new LongestRoadViewModel());
+    gameView.setGameStatusPanel(new JPanel());
+    gameView.setSize(1100, 700);
+    layOut(gameView);
+
+    JPanel board = find(gameView, "boardSlot", JPanel.class);
+    JPanel buttons = find(gameView, "gameButtons", JPanel.class);
+    Rectangle boardArea =
+        SwingUtilities.convertRectangle(board.getParent(), board.getBounds(), gameView);
+    Rectangle buttonArea =
+        SwingUtilities.convertRectangle(buttons.getParent(), buttons.getBounds(), gameView);
+
+    assertEquals(boardArea.y + boardArea.height, buttonArea.y, "no gap under the board");
+    assertEquals(boardArea.getCenterX(), buttonArea.getCenterX(), 1, "centred on the board");
+    assertTrue(
+        boardArea.getCenterX() < gameView.getWidth() / 2.0 - 50,
+        "the board is left of the window's middle, so this checks the board, not the window");
+  }
+
+  @Test
+  void theMessagesAreUnderTheButtons() {
+    layOut(view);
+
+    JPanel buttons = find(view, "gameButtons", JPanel.class);
+    JLabel message = find(view, "message", JLabel.class);
+    JLabel error = find(view, "gameError", JLabel.class);
+
+    assertTrue(buttons.getY() < message.getY());
+    assertTrue(message.getY() < error.getY());
+    assertSame(buttons.getParent(), message.getParent());
+  }
+
+  /** Lays out a container and everything inside it, as showing it in a window would. */
+  private static void layOut(Container container) {
+    container.doLayout();
+    for (Component child : container.getComponents()) {
+      if (child instanceof Container inner) {
+        layOut(inner);
+      }
+    }
   }
 
   @Test

@@ -18,6 +18,7 @@ import javax.swing.JButton;
 import javax.swing.JLabel;
 import javax.swing.JPanel;
 import javax.swing.JToggleButton;
+import javax.swing.SwingConstants;
 import javax.swing.SwingUtilities;
 
 /**
@@ -53,7 +54,10 @@ public class BoardView extends JPanel implements PropertyChangeListener, BoardCl
     add(buildMenu(), BorderLayout.NORTH);
     add(boardPanel, BorderLayout.CENTER);
 
-    messageLabel.setBorder(BorderFactory.createEmptyBorder(6, 10, 8, 10));
+    // A thin line centred under the board, so the game buttons below stay close to the board.
+    messageLabel.setName("boardMessage");
+    messageLabel.setHorizontalAlignment(SwingConstants.CENTER);
+    messageLabel.setBorder(BorderFactory.createEmptyBorder(2, 10, 2, 10));
     messageLabel.setFont(messageLabel.getFont().deriveFont(Font.PLAIN, 14f));
     add(messageLabel, BorderLayout.SOUTH);
   }

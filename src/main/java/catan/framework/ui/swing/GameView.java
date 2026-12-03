@@ -24,9 +24,9 @@ import javax.swing.SwingConstants;
 import javax.swing.SwingUtilities;
 
 /**
- * The game screen: whose turn it is and what they should do, the weather and its bonus, the latest
- * message, and the game action buttons. The board goes in the middle: see {@link
- * #setBoardComponent(JComponent)}.
+ * The game screen: whose turn it is and what they should do at the top, the board in the middle
+ * with the game action buttons and the latest message right under it, and the game overview on the
+ * right. The board goes in through {@link #setBoardComponent(JComponent)}.
  */
 public class GameView extends JPanel implements PropertyChangeListener {
   private final GameViewModel viewModel;
@@ -107,7 +107,6 @@ public class GameView extends JPanel implements PropertyChangeListener {
     placeholder.setName("boardPlaceholder");
     boardSlot.setName("boardSlot");
     boardSlot.add(placeholder, BorderLayout.CENTER);
-    add(boardSlot, BorderLayout.CENTER);
 
     if (longestRoadPanel != null) {
       longestRoadPanel.setPreferredSize(new Dimension(320, 150));
@@ -115,22 +114,30 @@ public class GameView extends JPanel implements PropertyChangeListener {
       add(sidePanel, BorderLayout.EAST);
     }
 
+    // The buttons and messages go right under the board, centred on it, not on the whole window.
     JPanel footer = new JPanel();
+    footer.setName("boardFooter");
     footer.setLayout(new BoxLayout(footer, BoxLayout.Y_AXIS));
     messageLabel.setAlignmentX(CENTER_ALIGNMENT);
     errorLabel.setAlignmentX(CENTER_ALIGNMENT);
 
-    JPanel buttons = new JPanel(new FlowLayout(FlowLayout.CENTER));
+    JPanel buttons = new JPanel(new FlowLayout(FlowLayout.CENTER, 5, 0));
+    buttons.setName("gameButtons");
     buttons.setAlignmentX(CENTER_ALIGNMENT);
 
     buttons.add(rollDiceButton);
     buttons.add(shopButton);
     buttons.add(endTurnButton);
 
+    footer.add(buttons);
     footer.add(messageLabel);
     footer.add(errorLabel);
-    footer.add(buttons);
-    add(footer, BorderLayout.SOUTH);
+
+    JPanel boardColumn = new JPanel(new BorderLayout());
+    boardColumn.setName("boardColumn");
+    boardColumn.add(boardSlot, BorderLayout.CENTER);
+    boardColumn.add(footer, BorderLayout.SOUTH);
+    add(boardColumn, BorderLayout.CENTER);
   }
 
   /** What the Roll Dice button calls. Until it is set, the button does nothing. */
