@@ -5,6 +5,7 @@ import catan.entity.CityLocation;
 import catan.framework.persistence.InMemoryBoardRepository;
 import catan.framework.persistence.InMemoryGameRepository;
 import catan.framework.persistence.JsonFileWinRecordRepository;
+import catan.framework.ui.swing.BackgroundPanel;
 import catan.framework.ui.swing.BoardView;
 import catan.framework.ui.swing.GameOverView;
 import catan.framework.ui.swing.GameSetupDialog;
@@ -54,6 +55,7 @@ import catan.interfaceadapter.viewmodel.LongestRoadViewModel;
 import catan.interfaceadapter.viewmodel.ResourceShopViewModel;
 import catan.interfaceadapter.viewmodel.StartMenuViewModel;
 import catan.interfaceadapter.viewmodel.ViewManagerModel;
+import catan.interfaceadapter.viewmodel.ViewManagerModel.Screen;
 import catan.usecase.build.BuildInteractor;
 import catan.usecase.endturn.EndTurnInteractor;
 import catan.usecase.generateboard.GenerateBoardInteractor;
@@ -77,6 +79,7 @@ import catan.usecase.weather.WeatherInteractor;
 import java.awt.BorderLayout;
 import java.awt.Dimension;
 import java.awt.Window;
+import java.awt.image.BufferedImage;
 import java.nio.file.Path;
 import java.util.Objects;
 import java.util.Random;
@@ -110,6 +113,7 @@ public class AppBuilder {
       (window, panel) -> new GameSetupDialog(window, panel).open();
 
   private GameView gameView;
+  private StartMenuView startMenuView;
   private BoardViewModel boardViewModel;
   private PlaceInitialController placeInitialController;
   private GameOverPresenter gameOverPresenter;
@@ -288,7 +292,7 @@ public class AppBuilder {
     // The first screen is the menu; Play opens the game setup form in its own window.
     GameSetupPanel setupPanel = new GameSetupPanel(startMenu, startGame, backgroundExecutor);
     setupPanel.setGenerateBoardController(generateBoard);
-    StartMenuView startMenuView = new StartMenuView(setupPanel);
+    startMenuView = new StartMenuView(setupPanel);
     startMenuView.setSetupOpener(window -> gameSetupOpener.accept(window, setupPanel));
 
     // US9: the leaderboard is loaded when its button is pressed, then shown in a dialog.
@@ -331,7 +335,8 @@ public class AppBuilder {
   }
 
   /**
-   * Builds the screens with a Quit button above them that stays on every screen.
+   * Builds the screens with a Quit button above them that stays on every screen. The start menu's
+   * photo fills the whole window behind the menu and the Quit button.
    *
    * @param quit what happens once the player has agreed to quit
    * @return the window's content
@@ -342,7 +347,17 @@ public class AppBuilder {
         quitConfirm == null
             ? new QuitBar(viewManager, quit)
             : new QuitBar(viewManager, quit, quitConfirm);
-    JPanel content = new JPanel(new BorderLayout());
+
+    BufferedImage photo = BackgroundPanel.loadImage(StartMenuView.BACKGROUND_IMAGE);
+    if (photo != null) {
+      startMenuView.showBackgroundCredit();
+    }
+
+    // See-through, so the photo shows behind them. The game screens paint their own background.
+    quitBar.setOpaque(false);
+    screens.setOpaque(false);
+
+    JPanel content = new BackgroundPanel(viewManager, Screen.START_MENU, photo);
     content.add(quitBar, BorderLayout.NORTH);
     content.add(screens, BorderLayout.CENTER);
     return content;

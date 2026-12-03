@@ -983,5 +983,9 @@ Code is formatted with [google-java-format](https://github.com/google/google-jav
 
   Then open `target/site/jacoco/index.html`.
 
+## Credits
+
+- Start menu background art by sergsev ([u/sergsev](https://www.reddit.com/user/sergsev/) on Reddit). The image is in `src/main/resources/images/`, and the start menu credits the artist in its bottom right corner.
+
 
 ---

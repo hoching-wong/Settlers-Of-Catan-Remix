@@ -4,6 +4,7 @@ import static catan.framework.ui.swing.SwingTestSupport.find;
 import static catan.framework.ui.swing.SwingTestSupport.flush;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertInstanceOf;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertTrue;
@@ -16,6 +17,7 @@ import catan.entity.GamePhase;
 import catan.entity.Player;
 import catan.entity.Vertex;
 import catan.framework.persistence.InMemoryGameRepository;
+import catan.framework.ui.swing.BackgroundPanel;
 import catan.framework.ui.swing.GameSetupPanel;
 import catan.framework.ui.swing.QuitBar;
 import catan.framework.ui.swing.ScreenSwitcher;
@@ -32,6 +34,7 @@ import javax.swing.JButton;
 import javax.swing.JComboBox;
 import javax.swing.JComponent;
 import javax.swing.JFrame;
+import javax.swing.JPanel;
 import javax.swing.JTextField;
 import javax.swing.SwingUtilities;
 import org.junit.jupiter.api.Test;
@@ -114,6 +117,27 @@ class AppBuilderQuitTest {
 
     assertEquals(QuitBar.class, layout.getLayoutComponent(BorderLayout.NORTH).getClass());
     assertEquals(ScreenSwitcher.class, layout.getLayoutComponent(BorderLayout.CENTER).getClass());
+  }
+
+  @Test
+  void theStartMenuPhotoFillsTheWindowBehindTheQuitBar() {
+    JComponent content = builder.buildContent(() -> quits++);
+    BackgroundPanel background = assertInstanceOf(BackgroundPanel.class, content);
+    BorderLayout layout = (BorderLayout) content.getLayout();
+
+    assertTrue(background.isShowingImage());
+    assertFalse(layout.getLayoutComponent(BorderLayout.NORTH).isOpaque(), "the Quit bar");
+    assertFalse(layout.getLayoutComponent(BorderLayout.CENTER).isOpaque(), "the screens");
+    assertTrue(find(content, "backgroundCredit", JPanel.class).isVisible());
+  }
+
+  @Test
+  void thePhotoIsOnlyBehindTheStartMenu() {
+    JComponent content = builder.buildContent(() -> quits++);
+
+    startGame(content);
+
+    assertFalse(((BackgroundPanel) content).isShowingImage());
   }
 
   @Test
