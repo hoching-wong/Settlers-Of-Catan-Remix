@@ -37,8 +37,7 @@ public class RollDicePresenter implements RollDiceOutputBoundary {
   }
 
   /**
-   * Creates a presenter that shows each roll in the Rolled Dice menu instead of in a line on the
-   * game screen.
+   * Creates a presenter that also shows each roll in the Rolled Dice menu.
    *
    * @param game the view model to update
    * @param refreshGameStatus run after a successful roll
@@ -57,12 +56,7 @@ public class RollDicePresenter implements RollDiceOutputBoundary {
     // The roll is shown at the top as the previous action, so it is not repeated under the board.
     game.setMessage("");
     game.setPreviousAction(describe(out));
-    game.setTurn(out.playerName(), Text.BUILD_OR_END_TURN);
-    if (rolledDice == null) {
-      game.setMessage(describe(out));
-    } else {
-      // The Rolled Dice menu shows the roll, so the line under the buttons is cleared.
-      game.setMessage("");
+    if (rolledDice != null) {
       rolledDice.setRoll(out.dieOne(), out.dieTwo(), out.total(), out.gains());
     }
     refreshGameStatus.run();

@@ -204,7 +204,7 @@ class RollDicePresenterTest {
         .presentRolled(rolled("Ann", 4, 2, Map.of()));
 
     assertEquals("", game.getMessage());
-    assertEquals("Build or end your turn", game.getInstruction());
+    assertEquals("Build, Trade, End Turn", game.getInstruction());
   }
 
   @Test

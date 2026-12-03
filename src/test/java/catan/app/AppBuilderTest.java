@@ -376,7 +376,6 @@ class AppBuilderTest {
     assertEquals("Build, Trade, End Turn", label("instruction"));
     assertEquals(" ", label("message"), "the Rolled Dice menu shows the roll instead");
     assertTrue(rolledDice.hasRoll());
-    assertEquals("Build or end your turn", label("instruction"));
     assertEquals(" ", label("gameError"));
     assertTrue(repository.get().hasRolled());
   }
@@ -631,7 +630,7 @@ class AppBuilderTest {
     assertEquals(0, shopsOpened, "the shop did not open");
     assertNull(rolledDice, "the dice were not rolled");
     assertEquals("Current turn: Ann", label("turn"));
-    assertEquals("Place a settlement", label("instruction"));
+    assertEquals("Place your settlement", label("instruction"));
   }
 
   @Test

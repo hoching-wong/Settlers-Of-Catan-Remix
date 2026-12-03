@@ -1,5 +1,6 @@
 package catan.interfaceadapter.presenter;
 
+import catan.entity.ResourceType;
 import catan.entity.SetupStep;
 import catan.interfaceadapter.viewmodel.ActionPart;
 import catan.interfaceadapter.viewmodel.BoardState;
@@ -7,6 +8,9 @@ import catan.interfaceadapter.viewmodel.BoardViewModel;
 import catan.interfaceadapter.viewmodel.GameViewModel;
 import catan.usecase.placeinitial.PlaceInitialOutputBoundary;
 import catan.usecase.placeinitial.PlaceInitialOutputData;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Map;
 import java.util.Objects;
 
 /**
@@ -97,6 +101,7 @@ public class PlaceInitialPresenter implements PlaceInitialOutputBoundary {
     return parts;
   }
 
+  /**
    * The note under the buttons: "Setup complete." once the last road is placed, otherwise nothing.
    * The starting resources are not announced; the player panel already shows them.
    */

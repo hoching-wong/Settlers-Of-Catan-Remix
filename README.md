@@ -919,7 +919,7 @@ The program opens on the main menu, with **Play**, **Rules** and **Leaderboard**
 1. Click **Roll Dice** at the beginning of your turn. The Rolled Dice menu opens and shows both dice, the total, and what every player received. It can be moved or closed, and it is cleared when the turn ends
 2. Receive resources based on the dice result and the weather-based production bonus
 3. Click **Shop** to exchange resources if needed
-4. Build roads, settlements, or cities if you have sufficient resources: select **Road**, **Settlement** or **City** from the Build menu above the board, then click one of the highlighted locations. Click **Cancel** to stop building
+4. Build roads, settlements, or cities if you have sufficient resources: click **Build** under the board, press **Build** next to **Road**, **Settlement** or **City**, then click one of the highlighted locations. The Build menu stays open and can be moved out of the way. Until the structure is placed, Roll Dice, Shop and End Turn do nothing. To stop placing it, click **Cancel** in the Build menu or close the menu
 5. View each player's victory points, resource inventory, the current player, the selected city, weather condition, and resource production bonus in the Game Overview panel. The three lines above the board show whose turn it is, what they can do next and what the last player did. A long name makes the turn line's font smaller so it never runs into the Game Overview, and a long previous action wraps onto another line
 6. View the current Longest Road holder, their road length, and the associated victory point bonus
 7. Click **End Turn** to pass the turn to the next player. The Rolled Dice menu is cleared for the next player's roll

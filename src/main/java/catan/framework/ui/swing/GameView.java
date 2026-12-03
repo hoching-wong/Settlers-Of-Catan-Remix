@@ -224,6 +224,9 @@ public class GameView extends JPanel implements PropertyChangeListener {
     header.add(lines, BorderLayout.CENTER);
     header.add(besideOverview, BorderLayout.EAST);
     return header;
+  }
+
+  /**
    * The line under the buttons where every message and error appears, in the same place. The two
    * labels sit on top of each other and only one shows at a time: an error while there is one,
    * otherwise the latest message. The line starts half a line below the buttons.

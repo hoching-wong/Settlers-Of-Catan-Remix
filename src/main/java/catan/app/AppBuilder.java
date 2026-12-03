@@ -301,7 +301,11 @@ public class AppBuilder {
             new BuildInteractor(
                 gameRepository,
                 new BuildPresenter(
-                    boardViewModel, longestRoadPresenter, statusController::execute, game),
+                    boardViewModel,
+                    longestRoadPresenter,
+                    statusController::execute,
+                    game,
+                    buildMenuViewModel),
                 longestRoadInteractor,
                 new RecordWinInteractor(winRecordRepository, new RecordWinPresenter(logger))));
 

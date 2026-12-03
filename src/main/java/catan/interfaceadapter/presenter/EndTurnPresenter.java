@@ -46,7 +46,6 @@ public class EndTurnPresenter implements EndTurnOutputBoundary {
     game.setMessage("");
     game.setPreviousAction(
         List.of(ActionPart.words(out.previousPlayerName() + " ended their turn.")));
-    game.setMessage(out.previousPlayerName() + " ended their turn.");
     if (rolledDice != null) {
       rolledDice.clear();
     }
