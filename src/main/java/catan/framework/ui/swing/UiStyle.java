@@ -21,11 +21,41 @@ final class UiStyle {
           "WOOL", new Color(0xF0F1F2),
           "ORE", new Color(0xE6DDF1));
 
+  /** Each player's colour, in player order: rose, blue, orange, green. */
+  private static final Color[] PLAYER_COLORS = {
+    new Color(0xB45B72), new Color(0x5686B2), new Color(0xBF8342), new Color(0x568C65)
+  };
+
+  /** A light version of each player's colour, in player order, for backgrounds. */
+  private static final Color[] PLAYER_LIGHT_COLORS = {
+    new Color(0xE7BDC8), new Color(0xC9DDF2), new Color(0xEBCFAE), new Color(0xC9DDCC)
+  };
+
   private UiStyle() {}
 
   /** Returns the background colour for a resource, or null if it is unknown. */
   static Color resourceColor(String resource) {
     return RESOURCE_COLORS.get(resource);
+  }
+
+  /**
+   * Returns a player's colour, the same in the player panel and on the board.
+   *
+   * @param playerIndex the player's place in the turn order, starting at 0
+   * @return the colour
+   */
+  static Color playerColor(int playerIndex) {
+    return PLAYER_COLORS[Math.floorMod(playerIndex, PLAYER_COLORS.length)];
+  }
+
+  /**
+   * Returns a light version of a player's colour, for backgrounds.
+   *
+   * @param playerIndex the player's place in the turn order, starting at 0
+   * @return the colour
+   */
+  static Color playerLightColor(int playerIndex) {
+    return PLAYER_LIGHT_COLORS[Math.floorMod(playerIndex, PLAYER_LIGHT_COLORS.length)];
   }
 
   /** Applies a font style, size, and foreground colour. */

@@ -217,14 +217,43 @@ public class BoardPanel extends JPanel {
     g.draw(hex);
 
     Point2D.Double c = toScreen(tile.centre());
-    // what the tile produces, above the token
-    g.setFont(new Font(Font.SANS_SERIF, Font.BOLD, Math.max(9, (int) (s * 0.2))));
-    drawCentredText(g, tile.label(), c.x, c.y - s * 0.55, new Color(0, 0, 0, 90), 1);
-    drawCentredText(g, tile.label(), c.x, c.y - s * 0.55, Color.WHITE, 0);
+    drawLabel(g, tile, c.x, c.y - s * 0.55, s);
 
     if (tile.hasNumberToken()) {
       drawToken(g, tile, c, s);
     }
+  }
+
+  /**
+   * Writes what the tile produces in black, with its resource's icon in front, centred above the
+   * token. The desert has no icon.
+   */
+  private static void drawLabel(Graphics2D g, TileView tile, double cx, double cy, double s) {
+    int fontSize = Math.max(9, (int) (s * 0.2));
+    g.setFont(new Font(Font.SANS_SERIF, Font.BOLD, fontSize));
+    String resource = BoardColors.resource(tile.terrain());
+    if (resource == null) {
+      drawCentredText(g, tile.label(), cx, cy, BoardColors.TILE_TEXT, 0);
+      return;
+    }
+
+    // The icon is drawn at 16 pixels, so it is scaled to sit a little taller than the letters.
+    ResourceIcon icon = new ResourceIcon(resource);
+    double scale = fontSize * 1.15 / icon.getIconHeight();
+    double iconWidth = icon.getIconWidth() * scale;
+    double gap = fontSize * 0.3;
+    FontMetrics metrics = g.getFontMetrics();
+    double textWidth = metrics.stringWidth(tile.label());
+    double left = cx - (iconWidth + gap + textWidth) / 2;
+
+    Graphics2D iconDrawing = (Graphics2D) g.create();
+    iconDrawing.translate(left, cy - icon.getIconHeight() * scale / 2);
+    iconDrawing.scale(scale, scale);
+    icon.paintIcon(null, iconDrawing, 0, 0);
+    iconDrawing.dispose();
+
+    drawCentredText(
+        g, tile.label(), left + iconWidth + gap + textWidth / 2, cy, BoardColors.TILE_TEXT, 0);
   }
 
   private void drawToken(Graphics2D g, TileView tile, Point2D.Double c, double s) {

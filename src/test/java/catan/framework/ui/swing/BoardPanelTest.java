@@ -9,6 +9,7 @@ import catan.interfaceadapter.presenter.GenerateBoardPresenter;
 import catan.interfaceadapter.viewmodel.BoardViewModel;
 import catan.usecase.boardstate.BoardSnapshot;
 import catan.usecase.generateboard.GenerateBoardOutputData;
+import java.awt.Color;
 import java.awt.Graphics2D;
 import java.awt.image.BufferedImage;
 import java.util.List;
@@ -100,5 +101,51 @@ class BoardPanelTest {
     assertTrue(top <= margin, "gap above the tiles: " + top);
     assertTrue(HEIGHT - 1 - bottom <= margin, "gap below the tiles: " + (HEIGHT - 1 - bottom));
     assertEquals(top, HEIGHT - 1 - bottom, 2, "centred");
+  }
+
+  /** How many pixels of the picture are exactly this colour. */
+  private static int count(BufferedImage picture, Color colour) {
+    int found = 0;
+    for (int x = 0; x < picture.getWidth(); x++) {
+      for (int y = 0; y < picture.getHeight(); y++) {
+        if (picture.getRGB(x, y) == colour.getRGB()) {
+          found++;
+        }
+      }
+    }
+    return found;
+  }
+
+  @Test
+  void theTilesAreDrawnInTheirResourcesChipColours() {
+    showABoard();
+    BufferedImage picture = paint();
+
+    for (String resource : List.of("LUMBER", "BRICK", "GRAIN", "WOOL", "ORE")) {
+      assertTrue(count(picture, UiStyle.resourceColor(resource)) > 1000, resource);
+    }
+    assertTrue(count(picture, BoardColors.DESERT) > 1000, "the desert and the borders");
+  }
+
+  @Test
+  void everyTileHasASandBorder() {
+    showABoard();
+    BufferedImage picture = paint();
+
+    // The standard board has 4 forest tiles, so a quarter of the light green is about one tile.
+    int oneTile = count(picture, UiStyle.resourceColor("LUMBER")) / 4;
+    int sand = count(picture, BoardColors.HEX_BORDER);
+
+    // The desert is only one tile, so the rest of the sand is the borders around every tile.
+    assertTrue(sand > 2 * oneTile, sand + " sand pixels, one tile is about " + oneTile);
+  }
+
+  @Test
+  void theOldBrightTerrainColoursAreGone() {
+    showABoard();
+    BufferedImage picture = paint();
+
+    assertEquals(0, count(picture, new Color(0x2E7D32)), "old forest green");
+    assertEquals(0, count(picture, new Color(0xC0562B)), "old hills red");
   }
 }
