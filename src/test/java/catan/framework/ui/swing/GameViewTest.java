@@ -70,6 +70,11 @@ class GameViewTest {
   }
 
   @Test
+  void theBoardHasNoBoxAroundIt() {
+    assertNull(find(view, "boardSlot", JPanel.class).getBorder());
+  }
+
+  @Test
   void theTurnChangesWhenTheViewModelChanges() {
     viewModel.startGame(List.of("Ann", "Bob"), "Ann", "Roll the dice");
     viewModel.setTurn("Bob", "Roll the dice");

@@ -106,7 +106,6 @@ public class GameView extends JPanel implements PropertyChangeListener {
     JLabel placeholder = new JLabel("The board will appear here", SwingConstants.CENTER);
     placeholder.setName("boardPlaceholder");
     boardSlot.setName("boardSlot");
-    boardSlot.setBorder(BorderFactory.createLineBorder(Color.GRAY));
     boardSlot.add(placeholder, BorderLayout.CENTER);
     add(boardSlot, BorderLayout.CENTER);
 
