@@ -187,7 +187,7 @@ class PlaceInitialPresenterTest {
 
   @Test
   void theStartingPlacementsGoOnUntilTheLastRoad() {
-    game.startGame(java.util.List.of("Ann", "Bob"), "Ann", "Place a settlement");
+    game.startGame("Ann", "Place a settlement");
 
     presenter.presentPlacement(
         new PlaceInitialOutputData(
