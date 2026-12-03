@@ -21,6 +21,7 @@ import javax.swing.JButton;
 import javax.swing.JComponent;
 import javax.swing.JLabel;
 import javax.swing.JPanel;
+import javax.swing.OverlayLayout;
 import javax.swing.SwingConstants;
 import javax.swing.SwingUtilities;
 
@@ -143,8 +144,6 @@ public class GameView extends JPanel implements PropertyChangeListener {
     JPanel footer = new JPanel();
     footer.setName("boardFooter");
     footer.setLayout(new BoxLayout(footer, BoxLayout.Y_AXIS));
-    messageLabel.setAlignmentX(CENTER_ALIGNMENT);
-    errorLabel.setAlignmentX(CENTER_ALIGNMENT);
 
     JPanel buttons = new JPanel(new FlowLayout(FlowLayout.CENTER, 5, 0));
     buttons.setName("gameButtons");
@@ -156,14 +155,35 @@ public class GameView extends JPanel implements PropertyChangeListener {
     buttons.add(endTurnButton);
 
     footer.add(buttons);
-    footer.add(messageLabel);
-    footer.add(errorLabel);
+    footer.add(createStatusLine());
 
     JPanel boardColumn = new JPanel(new BorderLayout());
     boardColumn.setName("boardColumn");
     boardColumn.add(boardSlot, BorderLayout.CENTER);
     boardColumn.add(footer, BorderLayout.SOUTH);
     add(boardColumn, BorderLayout.CENTER);
+  }
+
+  /**
+   * The line under the buttons where every message and error appears, in the same place. The two
+   * labels sit on top of each other and only one shows at a time: an error while there is one,
+   * otherwise the latest message. The line starts half a line below the buttons.
+   */
+  private JPanel createStatusLine() {
+    final JPanel statusLine = new JPanel();
+    statusLine.setName("statusLine");
+    statusLine.setLayout(new OverlayLayout(statusLine));
+    statusLine.setAlignmentX(CENTER_ALIGNMENT);
+
+    for (JLabel label : new JLabel[] {errorLabel, messageLabel}) {
+      label.setAlignmentX(CENTER_ALIGNMENT);
+      label.setAlignmentY(TOP_ALIGNMENT);
+      statusLine.add(label);
+    }
+
+    int halfLine = messageLabel.getPreferredSize().height / 2;
+    statusLine.setBorder(BorderFactory.createEmptyBorder(halfLine, 0, 0, 0));
+    return statusLine;
   }
 
   /** What the Roll Dice button calls. Until it is set, the button does nothing. */
@@ -289,6 +309,11 @@ public class GameView extends JPanel implements PropertyChangeListener {
     instructionLabel.setText(orSpace(viewModel.getInstruction()));
     messageLabel.setText(orSpace(viewModel.getMessage()));
     errorLabel.setText(orSpace(viewModel.getErrorMessage()));
+
+    // Both share one spot under the buttons, so only one shows: the error if there is one.
+    boolean error = !viewModel.getErrorMessage().isEmpty();
+    errorLabel.setVisible(error);
+    messageLabel.setVisible(!error);
   }
 
   private static String orSpace(String text) {

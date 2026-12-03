@@ -100,16 +100,51 @@ class GameViewTest {
   }
 
   @Test
-  void theMessagesAreUnderTheButtons() {
+  void messagesAndErrorsShowInTheSamePlaceUnderTheButtons() {
     layOut(view);
 
     JPanel buttons = find(view, "gameButtons", JPanel.class);
     JLabel message = find(view, "message", JLabel.class);
     JLabel error = find(view, "gameError", JLabel.class);
+    int messageTop = SwingUtilities.convertPoint(message, 0, 0, view).y;
+    int errorTop = SwingUtilities.convertPoint(error, 0, 0, view).y;
+    int buttonsBottom = SwingUtilities.convertPoint(buttons, 0, buttons.getHeight(), view).y;
 
-    assertTrue(buttons.getY() < message.getY());
-    assertTrue(message.getY() < error.getY());
-    assertSame(buttons.getParent(), message.getParent());
+    assertEquals(messageTop, errorTop, "the same line");
+    assertSame(message.getParent(), error.getParent());
+    assertTrue(messageTop > buttonsBottom, "under the buttons");
+  }
+
+  @Test
+  void theMessageLineIsHalfALineBelowTheButtons() {
+    viewModel.setMessage("Setup complete.");
+    flush();
+    layOut(view);
+
+    JPanel buttons = find(view, "gameButtons", JPanel.class);
+    JLabel message = find(view, "message", JLabel.class);
+    int gap =
+        SwingUtilities.convertPoint(message, 0, 0, view).y
+            - SwingUtilities.convertPoint(buttons, 0, buttons.getHeight(), view).y;
+
+    assertEquals(message.getHeight() / 2.0, gap, 1, "halfway between the two old lines");
+  }
+
+  @Test
+  void anErrorTakesTheMessagesPlaceUntilItIsCleared() {
+    viewModel.setMessage("Setup complete.");
+    viewModel.setError("That spot is too close to another settlement.");
+    flush();
+
+    assertTrue(find(view, "gameError", JLabel.class).isVisible());
+    assertFalse(find(view, "message", JLabel.class).isVisible());
+
+    viewModel.setTurn("Ann", "Place a settlement");
+    flush();
+
+    assertFalse(find(view, "gameError", JLabel.class).isVisible());
+    assertTrue(find(view, "message", JLabel.class).isVisible());
+    assertEquals("Setup complete.", text("message"));
   }
 
   /** Lays out a container and everything inside it, as showing it in a window would. */
