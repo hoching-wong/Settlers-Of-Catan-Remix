@@ -159,6 +159,76 @@ class GameViewTest {
   }
 
   @Test
+  void theButtonsAreRollDiceBuildShopThenEndTurn() {
+    JPanel buttons = find(view, "gameButtons", JPanel.class);
+    List<String> names = new ArrayList<>();
+    for (java.awt.Component c : buttons.getComponents()) {
+      names.add(c.getName());
+    }
+
+    assertEquals(List.of("rollDice", "build", "resourceShop", "endTurn"), names);
+    assertEquals("Build", find(view, "build", JButton.class).getText());
+  }
+
+  @Test
+  void buildIsOffUntilTheBuildMenuIsConnected() {
+    JButton build = find(view, "build", JButton.class);
+    assertFalse(build.isEnabled());
+    assertDoesNotThrow(() -> build.doClick());
+
+    view.setBuildMenuOpener(window -> {});
+
+    assertTrue(build.isEnabled());
+  }
+
+  @Test
+  void buildOpensTheBuildMenuEachTime() {
+    List<Window> opened = new ArrayList<>();
+    view.setBuildMenuOpener(opened::add);
+
+    find(view, "build", JButton.class).doClick();
+    find(view, "build", JButton.class).doClick();
+
+    assertEquals(2, opened.size());
+    assertThrows(NullPointerException.class, () -> view.setBuildMenuOpener(null));
+  }
+
+  @Test
+  void whileTheGuardSaysNoRollDiceShopAndEndTurnDoNothing() {
+    List<RollDiceInputData> rolls = new ArrayList<>();
+    List<Window> shops = new ArrayList<>();
+    int[] asked = {0};
+    view.setRollDiceController(new RollDiceController(rolls::add));
+    view.setResourceShopOpener(shops::add);
+    view.setActionGuard(
+        () -> {
+          asked[0]++;
+          return false;
+        });
+
+    find(view, "rollDice", JButton.class).doClick();
+    find(view, "resourceShop", JButton.class).doClick();
+    find(view, "endTurn", JButton.class).doClick();
+
+    assertTrue(rolls.isEmpty());
+    assertTrue(shops.isEmpty());
+    assertTrue(endTurnClicks.isEmpty());
+    assertEquals(3, asked[0]);
+  }
+
+  @Test
+  void theGuardNeverStopsTheBuildButton() {
+    List<Window> opened = new ArrayList<>();
+    view.setBuildMenuOpener(opened::add);
+    view.setActionGuard(() -> false);
+
+    find(view, "build", JButton.class).doClick();
+
+    assertEquals(1, opened.size(), "Build still opens and closes the menu");
+    assertThrows(NullPointerException.class, () -> view.setActionGuard(null));
+  }
+
+  @Test
   void rollDiceButtonCallsTheController() {
     List<RollDiceInputData> rollClicks = new ArrayList<>();
     view.setRollDiceController(new RollDiceController(rollClicks::add));

@@ -13,6 +13,7 @@ import java.awt.Window;
 import java.beans.PropertyChangeEvent;
 import java.beans.PropertyChangeListener;
 import java.util.Objects;
+import java.util.function.BooleanSupplier;
 import java.util.function.Consumer;
 import javax.swing.BorderFactory;
 import javax.swing.BoxLayout;
@@ -34,12 +35,15 @@ public class GameView extends JPanel implements PropertyChangeListener {
   private RollDiceController rollDiceController;
   private final LongestRoadPanel longestRoadPanel;
   private Consumer<Window> resourceShopOpener;
+  private Consumer<Window> buildMenuOpener;
+  private BooleanSupplier actionGuard = () -> true;
 
   private final JLabel turnLabel = new JLabel(" ");
   private final JLabel instructionLabel = new JLabel(" ");
   private final JLabel messageLabel = new JLabel(" ", SwingConstants.CENTER);
   private final JLabel errorLabel = new JLabel(" ", SwingConstants.CENTER);
   private final JButton rollDiceButton = new JButton("Roll Dice");
+  private final JButton buildButton = new JButton("Build");
   private final JButton shopButton = new JButton("Shop");
   private final JButton endTurnButton = new JButton("End Turn");
   private final JPanel boardSlot = new JPanel(new BorderLayout());
@@ -85,17 +89,26 @@ public class GameView extends JPanel implements PropertyChangeListener {
     rollDiceButton.setName("rollDice");
     rollDiceButton.addActionListener(
         e -> {
-          if (rollDiceController != null) {
+          if (rollDiceController != null && actionGuard.getAsBoolean()) {
             rollDiceController.rollDice();
           }
         });
+
+    buildButton.setName("build");
+    buildButton.setEnabled(false);
+    buildButton.addActionListener(event -> openBuildMenu());
 
     shopButton.setName("resourceShop");
     shopButton.setEnabled(false);
     shopButton.addActionListener(event -> openResourceShop());
 
     endTurnButton.setName("endTurn");
-    endTurnButton.addActionListener(e -> endTurnController.endTurn());
+    endTurnButton.addActionListener(
+        e -> {
+          if (actionGuard.getAsBoolean()) {
+            endTurnController.endTurn();
+          }
+        });
 
     JPanel header = new JPanel();
     header.setLayout(new BoxLayout(header, BoxLayout.Y_AXIS));
@@ -126,6 +139,7 @@ public class GameView extends JPanel implements PropertyChangeListener {
     buttons.setAlignmentX(CENTER_ALIGNMENT);
 
     buttons.add(rollDiceButton);
+    buttons.add(buildButton);
     buttons.add(shopButton);
     buttons.add(endTurnButton);
 
@@ -155,9 +169,36 @@ public class GameView extends JPanel implements PropertyChangeListener {
     shopButton.setEnabled(true);
   }
 
+  /**
+   * Sets what is asked before Roll Dice, Shop and End Turn do anything. While a building is being
+   * placed it says no, and those buttons do nothing.
+   *
+   * @param guard returns true if the action may go ahead
+   */
+  public void setActionGuard(BooleanSupplier guard) {
+    this.actionGuard = Objects.requireNonNull(guard, "guard");
+  }
+
+  /**
+   * Connects the Build button to the Build menu. Pressing Build again closes the menu.
+   *
+   * @param opener the callback that opens the Build menu over the game window
+   */
+  public void setBuildMenuOpener(Consumer<Window> opener) {
+    this.buildMenuOpener = Objects.requireNonNull(opener, "opener");
+    buildButton.setEnabled(true);
+  }
+
+  /** Opens the Build menu over the current game window. */
+  private void openBuildMenu() {
+    if (buildMenuOpener != null) {
+      buildMenuOpener.accept(SwingUtilities.getWindowAncestor(this));
+    }
+  }
+
   /** Opens the resource shop over the current game window. */
   private void openResourceShop() {
-    if (resourceShopOpener != null) {
+    if (resourceShopOpener != null && actionGuard.getAsBoolean()) {
       resourceShopOpener.accept(SwingUtilities.getWindowAncestor(this));
     }
   }
