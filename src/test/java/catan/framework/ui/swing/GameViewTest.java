@@ -55,7 +55,7 @@ class GameViewTest {
 
   @Test
   void showsWhoseTurnItIsAndWhatToDo() {
-    viewModel.startGame(List.of("Ann", "Bob", "Cat"), "Ann", "Place a settlement");
+    viewModel.startGame("Ann", "Place a settlement");
     flush();
     assertEquals("Current turn: Ann", text("turn"));
     assertEquals("Place a settlement", text("instruction"));
@@ -63,8 +63,7 @@ class GameViewTest {
 
   @Test
   void thePlayersAndWeatherAreNotRepeatedAboveTheBoard() {
-    viewModel.startGame(List.of("Ann", "Bob", "Cat"), "Ann", "Place a settlement");
-    viewModel.setWeather("Weather in Toronto: Sunny", "Bonus: Lumber x2");
+    viewModel.startGame("Ann", "Place a settlement");
     flush();
 
     // The game overview on the right already shows them.
@@ -125,7 +124,7 @@ class GameViewTest {
 
   @Test
   void theTurnChangesWhenTheViewModelChanges() {
-    viewModel.startGame(List.of("Ann", "Bob"), "Ann", "Roll the dice");
+    viewModel.startGame("Ann", "Roll the dice");
     viewModel.setTurn("Bob", "Roll the dice");
     flush();
     assertEquals("Current turn: Bob", text("turn"));
@@ -214,8 +213,7 @@ class GameViewTest {
 
   @Test
   void resettingClearsTheScreen() {
-    viewModel.startGame(List.of("Ann", "Bob"), "Ann", "Roll the dice");
-    viewModel.setWeather("w", "b");
+    viewModel.startGame("Ann", "Roll the dice");
     viewModel.setMessage("m");
     viewModel.setError("e");
     viewModel.reset();

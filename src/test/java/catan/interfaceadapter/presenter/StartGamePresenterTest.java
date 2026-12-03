@@ -70,12 +70,9 @@ class StartGamePresenterTest {
     assertEquals("Bonus: Lumber x2", startMenu.getBonusText());
     assertEquals("", startMenu.getErrorMessage());
 
-    assertEquals(List.of("Ann", "Bob"), game.getPlayerNames());
     assertEquals("Ann", game.getCurrentPlayerName());
     assertEquals("Place a settlement", game.getInstruction());
     assertEquals(Screen.GAME, viewManager.getActiveScreen());
-    assertEquals("Weather in Toronto: Sunny", game.getWeatherText());
-    assertEquals("Bonus: Lumber x2", game.getBonusText());
   }
 
   @Test
@@ -117,7 +114,7 @@ class StartGamePresenterTest {
     presenter.presentError("Please select a city.");
     assertEquals("Please select a city.", startMenu.getErrorMessage());
     assertEquals(Screen.START_MENU, viewManager.getActiveScreen());
-    assertTrue(game.getPlayerNames().isEmpty());
+    assertEquals("", game.getCurrentPlayerName());
   }
 
   @Test

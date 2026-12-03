@@ -128,7 +128,6 @@ class GameFlowTest {
     assertEquals("", startMenu.getErrorMessage());
     assertEquals("Weather in Toronto: Rainy", startMenu.getWeatherText());
     assertEquals("Bonus: Grain x2", startMenu.getBonusText());
-    assertEquals(List.of("Ann", "Bob"), gameView.getPlayerNames());
     assertEquals("Ann", gameView.getCurrentPlayerName());
     assertEquals("Place a settlement", gameView.getInstruction());
 
@@ -200,7 +199,7 @@ class GameFlowTest {
     restart.returnToMenu();
     assertEquals(Screen.START_MENU, viewManager.getActiveScreen());
     assertNull(repository.get());
-    assertTrue(gameView.getPlayerNames().isEmpty());
+    assertEquals("", gameView.getCurrentPlayerName());
     assertEquals("", gameOverView.getWinnerName());
     assertTrue(startMenu.getPlayerNames().isEmpty());
 
