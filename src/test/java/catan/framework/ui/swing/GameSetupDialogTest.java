@@ -159,6 +159,49 @@ class GameSetupDialogTest {
   }
 
   @Test
+  void closedWindowIsNotCalledBackByTheForm() throws Exception {
+    AtomicReference<GameSetupDialog> created = new AtomicReference<>();
+    SwingUtilities.invokeAndWait(() -> created.set(new GameSetupDialog(null, panel)));
+    GameSetupDialog closed = created.get();
+
+    SwingUtilities.invokeAndWait(
+        () -> {
+          closed.dispose();
+          // A changed size used to pack the closed window, which brought it back to life.
+          find(panel, "playerCount", JComboBox.class).setSelectedItem(4);
+          viewModel.setError("Player 2 needs a name.");
+        });
+    SwingUtilities.invokeAndWait(() -> {});
+
+    assertFalse(closed.isDisplayable(), "the closed window stays closed");
+  }
+
+  @Test
+  void closingAnOldWindowAgainKeepsTheNewWindowConnected() throws Exception {
+    AtomicReference<GameSetupDialog> first = new AtomicReference<>();
+    AtomicReference<GameSetupDialog> second = new AtomicReference<>();
+    SwingUtilities.invokeAndWait(
+        () -> {
+          first.set(new GameSetupDialog(null, panel));
+          first.get().dispose();
+          second.set(new GameSetupDialog(null, panel));
+          second.get().setModalityType(Dialog.ModalityType.MODELESS);
+          second.get().setVisible(true);
+          first.get().dispose();
+        });
+
+    try {
+      SwingUtilities.invokeAndWait(
+          () -> viewModel.setGameStarted(List.of("Ann", "Bob"), "Toronto", "", ""));
+      SwingUtilities.invokeAndWait(() -> {});
+
+      assertFalse(second.get().isDisplayable(), "the open window still closes on a game start");
+    } finally {
+      SwingUtilities.invokeAndWait(second.get()::dispose);
+    }
+  }
+
+  @Test
   void theSameFormCanBeOpenedAgain() {
     GameSetupDialog first = new GameSetupDialog(null, panel);
     first.dispose();
