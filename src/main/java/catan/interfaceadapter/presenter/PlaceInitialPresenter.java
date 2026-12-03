@@ -2,6 +2,7 @@ package catan.interfaceadapter.presenter;
 
 import catan.entity.ResourceType;
 import catan.entity.SetupStep;
+import catan.interfaceadapter.viewmodel.ActionPart;
 import catan.interfaceadapter.viewmodel.BoardState;
 import catan.interfaceadapter.viewmodel.BoardViewModel;
 import catan.interfaceadapter.viewmodel.GameViewModel;
@@ -52,6 +53,7 @@ public class PlaceInitialPresenter implements PlaceInitialOutputBoundary {
     }
     game.setTurn(out.nextPlayerName(), instruction);
     game.setMessage(message(out));
+    game.setPreviousAction(previousAction(out));
 
     BoardState state = board.getState();
     BoardStateMapper.applySnapshot(state, out.board());
@@ -71,6 +73,31 @@ public class PlaceInitialPresenter implements PlaceInitialOutputBoundary {
   @Override
   public void presentError(String message) {
     game.setError(message);
+  }
+
+  /**
+   * "Ann placed a road." or "Ann placed a settlement." The second settlement also says what it
+   * brought in on the line under it, such as "Ann got 1 Lumber 2 Grain."
+   */
+  private static List<ActionPart> previousAction(PlaceInitialOutputData out) {
+    String placed = out.placed() == SetupStep.ROAD ? "road" : "settlement";
+    List<ActionPart> parts = new ArrayList<>();
+    parts.add(ActionPart.words(out.playerName() + " placed a " + placed + "."));
+    if (out.resourcesGained().isEmpty()) {
+      return parts;
+    }
+    parts.add(ActionPart.lineBreak());
+    parts.add(ActionPart.words(out.playerName() + " got "));
+    String gap = "";
+    for (Map.Entry<ResourceType, Integer> gained : out.resourcesGained().entrySet()) {
+      if (!gap.isEmpty()) {
+        parts.add(ActionPart.words(gap));
+      }
+      parts.add(Text.amount(gained.getValue(), gained.getKey().name()));
+      gap = " ";
+    }
+    parts.add(ActionPart.words("."));
+    return parts;
   }
 
   private static String message(PlaceInitialOutputData out) {

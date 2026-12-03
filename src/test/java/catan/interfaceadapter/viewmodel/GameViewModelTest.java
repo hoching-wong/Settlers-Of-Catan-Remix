@@ -1,6 +1,7 @@
 package catan.interfaceadapter.viewmodel;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.util.ArrayList;
@@ -29,7 +30,7 @@ class GameViewModelTest {
 
     assertEquals("Ann", viewModel.getCurrentPlayerName());
     assertEquals("Place a settlement", viewModel.getInstruction());
-    assertEquals(List.of(GameViewModel.TURN), events);
+    assertEquals(List.of(GameViewModel.PREVIOUS_ACTION, GameViewModel.TURN), events);
   }
 
   @Test
@@ -87,7 +88,46 @@ class GameViewModelTest {
     assertEquals("", viewModel.getMessage());
     assertEquals("", viewModel.getErrorMessage());
     assertEquals(
-        List.of(GameViewModel.TURN, GameViewModel.MESSAGE, GameViewModel.ERROR), events);
+        List.of(
+            GameViewModel.TURN,
+            GameViewModel.MESSAGE,
+            GameViewModel.ERROR,
+            GameViewModel.PREVIOUS_ACTION),
+        events);
+  }
+
+  @Test
+  void thePreviousActionIsKeptAndTheViewIsTold() {
+    List<ActionPart> parts =
+        List.of(ActionPart.words("Ann traded "), ActionPart.resource("4 Ore", "ORE"));
+
+    viewModel.setPreviousAction(parts);
+
+    assertEquals(parts, viewModel.getPreviousAction());
+    assertEquals(List.of(GameViewModel.PREVIOUS_ACTION), events);
+  }
+
+  @Test
+  void thePreviousActionCannotBeChangedFromOutside() {
+    List<ActionPart> parts = new ArrayList<>(List.of(ActionPart.words("Ann ended their turn.")));
+    viewModel.setPreviousAction(parts);
+    parts.clear();
+
+    assertEquals(1, viewModel.getPreviousAction().size());
+    assertThrows(
+        UnsupportedOperationException.class,
+        () -> viewModel.getPreviousAction().add(ActionPart.words("x")));
+  }
+
+  @Test
+  void aNewGameAndAResetForgetThePreviousAction() {
+    viewModel.setPreviousAction(List.of(ActionPart.words("Ann ended their turn.")));
+    viewModel.startGame("Bob", "Place your settlement");
+    assertEquals(List.of(), viewModel.getPreviousAction());
+
+    viewModel.setPreviousAction(List.of(ActionPart.words("Bob placed a road.")));
+    viewModel.reset();
+    assertEquals(List.of(), viewModel.getPreviousAction());
   }
 
   @Test

@@ -1,11 +1,14 @@
 package catan.interfaceadapter.presenter;
 
 import catan.interfaceadapter.viewmodel.BoardState;
+import catan.interfaceadapter.viewmodel.ActionPart;
 import catan.interfaceadapter.viewmodel.BoardViewModel;
+import catan.interfaceadapter.viewmodel.GameViewModel;
 import catan.usecase.build.BuildOutputBoundary;
 import catan.usecase.build.BuildOutputData;
 import catan.usecase.longestroad.LongestRoadOutputBoundary;
 import catan.usecase.longestroad.LongestRoadOutputData;
+import java.util.List;
 import java.util.Locale;
 import java.util.Objects;
 
@@ -14,6 +17,7 @@ public class BuildPresenter implements BuildOutputBoundary {
   private final BoardViewModel viewModel;
   private final LongestRoadOutputBoundary longestRoadPresenter;
   private final Runnable refreshGameStatus;
+  private final GameViewModel game;
 
   /** Creates a presenter that only updates the board. */
   public BuildPresenter(BoardViewModel viewModel) {
@@ -36,6 +40,23 @@ public class BuildPresenter implements BuildOutputBoundary {
   public BuildPresenter(BoardViewModel viewModel,
               LongestRoadOutputBoundary longestRoadPresenter,
               Runnable refreshGameStatus) {
+    this(viewModel, longestRoadPresenter, refreshGameStatus, null);
+  }
+
+  /**
+   * Creates a presenter that also shows each build at the top of the game screen as the previous
+   * action.
+   *
+   * @param viewModel the board
+   * @param longestRoadPresenter receives the Longest Road results
+   * @param refreshGameStatus refreshes the game status after each build
+   * @param game the game screen, or null for none
+   */
+  public BuildPresenter(BoardViewModel viewModel,
+              LongestRoadOutputBoundary longestRoadPresenter,
+              Runnable refreshGameStatus,
+              GameViewModel game) {
+    this.game = game;
     this.viewModel = viewModel;
     this.longestRoadPresenter =
         Objects.requireNonNull(longestRoadPresenter, "longestRoadPresenter");
@@ -65,6 +86,15 @@ public class BuildPresenter implements BuildOutputBoundary {
         outputData.longestRoadLength()));
 
     viewModel.firePropertyChanged();
+    if (game != null) {
+      game.setPreviousAction(
+          List.of(
+              ActionPart.words(
+                  outputData.playerName()
+                      + " built a "
+                      + outputData.structure().toLowerCase(Locale.ROOT)
+                      + ".")));
+    }
     refreshGameStatus.run();
   }
 

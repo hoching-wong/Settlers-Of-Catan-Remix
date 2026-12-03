@@ -13,6 +13,7 @@ import catan.entity.Road;
 import catan.entity.Settlement;
 import catan.entity.SetupStep;
 import catan.interfaceadapter.viewmodel.BoardState;
+import catan.interfaceadapter.viewmodel.ActionPart;
 import catan.interfaceadapter.viewmodel.BoardViewModel;
 import catan.interfaceadapter.viewmodel.GameViewModel;
 import catan.usecase.boardstate.BoardSnapshot;
@@ -37,7 +38,7 @@ class PlaceInitialPresenterTest {
         new PlaceInitialOutputData(
             SetupStep.SETTLEMENT, "Ann", 5, Map.of(), false, "Ann", SetupStep.ROAD, BOARD));
     assertEquals("Ann", game.getCurrentPlayerName());
-    assertEquals("Place a road next to your new settlement", game.getInstruction());
+    assertEquals("Place your road", game.getInstruction());
     assertEquals("", game.getMessage());
   }
 
@@ -47,7 +48,7 @@ class PlaceInitialPresenterTest {
         new PlaceInitialOutputData(
             SetupStep.ROAD, "Ann", 8, Map.of(), false, "Bob", SetupStep.SETTLEMENT, BOARD));
     assertEquals("Bob", game.getCurrentPlayerName());
-    assertEquals("Place a settlement", game.getInstruction());
+    assertEquals("Place your settlement", game.getInstruction());
   }
 
   @Test
@@ -62,11 +63,44 @@ class PlaceInitialPresenterTest {
   }
 
   @Test
+  void thePlacementBecomesThePreviousAction() {
+    presenter.presentPlacement(
+        new PlaceInitialOutputData(
+            SetupStep.SETTLEMENT, "Ann", 5, Map.of(), false, "Ann", SetupStep.ROAD, BOARD));
+    assertEquals(List.of(ActionPart.words("Ann placed a settlement.")), game.getPreviousAction());
+
+    presenter.presentPlacement(
+        new PlaceInitialOutputData(
+            SetupStep.ROAD, "Ann", 8, Map.of(), false, "Bob", SetupStep.SETTLEMENT, BOARD));
+    assertEquals(List.of(ActionPart.words("Ann placed a road.")), game.getPreviousAction());
+  }
+
+  @Test
+  void theSecondSettlementsStartingResourcesGoOnTheLineUnderThePlacement() {
+    Map<ResourceType, Integer> gained = new EnumMap<>(ResourceType.class);
+    gained.put(ResourceType.GRAIN, 2);
+    gained.put(ResourceType.LUMBER, 1);
+    presenter.presentPlacement(
+        new PlaceInitialOutputData(
+            SetupStep.SETTLEMENT, "Bob", 20, gained, false, "Bob", SetupStep.ROAD, BOARD));
+    assertEquals(
+        List.of(
+            ActionPart.words("Bob placed a settlement."),
+            ActionPart.lineBreak(),
+            ActionPart.words("Bob got "),
+            ActionPart.resource("1 Lumber", "LUMBER"),
+            ActionPart.words(" "),
+            ActionPart.resource("2 Grain", "GRAIN"),
+            ActionPart.words(".")),
+        game.getPreviousAction());
+  }
+
+  @Test
   void whenSetupEndsPlayerOneRolls() {
     presenter.presentPlacement(
         new PlaceInitialOutputData(SetupStep.ROAD, "Ann", 30, Map.of(), true, "Ann", null, BOARD));
     assertEquals("Ann", game.getCurrentPlayerName());
-    assertEquals("Roll the dice", game.getInstruction());
+    assertEquals("Roll Dice", game.getInstruction());
     assertEquals("Setup complete.", game.getMessage());
   }
 
@@ -87,11 +121,11 @@ class PlaceInitialPresenterTest {
 
   @Test
   void anErrorKeepsTheTurnAndShowsTheReason() {
-    game.setTurn("Ann", "Place a settlement");
+    game.setTurn("Ann", "Place your settlement");
     presenter.presentError("That spot is already taken.");
     assertEquals("That spot is already taken.", game.getErrorMessage());
     assertEquals("Ann", game.getCurrentPlayerName());
-    assertEquals("Place a settlement", game.getInstruction());
+    assertEquals("Place your settlement", game.getInstruction());
   }
 
   @Test

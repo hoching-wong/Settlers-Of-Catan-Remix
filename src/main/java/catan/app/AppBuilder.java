@@ -221,7 +221,8 @@ public class AppBuilder {
         new ResourceShopController(
             new ResourceShopInteractor(
                 gameRepository,
-                new ResourceShopPresenter(resourceShopViewModel, statusController::execute)));
+                new ResourceShopPresenter(
+                    resourceShopViewModel, statusController::execute, game)));
     final ResourceShopPanel resourceShopPanel =
         new ResourceShopPanel(resourceShopController, resourceShopViewModel, statusViewModel);
 
@@ -269,7 +270,8 @@ public class AppBuilder {
         new BuildController(
             new BuildInteractor(
                 gameRepository,
-                new BuildPresenter(boardViewModel, longestRoadPresenter, statusController::execute),
+                new BuildPresenter(
+                    boardViewModel, longestRoadPresenter, statusController::execute, game),
                 longestRoadInteractor,
                 new RecordWinInteractor(winRecordRepository, new RecordWinPresenter(logger))));
 

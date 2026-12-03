@@ -24,7 +24,7 @@ class RestartGamePresenterTest {
 
   private void finishedGameIsOnScreen() {
     startMenu.setGameStarted(List.of("Ann", "Bob"), "Toronto", "w", "b");
-    game.startGame("Ann", "Roll the dice");
+    game.startGame("Ann", "Roll Dice");
     game.setMessage("note");
     gameOver.setResult(
         "Ann", List.of(new ScoreEntry("Ann", 10, true), new ScoreEntry("Bob", 4, false)));

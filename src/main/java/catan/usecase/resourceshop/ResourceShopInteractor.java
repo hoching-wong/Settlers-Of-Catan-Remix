@@ -91,6 +91,10 @@ public class ResourceShopInteractor implements ResourceShopInputBoundary {
 
     outputBoundary.prepareSuccessView(
         new ResourceShopOutputData(
-            offeredResource.name(), requestedResource.name(), OFFERED_AMOUNT, REQUESTED_AMOUNT));
+            game.getCurrentPlayer().getName(),
+            offeredResource.name(),
+            requestedResource.name(),
+            OFFERED_AMOUNT,
+            REQUESTED_AMOUNT));
   }
 }

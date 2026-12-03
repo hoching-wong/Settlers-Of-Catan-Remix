@@ -2,6 +2,7 @@ package catan.framework.ui.swing;
 
 import catan.interfaceadapter.controller.EndTurnController;
 import catan.interfaceadapter.controller.RollDiceController;
+import catan.interfaceadapter.viewmodel.ActionPart;
 import catan.interfaceadapter.viewmodel.GameViewModel;
 import catan.interfaceadapter.viewmodel.LongestRoadViewModel;
 import java.awt.BorderLayout;
@@ -12,7 +13,11 @@ import java.awt.Font;
 import java.awt.Window;
 import java.beans.PropertyChangeEvent;
 import java.beans.PropertyChangeListener;
+import java.util.ArrayList;
+import java.util.HashSet;
+import java.util.List;
 import java.util.Objects;
+import java.util.Set;
 import java.util.function.Consumer;
 import javax.swing.BorderFactory;
 import javax.swing.BoxLayout;
@@ -24,11 +29,18 @@ import javax.swing.SwingConstants;
 import javax.swing.SwingUtilities;
 
 /**
- * The game screen: whose turn it is and what they should do at the top, the board in the middle
- * with the game action buttons and the latest message right under it, and the game overview on the
- * right. The board goes in through {@link #setBoardComponent(JComponent)}.
+ * The game screen: whose turn it is, what they can do next and what just happened at the top, the
+ * board in the middle with the game action buttons and the latest message right under it, and the
+ * game overview on the right. The board goes in through {@link #setBoardComponent(JComponent)}.
  */
 public class GameView extends JPanel implements PropertyChangeListener {
+  private static final float TURN_SIZE = 22f;
+  /** The size of the next and previous action lines, small so the board gets more room. */
+  static final float LINE_SIZE = 13f;
+
+  /** The gap between the board and the game overview, which the header keeps too. */
+  private static final int OVERVIEW_GAP = 8;
+
   private final GameViewModel viewModel;
   private final EndTurnController endTurnController;
   private RollDiceController rollDiceController;
@@ -37,6 +49,12 @@ public class GameView extends JPanel implements PropertyChangeListener {
 
   private final JLabel turnLabel = new JLabel(" ");
   private final JLabel instructionLabel = new JLabel(" ");
+  // Each line keeps the same height whatever it says, so the board under them never moves.
+  private final FitLine turnLine = new FitLine(1);
+  private final FitLine actionsLine = new FitLine(1);
+  // What happened gets two rows at least: the action, then who got what. It also keeps room for the
+  // longest roll there can be, so long text wraps word by word at full size instead of shrinking.
+  private final FitLine previousLine = new FitLine(2);
   private final JLabel messageLabel = new JLabel(" ", SwingConstants.CENTER);
   private final JLabel errorLabel = new JLabel(" ", SwingConstants.CENTER);
   private final JButton rollDiceButton = new JButton("Roll Dice");
@@ -71,13 +89,11 @@ public class GameView extends JPanel implements PropertyChangeListener {
   }
 
   private void buildLayout() {
-    setLayout(new BorderLayout(8, 8));
+    setLayout(new BorderLayout(OVERVIEW_GAP, 8));
     setBorder(BorderFactory.createEmptyBorder(12, 16, 12, 16));
 
     turnLabel.setName("turn");
-    turnLabel.setFont(turnLabel.getFont().deriveFont(Font.BOLD, 22f));
     instructionLabel.setName("instruction");
-    instructionLabel.setFont(instructionLabel.getFont().deriveFont(Font.PLAIN, 16f));
     messageLabel.setName("message");
     errorLabel.setName("gameError");
     errorLabel.setForeground(new Color(0xB00020));
@@ -97,11 +113,7 @@ public class GameView extends JPanel implements PropertyChangeListener {
     endTurnButton.setName("endTurn");
     endTurnButton.addActionListener(e -> endTurnController.endTurn());
 
-    JPanel header = new JPanel();
-    header.setLayout(new BoxLayout(header, BoxLayout.Y_AXIS));
-    header.add(turnLabel);
-    header.add(instructionLabel);
-    add(header, BorderLayout.NORTH);
+    add(buildHeader(), BorderLayout.NORTH);
 
     JLabel placeholder = new JLabel("The board will appear here", SwingConstants.CENTER);
     placeholder.setName("boardPlaceholder");
@@ -138,6 +150,56 @@ public class GameView extends JPanel implements PropertyChangeListener {
     boardColumn.add(boardSlot, BorderLayout.CENTER);
     boardColumn.add(footer, BorderLayout.SOUTH);
     add(boardColumn, BorderLayout.CENTER);
+  }
+
+  /**
+   * The three lines at the top. They stop where the game overview starts, so a long player name
+   * shrinks the words instead of running into it.
+   */
+  private JPanel buildHeader() {
+    turnLine.setName("turnLine");
+    turnLine.addPart(turnLabel, Font.BOLD, TURN_SIZE);
+
+    actionsLine.setName("nextActions");
+    actionsLine.addPart(new JLabel("Next possible actions: "), Font.BOLD, LINE_SIZE);
+    actionsLine.addPart(instructionLabel, Font.PLAIN, LINE_SIZE);
+
+    previousLine.setName("previousAction");
+    previousLine.reserveRowHeight(new ResourceIcon("ORE").getIconHeight());
+    previousLine.addPart(new JLabel("Previous action: "), Font.BOLD, LINE_SIZE);
+    reserveRoomForTheLongestRoll();
+
+    JPanel lines = new JPanel();
+    lines.setName("headerLines");
+    lines.setLayout(new BoxLayout(lines, BoxLayout.Y_AXIS));
+    lines.add(turnLine);
+    lines.add(actionsLine);
+    lines.add(previousLine);
+
+    // Takes up the game overview's width, plus the gap beside it, on the right of the header.
+    JPanel besideOverview =
+        new JPanel() {
+          @Override
+          public Dimension getPreferredSize() {
+            int width = 0;
+            if (sidePanel.getParent() == GameView.this) {
+              width =
+                  sidePanel.getWidth() > 0
+                      ? sidePanel.getWidth()
+                      : sidePanel.getPreferredSize().width;
+              width += OVERVIEW_GAP;
+            }
+            return new Dimension(width, 0);
+          }
+        };
+    besideOverview.setName("besideOverview");
+    besideOverview.setOpaque(false);
+
+    JPanel header = new JPanel(new BorderLayout());
+    header.setName("header");
+    header.add(lines, BorderLayout.CENTER);
+    header.add(besideOverview, BorderLayout.EAST);
+    return header;
   }
 
   /** What the Roll Dice button calls. Until it is set, the button does nothing. */
@@ -222,8 +284,98 @@ public class GameView extends JPanel implements PropertyChangeListener {
     String current = viewModel.getCurrentPlayerName();
     turnLabel.setText(current.isEmpty() ? " " : "Current turn: " + current);
     instructionLabel.setText(orSpace(viewModel.getInstruction()));
+    showPreviousAction(viewModel.getPreviousAction());
     messageLabel.setText(orSpace(viewModel.getMessage()));
     errorLabel.setText(orSpace(viewModel.getErrorMessage()));
+  }
+
+  /**
+   * Rebuilds the previous action line, with each resource's symbol in front of its amount. Each
+   * word gets a label so a long line wraps between words; an amount and its symbol stay together.
+   */
+  private void showPreviousAction(List<ActionPart> parts) {
+    previousLine.removePartsFrom(1);
+    Set<JLabel> rowStarts = new HashSet<>();
+    for (JLabel label : wordLabels(parts, rowStarts)) {
+      if (rowStarts.contains(label)) {
+        previousLine.startNewRow();
+      }
+      previousLine.addPart(label, Font.PLAIN, LINE_SIZE);
+    }
+    previousLine.revalidate();
+  }
+
+  /**
+   * Keeps room under "Previous action" for the longest roll there can be: four players with
+   * 20-character names, each getting two kinds of resource. A dice number is on two tiles at most,
+   * so nobody gets more than two kinds from one roll. That way the text never has to shrink, and
+   * the board never moves when a long roll comes up.
+   */
+  private void reserveRoomForTheLongestRoll() {
+    String name = "m".repeat(GameSetupPanel.MAX_NAME_LENGTH);
+    List<ActionPart> roll = new ArrayList<>();
+    roll.add(ActionPart.words(name + " rolled an 11."));
+    roll.add(ActionPart.lineBreak());
+    for (int player = 0; player < GameSetupPanel.MAX_PLAYERS; player++) {
+      roll.add(ActionPart.words((player == 0 ? "" : ", ") + name + " got "));
+      roll.add(ActionPart.resource("8 Lumber", "LUMBER"));
+      roll.add(ActionPart.words(" "));
+      roll.add(ActionPart.resource("8 Grain", "GRAIN"));
+    }
+    roll.add(ActionPart.words("."));
+
+    JLabel heading = new JLabel("Previous action: ");
+    heading.setFont(heading.getFont().deriveFont(Font.BOLD, LINE_SIZE));
+    List<JLabel> longest = new ArrayList<>(List.of(heading));
+    Set<JLabel> rowStarts = new HashSet<>();
+    for (JLabel label : wordLabels(roll, rowStarts)) {
+      label.setFont(label.getFont().deriveFont(Font.PLAIN, LINE_SIZE));
+      longest.add(label);
+    }
+    previousLine.reserveRoomFor(longest, rowStarts);
+  }
+
+  /**
+   * Turns the pieces of an action into labels: one per word, and one per amount with its
+   * resource's symbol.
+   *
+   * @param parts the pieces
+   * @param rowStarts filled with the labels that come right after a line break
+   * @return the labels, in order
+   */
+  private static List<JLabel> wordLabels(List<ActionPart> parts, Set<JLabel> rowStarts) {
+    List<JLabel> labels = new ArrayList<>();
+    JLabel last = null;
+    boolean newRow = false;
+    for (ActionPart part : parts) {
+      if (part.isLineBreak()) {
+        newRow = true;
+        last = null;
+        continue;
+      }
+      List<JLabel> made = new ArrayList<>();
+      if (part.isResource()) {
+        last = new JLabel(part.text(), new ResourceIcon(part.resource()), SwingConstants.LEFT);
+        last.setIconTextGap(3);
+        made.add(last);
+      } else {
+        for (String word : part.text().split("(?<= )")) {
+          if (word.isBlank() && last != null) {
+            // A space on its own stays at the end of the word before it, not at the start of a row.
+            last.setText(last.getText() + word);
+          } else {
+            last = new JLabel(word);
+            made.add(last);
+          }
+        }
+      }
+      if (newRow && !made.isEmpty()) {
+        rowStarts.add(made.get(0));
+        newRow = false;
+      }
+      labels.addAll(made);
+    }
+    return labels;
   }
 
   private static String orSpace(String text) {

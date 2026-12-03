@@ -1,5 +1,6 @@
 package catan.interfaceadapter.presenter;
 
+import catan.interfaceadapter.viewmodel.ActionPart;
 import catan.interfaceadapter.viewmodel.GameViewModel;
 import catan.usecase.rolldice.RollDiceOutputBoundary;
 import catan.usecase.rolldice.RollDiceOutputData;
@@ -10,8 +11,6 @@ import java.util.Objects;
 
 /** Shows the roll and what each player received, and tells the player what to do next. */
 public class RollDicePresenter implements RollDiceOutputBoundary {
-  private static final int SEVEN = 7;
-
   private final GameViewModel game;
   private final Runnable refreshGameStatus;
 
@@ -38,8 +37,10 @@ public class RollDicePresenter implements RollDiceOutputBoundary {
 
   @Override
   public void presentRolled(RollDiceOutputData out) {
-    game.setTurn(out.playerName(), Text.BUILD_OR_END_TURN);
-    game.setMessage(describe(out));
+    game.setTurn(out.playerName(), Text.BUILD_TRADE_OR_END_TURN);
+    // The roll is shown at the top as the previous action, so it is not repeated under the board.
+    game.setMessage("");
+    game.setPreviousAction(describe(out));
     refreshGameStatus.run();
   }
 
@@ -48,30 +49,34 @@ public class RollDicePresenter implements RollDiceOutputBoundary {
     game.setError(message);
   }
 
-  private static String describe(RollDiceOutputData out) {
-    if (out.total() == SEVEN) {
-      return out.playerName() + " rolled 7. No resources are produced.";
-    }
-    String rolled =
-        out.playerName()
-            + " rolled "
-            + out.dieOne()
-            + " + "
-            + out.dieTwo()
-            + " = "
-            + out.total()
-            + ".";
+  /**
+   * "Ann rolled an 8." and then, on the line under it, who got what, such as "Ann got 1 Lumber 2
+   * Grain, Bob got 1 Ore.", or "No resources were distributed." Only players who received something
+   * are named.
+   */
+  private static List<ActionPart> describe(RollDiceOutputData out) {
+    List<ActionPart> parts = new ArrayList<>();
+    parts.add(
+        ActionPart.words(out.playerName() + " rolled " + Text.withArticle(out.total()) + "."));
+    parts.add(ActionPart.lineBreak());
     if (out.gains().isEmpty()) {
-      return rolled + " No one received resources.";
+      parts.add(ActionPart.words("No resources were distributed."));
+      return parts;
     }
-    List<String> players = new ArrayList<>();
+    String before = "";
     for (Map.Entry<String, Map<String, Integer>> player : out.gains().entrySet()) {
-      List<String> resources = new ArrayList<>();
+      parts.add(ActionPart.words(before + player.getKey() + " got "));
+      String gap = "";
       for (Map.Entry<String, Integer> resource : player.getValue().entrySet()) {
-        resources.add("+" + resource.getValue() + " " + Text.title(resource.getKey()));
+        if (!gap.isEmpty()) {
+          parts.add(ActionPart.words(gap));
+        }
+        parts.add(Text.amount(resource.getValue(), resource.getKey()));
+        gap = " ";
       }
-      players.add(player.getKey() + " " + String.join(" ", resources));
+      before = ", ";
     }
-    return rolled + " " + String.join(", ", players) + ".";
+    parts.add(ActionPart.words("."));
+    return parts;
   }
 }
