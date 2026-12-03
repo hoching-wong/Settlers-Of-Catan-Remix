@@ -131,9 +131,12 @@ public class BuildMenuDialog extends JDialog {
         });
   }
 
-  /** The dialog the menu is showing in, or null if it is not showing. */
+  /**
+   * The dialog the menu is in, or null if it is closed. A dialog counts as open from when it is
+   * made until it is closed, so this can be checked without showing a window.
+   */
   private static BuildMenuDialog openDialog(BuildMenuPanel panel) {
     Window window = SwingUtilities.getWindowAncestor(Objects.requireNonNull(panel, "panel"));
-    return window instanceof BuildMenuDialog dialog && dialog.isShowing() ? dialog : null;
+    return window instanceof BuildMenuDialog dialog && dialog.isDisplayable() ? dialog : null;
   }
 }
