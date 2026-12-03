@@ -48,7 +48,7 @@ public class ResourceShopInteractor implements ResourceShopInputBoundary {
     }
 
     if (game.getPhase() == GamePhase.SETUP) {
-      outputBoundary.prepareFailView("Finish the initial placement first.");
+      outputBoundary.prepareFailView("Finish placing the starting settlements and roads first.");
       return;
     }
 

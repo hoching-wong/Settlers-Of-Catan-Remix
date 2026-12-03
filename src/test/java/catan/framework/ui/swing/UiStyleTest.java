@@ -8,6 +8,7 @@ import java.awt.Color;
 import java.util.HashSet;
 import java.util.Set;
 import javax.swing.JLabel;
+import javax.swing.JPanel;
 import org.junit.jupiter.api.Test;
 
 /** Tests the shared label helpers. */

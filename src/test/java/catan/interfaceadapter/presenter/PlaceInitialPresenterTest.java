@@ -1,6 +1,7 @@
 package catan.interfaceadapter.presenter;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
@@ -51,14 +52,16 @@ class PlaceInitialPresenterTest {
   }
 
   @Test
-  void startingResourcesAreAnnounced() {
+  void startingResourcesAreNotAnnounced() {
     Map<ResourceType, Integer> gained = new EnumMap<>(ResourceType.class);
     gained.put(ResourceType.GRAIN, 2);
     gained.put(ResourceType.LUMBER, 1);
+    game.setMessage("old note");
     presenter.presentPlacement(
         new PlaceInitialOutputData(
             SetupStep.SETTLEMENT, "Bob", 20, gained, false, "Bob", SetupStep.ROAD, BOARD));
-    assertEquals("Bob received 1 Lumber, 2 Grain.", game.getMessage());
+    // The player panel already shows them, so the line under the buttons is cleared.
+    assertEquals("", game.getMessage());
   }
 
   @Test
@@ -68,21 +71,6 @@ class PlaceInitialPresenterTest {
     assertEquals("Ann", game.getCurrentPlayerName());
     assertEquals("Roll the dice", game.getInstruction());
     assertEquals("Setup complete.", game.getMessage());
-  }
-
-  @Test
-  void anAnnouncementOfStartingResourcesBeatsTheSetupCompleteNote() {
-    presenter.presentPlacement(
-        new PlaceInitialOutputData(
-            SetupStep.SETTLEMENT,
-            "Ann",
-            9,
-            Map.of(ResourceType.ORE, 1),
-            false,
-            "Ann",
-            SetupStep.ROAD,
-            BOARD));
-    assertEquals("Ann received 1 Ore.", game.getMessage());
   }
 
   @Test
@@ -182,5 +170,19 @@ class PlaceInitialPresenterTest {
     assertThrows(NullPointerException.class, () -> new PlaceInitialPresenter(null));
     assertThrows(NullPointerException.class, () -> new PlaceInitialPresenter(null, board));
     assertThrows(NullPointerException.class, () -> new PlaceInitialPresenter(game, null));
+  }
+
+  @Test
+  void theStartingPlacementsGoOnUntilTheLastRoad() {
+    game.startGame("Ann", "Place a settlement");
+
+    presenter.presentPlacement(
+        new PlaceInitialOutputData(
+            SetupStep.ROAD, "Ann", 8, Map.of(), false, "Bob", SetupStep.SETTLEMENT, BOARD));
+    assertTrue(game.isPlacingStartingPieces());
+
+    presenter.presentPlacement(
+        new PlaceInitialOutputData(SetupStep.ROAD, "Ann", 30, Map.of(), true, "Ann", null, BOARD));
+    assertFalse(game.isPlacingStartingPieces());
   }
 }

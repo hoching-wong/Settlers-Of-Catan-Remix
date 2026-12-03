@@ -21,7 +21,9 @@ import catan.entity.Tile;
 import catan.entity.Vertex;
 import catan.framework.persistence.InMemoryGameRepository;
 import catan.framework.ui.swing.BoardPanel;
+import catan.framework.ui.swing.BuildMenuPanel;
 import catan.framework.ui.swing.GameSetupPanel;
+import catan.framework.ui.swing.RolledDicePanel;
 import catan.framework.ui.swing.ScreenSwitcher;
 import catan.interfaceadapter.viewmodel.BoardPoint;
 import catan.interfaceadapter.viewmodel.BoardState;
@@ -50,6 +52,12 @@ class AppBuilderTest {
           new Random(5), sunny, repository, new FakeWinRecordRepository(), Runnable::run);
   /** The game setup form, handed over by the Play button instead of opening in a window. */
   private GameSetupPanel setup;
+  /** The Build menu, handed over by the Build button instead of opening in a window. */
+  private BuildMenuPanel buildMenu;
+  /** The Rolled Dice menu, handed over after a roll instead of opening in a window. */
+  private RolledDicePanel rolledDice;
+  /** How many times the shop was opened; it is counted instead of opening a window. */
+  private int shopsOpened;
   private final ScreenSwitcher app = buildWithoutSetupWindow(builder);
 
   // ---- helpers ----
@@ -57,6 +65,9 @@ class AppBuilderTest {
   /** Builds the screens with Play handing over its form, since a window would wait for a click. */
   private ScreenSwitcher buildWithoutSetupWindow(AppBuilder appBuilder) {
     appBuilder.setGameSetupOpener((window, panel) -> setup = panel);
+    appBuilder.setBuildMenuOpener((window, panel) -> buildMenu = panel);
+    appBuilder.setRolledDiceOpener((window, panel) -> rolledDice = panel);
+    appBuilder.setResourceShopOpener((window, panel) -> shopsOpened++);
     return appBuilder.buildScreens();
   }
 
@@ -97,6 +108,13 @@ class AppBuilderTest {
       }
     }
     return true;
+  }
+
+  /** Opens the Build menu and presses Build next to a building, such as "Road". */
+  private void build(String building) {
+    click("build");
+    find(buildMenu, "build-" + building, JButton.class).doClick();
+    flush();
   }
 
   private void startNewGame(String city, String... names) {
@@ -344,7 +362,8 @@ class AppBuilderTest {
 
     click("rollDice");
 
-    assertTrue(label("message").startsWith("Ann rolled "), label("message"));
+    assertEquals(" ", label("message"), "the Rolled Dice menu shows the roll instead");
+    assertTrue(rolledDice.hasRoll());
     assertEquals("Build or end your turn", label("instruction"));
     assertEquals(" ", label("gameError"));
     assertTrue(repository.get().hasRolled());
@@ -428,9 +447,10 @@ class AppBuilderTest {
   void theBoardViewTakesThePlaceOfThePlaceholder() {
     assertNull(find(app, "boardPlaceholder", JLabel.class));
     assertNotNull(findType(app, BoardPanel.class));
-    assertNotNull(buttonWithText(app, "Road"));
-    assertNotNull(buttonWithText(app, "Settlement"));
-    assertNotNull(buttonWithText(app, "City"));
+    assertNotNull(find(app, "build", JButton.class), "Build under the board");
+    assertNull(buttonWithText(app, "Road"), "no build buttons above the board");
+    assertNull(buttonWithText(app, "Settlement"));
+    assertNull(buttonWithText(app, "City"));
   }
 
   @Test
@@ -537,10 +557,13 @@ class AppBuilderTest {
   void theBuildMenuAsksForTheDiceFirst() {
     startNewGame("Toronto", "Ann", "Bob");
     finishSetup(repository.get());
-    buttonWithText(app, "Road").doClick();
-    flush();
-    assertEquals("Roll the dice before building.", board().getMessage());
-    assertTrue(board().isError());
+    build("Road");
+    assertEquals(
+        "Roll the dice before building.",
+        find(buildMenu, "buildMessage", JLabel.class).getText(),
+        "shown in the Build menu");
+    assertEquals("", board().getMessage(), "not on the board");
+    assertNull(board().getSelectedStructure());
   }
 
   @Test
@@ -554,8 +577,7 @@ class AppBuilderTest {
     ann.getResources().addResource(ResourceType.BRICK, 1);
     final int roadsBefore = ann.getRoads().size();
 
-    buttonWithText(app, "Road").doClick();
-    flush();
+    build("Road");
     assertEquals("ROAD", board().getSelectedStructure());
     assertFalse(board().getHighlightedEdgeIds().isEmpty());
 
@@ -565,6 +587,140 @@ class AppBuilderTest {
     assertEquals(0, board().getEdges().get(target).ownerIndex());
     assertTrue(board().getMessage().startsWith("Ann built a road"), board().getMessage());
     assertNull(board().getSelectedStructure());
+  }
+
+  /** Starts a game, finishes the setup and rolls, so the first player can build a road. */
+  private Player readyToBuildARoad() {
+    startNewGame("Toronto", "Ann", "Bob");
+    Game game = repository.get();
+    finishSetup(game);
+    click("rollDice");
+    Player ann = game.getCurrentPlayer();
+    ann.getResources().addResource(ResourceType.LUMBER, 1);
+    ann.getResources().addResource(ResourceType.BRICK, 1);
+    return ann;
+  }
+
+  private String buildMenuMessage() {
+    return find(buildMenu, "buildMessage", JLabel.class).getText();
+  }
+
+  @Test
+  void duringTheStartingPlacementsTheButtonsUnderTheBoardOnlyShowAnError() {
+    startNewGame("Toronto", "Ann", "Bob");
+    final String error = "Finish placing the starting settlements and roads first.";
+
+    for (String button : java.util.List.of("rollDice", "build", "resourceShop", "endTurn")) {
+      click(button);
+      assertEquals(error, label("gameError"), button);
+    }
+
+    assertNull(buildMenu, "the Build menu did not open");
+    assertEquals(0, shopsOpened, "the shop did not open");
+    assertNull(rolledDice, "the dice were not rolled");
+    assertEquals("Current turn: Ann", label("turn"));
+    assertEquals("Place a settlement", label("instruction"));
+  }
+
+  @Test
+  void afterTheStartingPlacementsBuildAndShopOpen() {
+    startNewGame("Toronto", "Ann", "Bob");
+    finishSetup(repository.get());
+
+    click("build");
+    click("resourceShop");
+
+    assertNotNull(buildMenu);
+    assertEquals(1, shopsOpened);
+  }
+
+  @Test
+  void rollingShowsTheDiceTheTotalAndEveryPlayerInTheRolledDiceMenu() {
+    startNewGame("Toronto", "Ann", "Bob");
+    finishSetup(repository.get());
+
+    click("rollDice");
+
+    assertNotNull(rolledDice, "the menu is shown after the roll");
+    int one = Integer.parseInt(find(rolledDice, "dieOneValue", JLabel.class).getText());
+    int two = Integer.parseInt(find(rolledDice, "dieTwoValue", JLabel.class).getText());
+    assertTrue(one >= 1 && one <= 6 && two >= 1 && two <= 6);
+    assertEquals(
+        "Total value rolled: " + (one + two),
+        find(rolledDice, "totalValue", JLabel.class).getText());
+    assertEquals("Ann received:", find(rolledDice, "received-Ann", JLabel.class).getText());
+    assertEquals("Bob received:", find(rolledDice, "received-Bob", JLabel.class).getText());
+  }
+
+  @Test
+  void endingTheTurnWipesTheRolledDiceMenu() {
+    startNewGame("Toronto", "Ann", "Bob");
+    finishSetup(repository.get());
+    click("rollDice");
+
+    click("endTurn");
+
+    assertEquals(" ", find(rolledDice, "dieOneValue", JLabel.class).getText());
+    assertEquals(" ", find(rolledDice, "dieTwoValue", JLabel.class).getText());
+    assertEquals(
+        "Total value rolled: ", find(rolledDice, "totalValue", JLabel.class).getText());
+  }
+
+  @Test
+  void choosingARoadSaysWhereToPlaceItInTheBuildMenu() {
+    readyToBuildARoad();
+
+    build("Road");
+
+    assertEquals("Place the road on the valid highlighted locations.", buildMenuMessage());
+    assertFalse(board().getHighlightedEdgeIds().isEmpty());
+  }
+
+  @Test
+  void whilePlacingRollDiceShopAndEndTurnAreRefused() {
+    Player ann = readyToBuildARoad();
+    build("Road");
+    final String refused =
+        "Can not perform such action. Place the road on the valid highlighted locations.";
+
+    click("endTurn");
+    assertEquals(ann, repository.get().getCurrentPlayer(), "the turn did not end");
+    assertEquals(refused, buildMenuMessage());
+
+    click("rollDice");
+    assertEquals(refused, buildMenuMessage());
+
+    click("resourceShop");
+    assertEquals(refused, buildMenuMessage());
+    assertEquals("ROAD", board().getSelectedStructure(), "still placing the road");
+  }
+
+  @Test
+  void cancelGoesBackToNormalWithTheMenuStillThere() {
+    Player ann = readyToBuildARoad();
+    build("Road");
+
+    buildMenu.cancelBuilding();
+    flush();
+
+    assertNull(board().getSelectedStructure());
+    assertTrue(board().getHighlightedEdgeIds().isEmpty());
+    assertEquals(" ", buildMenuMessage());
+    click("endTurn");
+    assertNotSame(ann, repository.get().getCurrentPlayer(), "End Turn works again");
+  }
+
+  @Test
+  void placingTheRoadGoesBackToNormal() {
+    readyToBuildARoad();
+    build("Road");
+
+    clickEdge(board().getHighlightedEdgeIds().iterator().next());
+
+    assertEquals(" ", buildMenuMessage());
+    assertNull(board().getSelectedStructure());
+    click("endTurn");
+    assertEquals("Current turn: Bob", label("turn"));
   }
 
   @Test

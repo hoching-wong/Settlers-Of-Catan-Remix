@@ -136,4 +136,20 @@ class RulesContentTest {
   void displayNameCapitalisesTheFirstLetterOnly() {
     assertEquals("Lumber", RulesContent.displayName("LUMBER"));
   }
+
+  @Test
+  void buildingCostGivesTheChipsUnderBuildingCosts() {
+    assertEquals(
+        List.of(Chip.cost(1, "LUMBER"), Chip.cost(1, "BRICK")), RulesContent.buildingCost("Road"));
+    assertEquals(
+        List.of(Chip.cost(2, "GRAIN"), Chip.cost(3, "ORE")), RulesContent.buildingCost("City"));
+    assertEquals(4, RulesContent.buildingCost("Settlement").size());
+  }
+
+  @Test
+  void buildingCostRejectsSomethingWithNoCost() {
+    assertThrows(IllegalArgumentException.class, () -> RulesContent.buildingCost("Castle"));
+    assertThrows(
+        IllegalArgumentException.class, () -> RulesContent.buildingCost("Distance Rule"));
+  }
 }
