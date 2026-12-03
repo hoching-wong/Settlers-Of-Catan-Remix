@@ -1,6 +1,7 @@
 package catan.interfaceadapter.presenter;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
@@ -182,5 +183,19 @@ class PlaceInitialPresenterTest {
     assertThrows(NullPointerException.class, () -> new PlaceInitialPresenter(null));
     assertThrows(NullPointerException.class, () -> new PlaceInitialPresenter(null, board));
     assertThrows(NullPointerException.class, () -> new PlaceInitialPresenter(game, null));
+  }
+
+  @Test
+  void theStartingPlacementsGoOnUntilTheLastRoad() {
+    game.startGame("Ann", "Place a settlement");
+
+    presenter.presentPlacement(
+        new PlaceInitialOutputData(
+            SetupStep.ROAD, "Ann", 8, Map.of(), false, "Bob", SetupStep.SETTLEMENT, BOARD));
+    assertTrue(game.isPlacingStartingPieces());
+
+    presenter.presentPlacement(
+        new PlaceInitialOutputData(SetupStep.ROAD, "Ann", 30, Map.of(), true, "Ann", null, BOARD));
+    assertFalse(game.isPlacingStartingPieces());
   }
 }

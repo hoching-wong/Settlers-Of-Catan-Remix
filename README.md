@@ -35,6 +35,7 @@ Our game also incorporates real-world weather conditions to influence resource p
   - **4 players:** P1 → P2 → P3 → P4 → P4 → P3 → P2 → P1
 - During each placement turn, the player places one settlement followed by one road adjacent to that settlement
 - Initial placements do not require resources
+- Until the initial placement phase is finished, the Roll Dice, Build, Shop and End Turn buttons do nothing and show "Finish placing the starting settlements and roads first." under the board
 - After placing their second settlement (the one placed in the reverse half of the snake order), each player receives 1 resource for each resource tile adjacent to that settlement. The desert gives nothing. A player's first settlement gives no resources
 - Each player starts regular gameplay with 2 settlements and 2 roads
 
