@@ -1,4 +1,4 @@
-# Settlers-Of-Catan-Remix
+# Catan-Remix
 
 ## Team Information
 
@@ -13,7 +13,7 @@
 ## Project Description
 
 ### Domain
-Our own rendition of the classic board game Settlers of Catan.
+Our own rendition of the classic board game Catan.
 
 A local multiplayer strategy board game where players compete to build and expand their civilizations. Place roads, settlements (1 point each), and cities (2 points each), and roll dice to gather resources. Build more infrastructure, compete for the Longest Road, and be the first to reach 10 victory points!
 
