@@ -11,6 +11,8 @@ import catan.entity.Edge;
 import catan.entity.Game;
 import catan.entity.GamePhase;
 import catan.entity.Player;
+import catan.entity.ResourceHand;
+import catan.entity.ResourceType;
 import catan.entity.Vertex;
 import catan.framework.persistence.InMemoryGameRepository;
 import catan.interfaceadapter.controller.EndTurnController;
@@ -24,8 +26,8 @@ import catan.interfaceadapter.presenter.PlaceInitialPresenter;
 import catan.interfaceadapter.presenter.RestartGamePresenter;
 import catan.interfaceadapter.presenter.RollDicePresenter;
 import catan.interfaceadapter.presenter.StartGamePresenter;
-import catan.interfaceadapter.viewmodel.GameOverViewModel;
 import catan.interfaceadapter.viewmodel.ActionPart;
+import catan.interfaceadapter.viewmodel.GameOverViewModel;
 import catan.interfaceadapter.viewmodel.GameViewModel;
 import catan.interfaceadapter.viewmodel.LongestRoadViewModel;
 import catan.interfaceadapter.viewmodel.ScoreEntry;
@@ -41,6 +43,7 @@ import catan.usecase.startgame.StartGameInteractor;
 import catan.usecase.weather.WeatherDataAccessInterface;
 import catan.usecase.weather.WeatherInteractor;
 import catan.usecase.weather.WeatherUnavailableException;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Random;
 import org.junit.jupiter.api.Test;
@@ -65,6 +68,7 @@ class GameFlowTest {
     }
     return text.toString();
   }
+
   private final GameOverViewModel gameOverView = new GameOverViewModel();
   private final ViewManagerModel viewManager = new ViewManagerModel();
   private final LongestRoadViewModel longestRoadViewModel = new LongestRoadViewModel();
@@ -103,6 +107,17 @@ class GameFlowTest {
     return repository.get();
   }
 
+  /** Replaces the current player's hand with one of each of these resources. */
+  private void giveCurrentPlayerOnly(ResourceType... resources) {
+    ResourceHand hand = game().getCurrentPlayer().getResources();
+    for (ResourceType type : ResourceType.values()) {
+      hand.removeResource(type, hand.getResourceCount(type));
+    }
+    for (ResourceType type : resources) {
+      hand.addResource(type, 1);
+    }
+  }
+
   private void clickFirstValidSettlement() {
     Game g = game();
     Player p = g.getCurrentPlayer();
@@ -125,6 +140,14 @@ class GameFlowTest {
 
   @Test
   void theWholeGameFromStartMenuToVictoryAndBack() {
+    final List<Object> endTurnQuestions = new ArrayList<>();
+    gameView.addPropertyChangeListener(
+        event -> {
+          if (GameViewModel.END_TURN_QUESTION.equals(event.getPropertyName())) {
+            endTurnQuestions.add(event.getNewValue());
+          }
+        });
+
     // --- start menu ---
     assertEquals(Screen.START_MENU, viewManager.getActiveScreen());
     assertTrue(startMenu.getCityNames().contains("Toronto"));
@@ -177,7 +200,17 @@ class GameFlowTest {
     assertEquals("Build, Trade, End Turn", gameView.getInstruction());
     assertEquals("", gameView.getErrorMessage());
     assertTrue(game().hasRolled());
+
+    // Ann can still build a road, so she is asked first and it stays her turn until she says yes
+    giveCurrentPlayerOnly(ResourceType.LUMBER, ResourceType.BRICK);
     endTurn.endTurn();
+    assertEquals(List.of("You can still build. End your turn anyway?"), endTurnQuestions);
+    assertEquals("Ann", gameView.getCurrentPlayerName());
+    assertEquals("Build, Trade, End Turn", gameView.getInstruction());
+    assertTrue(game().hasRolled());
+
+    endTurn.confirmEndTurn();
+    assertEquals(1, endTurnQuestions.size(), "not asked again");
     assertEquals("", gameView.getErrorMessage());
     assertEquals("Bob", gameView.getCurrentPlayerName());
     assertEquals("Roll Dice", gameView.getInstruction());
@@ -185,6 +218,18 @@ class GameFlowTest {
 
     roll.rollDice();
     assertTrue(previousAction().startsWith("Bob rolled a"), previousAction());
+
+    // Bob cannot build anything, so his turn ends straight away
+    giveCurrentPlayerOnly();
+    endTurn.endTurn();
+    assertEquals(1, endTurnQuestions.size());
+    assertEquals("Ann", gameView.getCurrentPlayerName());
+    assertEquals("Bob ended their turn.", previousAction());
+
+    roll.rollDice();
+    giveCurrentPlayerOnly();
+    endTurn.endTurn();
+    assertEquals("Bob", gameView.getCurrentPlayerName());
 
     // --- victory ---
     Player bob = game().getCurrentPlayer();

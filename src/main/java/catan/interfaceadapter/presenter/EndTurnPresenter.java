@@ -53,6 +53,11 @@ public class EndTurnPresenter implements EndTurnOutputBoundary {
   }
 
   @Override
+  public void presentCanStillBuild() {
+    game.askBeforeEndTurn(Text.END_TURN_QUESTION);
+  }
+
+  @Override
   public void presentError(String message) {
     game.setError(message);
   }

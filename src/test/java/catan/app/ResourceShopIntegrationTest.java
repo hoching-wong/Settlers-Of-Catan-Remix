@@ -53,6 +53,9 @@ class ResourceShopIntegrationTest {
       // Rolling would open the Rolled Dice window; this test only needs the roll itself.
       builder.setRolledDiceOpener((window, panel) -> {});
 
+      // Ending a turn while able to build would open a Yes/No window.
+      builder.setEndTurnConfirm((window, question) -> true);
+
       app = builder.buildScreens();
       startGame();
       finishSetup();

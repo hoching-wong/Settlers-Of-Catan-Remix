@@ -21,6 +21,7 @@ import java.util.List;
 import java.util.Locale;
 import java.util.Objects;
 import java.util.Set;
+import java.util.function.BiPredicate;
 import java.util.function.BooleanSupplier;
 import java.util.function.Consumer;
 import javax.swing.AbstractAction;
@@ -29,6 +30,7 @@ import javax.swing.BoxLayout;
 import javax.swing.JButton;
 import javax.swing.JComponent;
 import javax.swing.JLabel;
+import javax.swing.JOptionPane;
 import javax.swing.JPanel;
 import javax.swing.KeyStroke;
 import javax.swing.OverlayLayout;
@@ -57,6 +59,7 @@ public class GameView extends JPanel implements PropertyChangeListener {
   private Consumer<Window> buildMenuOpener;
   private Consumer<Window> rolledDiceOpener;
   private BooleanSupplier actionGuard = () -> true;
+  private BiPredicate<Window, String> endTurnConfirm = GameView::askYesOrNo;
 
   private final JLabel turnLabel = new JLabel(" ");
   private final JLabel instructionLabel = new JLabel(" ");
@@ -321,6 +324,16 @@ public class GameView extends JPanel implements PropertyChangeListener {
   }
 
   /**
+   * Changes how the player is asked before ending a turn in which they can still build. Tests use
+   * it because the real Yes/No dialog would wait for a player.
+   *
+   * @param confirm given the game window (or null) and the question, returns true to end the turn
+   */
+  public void setEndTurnConfirm(BiPredicate<Window, String> confirm) {
+    this.endTurnConfirm = Objects.requireNonNull(confirm, "confirm");
+  }
+
+  /**
    * Connects the Build button to the Build menu. Pressing Build again closes the menu.
    *
    * @param opener the callback that opens the Build menu over the game window
@@ -400,7 +413,23 @@ public class GameView extends JPanel implements PropertyChangeListener {
 
   @Override
   public void propertyChange(PropertyChangeEvent event) {
-    SwingThread.run(this::refresh);
+    if (GameViewModel.END_TURN_QUESTION.equals(event.getPropertyName())) {
+      SwingThread.run(() -> askBeforeEndTurn((String) event.getNewValue()));
+    } else {
+      SwingThread.run(this::refresh);
+    }
+  }
+
+  private void askBeforeEndTurn(String question) {
+    if (endTurnConfirm.test(SwingUtilities.getWindowAncestor(this), question)) {
+      endTurnController.confirmEndTurn();
+    }
+  }
+
+  private static boolean askYesOrNo(Window owner, String question) {
+    int answer =
+        JOptionPane.showConfirmDialog(owner, question, "End Turn", JOptionPane.YES_NO_OPTION);
+    return answer == JOptionPane.YES_OPTION;
   }
 
   private void refresh() {

@@ -93,6 +93,7 @@ import java.util.concurrent.Executor;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 import java.util.function.BiConsumer;
+import java.util.function.BiPredicate;
 import java.util.function.Predicate;
 import javax.swing.JComponent;
 import javax.swing.JFrame;
@@ -130,6 +131,7 @@ public class AppBuilder {
   private ViewManagerModel viewManager;
   private Predicate<Window> quitConfirm;
   private QuitBar quitBar;
+  private BiPredicate<Window, String> endTurnConfirm;
 
   /** Creates the application with the Open-Meteo weather service. */
   public AppBuilder() {
@@ -210,6 +212,16 @@ public class AppBuilder {
    */
   void setRolledDiceOpener(BiConsumer<Window, RolledDicePanel> opener) {
     this.rolledDiceOpener = Objects.requireNonNull(opener, "opener");
+  }
+
+  /**
+   * Changes how the player is asked before ending a turn in which they can still build. Call before
+   * building the screens. Tests use it because the real Yes/No dialog would wait for a player.
+   *
+   * @param confirm given the game window (or null) and the question, returns true to end the turn
+   */
+  void setEndTurnConfirm(BiPredicate<Window, String> confirm) {
+    this.endTurnConfirm = Objects.requireNonNull(confirm, "confirm");
   }
 
   /**
@@ -351,7 +363,7 @@ public class AppBuilder {
 
     BoardView boardView = new BoardView(boardViewModel);
     boardView.setBuildController(build);
-    BuildMenuPanel buildMenuPanel =
+    final BuildMenuPanel buildMenuPanel =
         new BuildMenuPanel(selectStructure, buildMenuViewModel, boardView::cancelBuilding);
     boardView
         .getBoardPanel()
@@ -359,6 +371,9 @@ public class AppBuilder {
             new InitialPlacementClickListener(boardViewModel, placeInitialController));
 
     gameView = new GameView(game, endTurn, longestRoadViewModel);
+    if (endTurnConfirm != null) {
+      gameView.setEndTurnConfirm(endTurnConfirm);
+    }
     gameView.setRollDiceController(rollDice);
     gameView.setBoardComponent(boardView);
     gameView.setGameStatusPanel(statusPanel);
