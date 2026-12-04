@@ -9,6 +9,7 @@ import catan.interfaceadapter.viewmodel.ViewManagerModel;
 import catan.usecase.startgame.StartGameOutputBoundary;
 import catan.usecase.startgame.StartGameOutputData;
 import java.util.Objects;
+import java.util.Set;
 
 /** Shows the weather and the first turn, then switches to the game screen. */
 public class StartGamePresenter implements StartGameOutputBoundary {
@@ -65,7 +66,7 @@ public class StartGamePresenter implements StartGameOutputBoundary {
     startMenu.setGameStarted(out.playerNames(), out.cityName(), weatherText, bonusText);
     game.startGame(out.playerNames().get(0), Text.PLACE_SETTLEMENT);
     board.getState().clearSelection();
-    board.getState().setSetupTarget(BoardState.VERTEX);
+    board.getState().expectSetupPiece(BoardState.VERTEX, Set.copyOf(out.validLocations()));
     board.firePropertyChanged();
 
     longestRoadViewModel.updateState(null, 0);

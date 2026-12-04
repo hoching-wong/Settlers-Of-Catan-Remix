@@ -92,8 +92,29 @@ public class BoardState {
     return setupTarget;
   }
 
+  /**
+   * Sets what the next click places, without highlighting anything. See {@link #getSetupTarget()}.
+   *
+   * @param setupTarget "VERTEX", "EDGE" or null
+   */
   public void setSetupTarget(String setupTarget) {
     this.setupTarget = setupTarget;
+  }
+
+  /**
+   * Says what the next click places during initial placement, and highlights where it can go.
+   *
+   * @param kind "VERTEX" for a settlement, "EDGE" for a road, or null once setup is over
+   * @param validIds the vertices or edges to highlight
+   */
+  public void expectSetupPiece(String kind, Set<Integer> validIds) {
+    clearSelection();
+    setSetupTarget(kind);
+    if (VERTEX.equals(kind)) {
+      highlightedVertexIds = new HashSet<>(validIds);
+    } else if (EDGE.equals(kind)) {
+      highlightedEdgeIds = new HashSet<>(validIds);
+    }
   }
 
   public String getMessage() {

@@ -88,7 +88,8 @@ public class PlaceInitialInteractor implements PlaceInitialInputBoundary {
             false,
             game.getCurrentPlayer().getName(),
             game.getSetupStep(),
-            BoardSnapshot.of(board, game.getPlayers())));
+            BoardSnapshot.of(board, game.getPlayers()),
+            InitialPlacements.validLocations(game)));
   }
 
   private void placeRoad(Game game, int edgeId) {
@@ -121,7 +122,8 @@ public class PlaceInitialInteractor implements PlaceInitialInputBoundary {
             setupComplete,
             game.getCurrentPlayer().getName(),
             game.getSetupStep(),
-            BoardSnapshot.of(board, game.getPlayers())));
+            BoardSnapshot.of(board, game.getPlayers()),
+            InitialPlacements.validLocations(game)));
   }
 
   /**

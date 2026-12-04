@@ -16,6 +16,7 @@ import catan.interfaceadapter.viewmodel.ViewManagerModel;
 import catan.interfaceadapter.viewmodel.ViewManagerModel.Screen;
 import catan.usecase.startgame.StartGameOutputData;
 import java.util.List;
+import java.util.Set;
 import org.junit.jupiter.api.Test;
 
 class StartGamePresenterTest {
@@ -36,9 +37,16 @@ class StartGamePresenterTest {
     new StartGamePresenter(startMenu, game, viewManager, board)
         .presentGameStarted(
             new StartGameOutputData(
-                List.of("Ann", "Bob"), "Toronto", true, WeatherType.SUNNY, ResourceType.LUMBER, 2));
+                List.of("Ann", "Bob"),
+                "Toronto",
+                true,
+                WeatherType.SUNNY,
+                ResourceType.LUMBER,
+                2,
+                List.of(4, 9)));
 
     assertEquals(BoardState.VERTEX, board.getState().getSetupTarget());
+    assertEquals(Set.of(4, 9), board.getState().getHighlightedVertexIds());
     assertNull(board.getState().getSelectedStructure(), "no build left over from an earlier game");
     assertEquals(1, fired[0]);
   }
@@ -62,7 +70,13 @@ class StartGamePresenterTest {
   void sunnyStartShowsTheBonusAndMovesToTheGameScreen() {
     presenter.presentGameStarted(
         new StartGameOutputData(
-            List.of("Ann", "Bob"), "Toronto", true, WeatherType.SUNNY, ResourceType.LUMBER, 2));
+            List.of("Ann", "Bob"),
+            "Toronto",
+            true,
+            WeatherType.SUNNY,
+            ResourceType.LUMBER,
+            2,
+            List.of()));
 
     assertEquals(List.of("Ann", "Bob"), startMenu.getPlayerNames());
     assertEquals("Toronto", startMenu.getCityName());
@@ -79,7 +93,13 @@ class StartGamePresenterTest {
   void everyBonusIsNamedAfterItsResource() {
     presenter.presentGameStarted(
         new StartGameOutputData(
-            List.of("Ann", "Bob"), "London", true, WeatherType.STORMY, ResourceType.ORE, 2));
+            List.of("Ann", "Bob"),
+            "London",
+            true,
+            WeatherType.STORMY,
+            ResourceType.ORE,
+            2,
+            List.of()));
     assertEquals("Weather in London: Stormy", startMenu.getWeatherText());
     assertEquals("Bonus: Ore x2", startMenu.getBonusText());
   }
@@ -87,7 +107,8 @@ class StartGamePresenterTest {
   @Test
   void fogHasNoBonus() {
     presenter.presentGameStarted(
-        new StartGameOutputData(List.of("Ann", "Bob"), "Toronto", true, WeatherType.FOG, null, 1));
+        new StartGameOutputData(
+            List.of("Ann", "Bob"), "Toronto", true, WeatherType.FOG, null, 1, List.of()));
     assertEquals("Weather in Toronto: Fog", startMenu.getWeatherText());
     assertEquals("Bonus: none", startMenu.getBonusText());
   }
@@ -95,7 +116,7 @@ class StartGamePresenterTest {
   @Test
   void codeWithNoCategoryIsExplained() {
     presenter.presentGameStarted(
-        new StartGameOutputData(List.of("Ann", "Bob"), "Toronto", true, null, null, 1));
+        new StartGameOutputData(List.of("Ann", "Bob"), "Toronto", true, null, null, 1, List.of()));
     assertTrue(startMenu.getWeatherText().contains("normal resource production"));
     assertEquals("Bonus: none", startMenu.getBonusText());
   }
@@ -103,7 +124,7 @@ class StartGamePresenterTest {
   @Test
   void unavailableWeatherIsExplained() {
     presenter.presentGameStarted(
-        new StartGameOutputData(List.of("Ann", "Bob"), "Toronto", false, null, null, 1));
+        new StartGameOutputData(List.of("Ann", "Bob"), "Toronto", false, null, null, 1, List.of()));
     assertEquals("Weather unavailable: normal resource production", startMenu.getWeatherText());
     assertEquals("Bonus: none", startMenu.getBonusText());
     assertEquals(Screen.GAME, viewManager.getActiveScreen(), "the game still starts");
@@ -122,7 +143,13 @@ class StartGamePresenterTest {
     presenter.presentError("Please select a city.");
     presenter.presentGameStarted(
         new StartGameOutputData(
-            List.of("Ann", "Bob"), "Toronto", true, WeatherType.CLOUDY, ResourceType.BRICK, 2));
+            List.of("Ann", "Bob"),
+            "Toronto",
+            true,
+            WeatherType.CLOUDY,
+            ResourceType.BRICK,
+            2,
+            List.of()));
     assertEquals("", startMenu.getErrorMessage());
   }
 
