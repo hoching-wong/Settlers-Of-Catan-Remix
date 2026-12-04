@@ -465,6 +465,32 @@ class GameViewTest {
   }
 
   @Test
+  void answeringYesToTheQuestionConfirmsTheEndOfTheTurn() {
+    List<String> asked = new ArrayList<>();
+    boolean[] answer = {false};
+    view.setEndTurnConfirm(
+        (window, question) -> {
+          asked.add(question);
+          return answer[0];
+        });
+
+    viewModel.askBeforeEndTurn("Sure?");
+    flush();
+    assertEquals(List.of("Sure?"), asked);
+    assertTrue(endTurnClicks.isEmpty(), "No keeps the turn going");
+
+    answer[0] = true;
+    viewModel.askBeforeEndTurn("Sure?");
+    flush();
+    assertEquals(List.of(new EndTurnInputData(true)), endTurnClicks);
+  }
+
+  @Test
+  void endTurnConfirmCannotBeNull() {
+    assertThrows(NullPointerException.class, () -> view.setEndTurnConfirm(null));
+  }
+
+  @Test
   void endTurnButtonCallsTheController() {
     find(view, "endTurn", JButton.class).doClick();
     find(view, "endTurn", JButton.class).doClick();

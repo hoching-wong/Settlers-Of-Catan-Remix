@@ -9,6 +9,9 @@ public class GameViewModel extends ViewModel {
   public static final String ERROR = "error";
   public static final String PREVIOUS_ACTION = "previousAction";
 
+  /** Fired with a question to ask the player before their turn ends. */
+  public static final String END_TURN_QUESTION = "endTurnQuestion";
+
   /** The error shown when a button is used before the starting placements are finished. */
   public static final String SETUP_NOT_FINISHED =
       "Finish placing the starting settlements and roads first.";
@@ -126,6 +129,16 @@ public class GameViewModel extends ViewModel {
   public void setError(String message) {
     this.errorMessage = orEmpty(message);
     firePropertyChanged(ERROR, errorMessage);
+  }
+
+  /**
+   * Asks the view to check with the player before their turn ends. Nothing is kept: the question is
+   * asked once, when this is called.
+   *
+   * @param question what to ask
+   */
+  public void askBeforeEndTurn(String question) {
+    firePropertyChanged(END_TURN_QUESTION, question);
   }
 
   /** Back to an empty screen for the next game. */

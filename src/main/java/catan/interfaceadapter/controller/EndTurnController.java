@@ -17,4 +17,9 @@ public class EndTurnController {
   public void endTurn() {
     endTurn.endTurn(new EndTurnInputData());
   }
+
+  /** Called when the player is asked whether to end their turn and says yes. */
+  public void confirmEndTurn() {
+    endTurn.endTurn(new EndTurnInputData(true));
+  }
 }

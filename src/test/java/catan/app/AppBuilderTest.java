@@ -68,6 +68,7 @@ class AppBuilderTest {
     appBuilder.setBuildMenuOpener((window, panel) -> buildMenu = panel);
     appBuilder.setRolledDiceOpener((window, panel) -> rolledDice = panel);
     appBuilder.setResourceShopOpener((window, panel) -> shopsOpened++);
+    appBuilder.setEndTurnConfirm((window, question) -> true);
     return appBuilder.buildScreens();
   }
 

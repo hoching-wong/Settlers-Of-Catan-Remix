@@ -50,10 +50,16 @@ class EndTurnInteractorTest {
   private static class RecordingPresenter implements EndTurnOutputBoundary {
     final List<EndTurnOutputData> ended = new ArrayList<>();
     final List<String> errors = new ArrayList<>();
+    int questions;
 
     @Override
     public void presentTurnEnded(EndTurnOutputData outputData) {
       ended.add(outputData);
+    }
+
+    @Override
+    public void presentCanStillBuild() {
+      questions++;
     }
 
     @Override
@@ -134,6 +140,82 @@ class EndTurnInteractorTest {
     assertEquals(message, presenter.errors.get(presenter.errors.size() - 1));
     assertEquals(ended, presenter.ended.size());
     assertEquals(before, snapshot(game), "nothing should change");
+  }
+
+  // ---- asking first ----
+
+  private Game rolledGameWith(ResourceType... resources) {
+    Game game = playingGame(2);
+    game.markRolled();
+    for (ResourceType resource : resources) {
+      game.getCurrentPlayer().getResources().addResource(resource, 1);
+    }
+    return game;
+  }
+
+  @Test
+  void asksFirstWhenTheCurrentPlayerCanStillBuildRoad() {
+    Game game = rolledGameWith(ResourceType.LUMBER, ResourceType.BRICK);
+    final String before = snapshot(game);
+
+    endTurn();
+
+    assertEquals(1, presenter.questions);
+    assertTrue(presenter.ended.isEmpty());
+    assertTrue(presenter.errors.isEmpty());
+    assertEquals(before, snapshot(game), "the turn goes on until the player is sure");
+  }
+
+  @Test
+  void asksFirstWhenSettlementCanBecomeCity() {
+    rolledGameWith(
+        ResourceType.GRAIN,
+        ResourceType.GRAIN,
+        ResourceType.ORE,
+        ResourceType.ORE,
+        ResourceType.ORE);
+    endTurn();
+    assertEquals(1, presenter.questions);
+  }
+
+  @Test
+  void confirmedRequestEndsTheTurnWithoutAskingAgain() {
+    final Game game = rolledGameWith(ResourceType.LUMBER, ResourceType.BRICK);
+    endTurn();
+    interactor.endTurn(new EndTurnInputData(true));
+
+    assertEquals(1, presenter.questions);
+    assertEquals(1, presenter.ended.size());
+    assertEquals("P2", game.getCurrentPlayer().getName());
+  }
+
+  @Test
+  void doesNotAskWhenNothingIsAffordable() {
+    rolledGameWith(ResourceType.LUMBER, ResourceType.WOOL);
+    endTurn();
+    assertEquals(0, presenter.questions);
+    assertEquals(1, presenter.ended.size());
+  }
+
+  @Test
+  void doesNotAskWhenThereIsNowhereToPutWhatIsAffordable() {
+    Game game = rolledGameWith(ResourceType.LUMBER, ResourceType.BRICK);
+    for (Edge edge : game.getBoard().getEdges()) {
+      if (!edge.isOccupied()) {
+        game.getBoard().placeRoad(edge, new Road(game.getPlayers().get(1), edge));
+      }
+    }
+    endTurn();
+    assertEquals(0, presenter.questions);
+    assertEquals(1, presenter.ended.size());
+  }
+
+  @Test
+  void confirmingDoesNotSkipTheOtherChecks() {
+    Game game = playingGame(2);
+    interactor.endTurn(new EndTurnInputData(true));
+    assertEquals(List.of("Roll the dice before ending your turn."), presenter.errors);
+    assertEquals("P1", game.getCurrentPlayer().getName());
   }
 
   // ---- success ----
