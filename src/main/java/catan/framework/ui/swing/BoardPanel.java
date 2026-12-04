@@ -26,10 +26,14 @@ import javax.swing.JPanel;
 
 /**
  * Draws the board from the {@link BoardViewModel} and turns mouse clicks into "vertex 12 was
- * clicked" or "edge 40 was clicked". It holds no game logic: what a click means is up to the
+ * clicked" or "edge 40 was clicked". Every piece shows its owner's number as well as their colour.
+ * It holds no game logic: what a click means is up to the
  * {@link BoardClickListener}s.
  */
 public class BoardPanel extends JPanel {
+  /** A city is 4.4 of these wide, in board units. */
+  private static final double CITY_UNIT = 0.13;
+
   /**
    * Half the width and height of the board in board units, plus a margin just big enough for a
    * highlighted corner on the outside of the board.
@@ -289,6 +293,8 @@ public class BoardPanel extends JPanel {
     g.setStroke(new BasicStroke((float) (s * 0.13), BasicStroke.CAP_ROUND, BasicStroke.JOIN_ROUND));
     g.setColor(BoardColors.player(edge.ownerIndex()));
     g.draw(new Line2D.Double(a, b));
+    PlayerBadge.paintCircle(
+        g, edge.ownerIndex(), (a.x + b.x) / 2, (a.y + b.y) / 2, s * 0.14);
   }
 
   /** Pulls an edge's end in a little so roads don't cover the corner pieces. */
@@ -338,12 +344,15 @@ public class BoardPanel extends JPanel {
     g.setStroke(new BasicStroke((float) Math.max(1.2, s * 0.035), BasicStroke.CAP_ROUND,
         BasicStroke.JOIN_ROUND));
     g.draw(shape);
+    // A city has the most room in its tower, which is on the left.
+    double numberX = city ? p.x - 1.1 * CITY_UNIT * s : p.x;
+    PlayerBadge.paintNumber(g, vertex.ownerIndex(), numberX, p.y + s * 0.02, s * 0.24);
   }
 
   /** A little house. */
   private static Path2D settlementShape(Point2D.Double p, double s) {
-    double w = s * 0.17;
-    double h = s * 0.13;
+    double w = s * 0.2;
+    double h = s * 0.155;
     Path2D house = new Path2D.Double();
     house.moveTo(p.x - w, p.y + h);
     house.lineTo(p.x - w, p.y - h * 0.3);
@@ -356,7 +365,7 @@ public class BoardPanel extends JPanel {
 
   /** A house with a tall tower on the left. */
   private static Path2D cityShape(Point2D.Double p, double s) {
-    double u = s * 0.11;
+    double u = s * CITY_UNIT;
     Path2D city = new Path2D.Double();
     city.moveTo(p.x - 2.2 * u, p.y + 1.4 * u);
     city.lineTo(p.x - 2.2 * u, p.y - 1.4 * u);
