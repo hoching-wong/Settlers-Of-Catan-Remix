@@ -31,8 +31,9 @@ class StartMenuLeaderboardButtonTest {
 
   private final StartMenuViewModel viewModel = new StartMenuViewModel(List.of("Toronto", "London"));
   private final List<StartGameInputData> started = new ArrayList<>();
-  private final StartMenuView view =
-      new StartMenuView(viewModel, new StartGameController(started::add), Runnable::run);
+  private final GameSetupPanel setup =
+      new GameSetupPanel(viewModel, new StartGameController(started::add), Runnable::run);
+  private final StartMenuView view = new StartMenuView(setup);
 
   private final List<String> calls = new ArrayList<>();
   private final List<Window> openedOver = new ArrayList<>();
@@ -111,13 +112,13 @@ class StartMenuLeaderboardButtonTest {
   @Test
   void pressingDoesNotStartGameOrChangeTheForm() {
     view.setLeaderboard(controller, opener);
-    find(view, "name1", JTextField.class).setText("Ann");
+    find(setup, "name1", JTextField.class).setText("Ann");
 
     button().doClick();
 
     assertTrue(started.isEmpty());
-    assertEquals("Ann", find(view, "name1", JTextField.class).getText());
-    assertTrue(find(view, "start", JButton.class).isEnabled());
+    assertEquals("Ann", find(setup, "name1", JTextField.class).getText());
+    assertTrue(find(setup, "start", JButton.class).isEnabled());
   }
 
   @Test

@@ -1,4 +1,4 @@
-# Settlers-Of-Catan-Remix
+# Catan-Remix
 
 ## Team Information
 
@@ -13,7 +13,7 @@
 ## Project Description
 
 ### Domain
-Our own rendition of the classic board game Settlers of Catan.
+Our own rendition of the classic board game Catan.
 
 A local multiplayer strategy board game where players compete to build and expand their civilizations. Place roads, settlements (1 point each), and cities (2 points each), and roll dice to gather resources. Build more infrastructure, compete for the Longest Road, and be the first to reach 10 victory points!
 
@@ -25,7 +25,7 @@ Our game also incorporates real-world weather conditions to influence resource p
 
 ### 1. Game Setup
 - The game supports 2–4 players playing locally on the same device
-- Each player enters a unique name before starting the game
+- Each player enters a unique name of at most 20 characters (spaces included) before starting the game. Spaces at the start and end of a name are removed
 - Players select a city from six predefined locations: Toronto, London, Tokyo, New York, Paris, and Sydney
 - A new board is randomly generated for each game. The desert is placed in the centre, while the other 18 resource hexes and number tokens are shuffled. The red numbers (6 and 8) are never placed on neighbouring hexes
 - After the game starts, players take turns placing their initial settlements and roads
@@ -35,6 +35,7 @@ Our game also incorporates real-world weather conditions to influence resource p
   - **4 players:** P1 → P2 → P3 → P4 → P4 → P3 → P2 → P1
 - During each placement turn, the player places one settlement followed by one road adjacent to that settlement
 - Initial placements do not require resources
+- Until the initial placement phase is finished, the Roll Dice, Build, Shop and End Turn buttons do nothing and show "Finish placing the starting settlements and roads first." under the board
 - After placing their second settlement (the one placed in the reverse half of the snake order), each player receives 1 resource for each resource tile adjacent to that settlement. The desert gives nothing. A player's first settlement gives no resources
 - Each player starts regular gameplay with 2 settlements and 2 roads
 
@@ -169,9 +170,9 @@ Preconditions:
 - Sufficient resources to build the selected structure
 
 Main path:
-1. The player selects Road, Settlement or City from the Build menu above the board (hovering over a button shows its resource cost)
+1. The player clicks Build under the board and presses Build next to Road, Settlement or City in the Build menu, which shows each one's resource cost
 2. The system checks that the game is in progress, the player has rolled the dice, and the player has enough resources
-3. The system highlights every valid location: edges for a road, corners for a settlement, and the player's own settlements for a city
+3. The system highlights every valid location: edges for a road, corners for a settlement, and the player's own settlements for a city. The Build menu stays open and says "Place the road on the valid highlighted locations." (or settlement, or city)
 4. The player clicks a highlighted location
 5. The system checks whether the selected location is valid according to the game rules
 6. The system deducts the required resources from the player's inventory
@@ -180,9 +181,11 @@ Main path:
 9. The system updates the board to display the newly built structure
 
 Alternate path:
-2. If the player has not rolled the dice yet, the system displays "Roll the dice before building." and nothing is highlighted
-2. If the player does not have enough resources, the system displays an error message with the structure's cost and the player cannot build
-4. If the player clicks Cancel, the system leaves build mode without building anything
+2. If the player has not rolled the dice yet, the Build menu displays "Roll the dice before building." at the bottom and nothing is highlighted
+2. If the player does not have enough resources, the Build menu displays an error message with the structure's cost and the player cannot build
+4. While the player is placing a structure, Roll Dice, Shop, End Turn and the other Build buttons do nothing, and the Build menu says "Can not perform such action. Place the road on the valid highlighted locations." (or settlement, or city)
+4. If the player clicks Cancel in the Build menu, the system leaves build mode without building anything and the Build menu stays open
+4. If the player closes the Build menu, with its X or by clicking Build under the board again, the system also leaves build mode
 5. If the selected location is invalid, the system displays an error message and allows the player to select another location
 5. If the player attempts to build a city without an existing settlement at the selected location, the system rejects the action
 
@@ -201,12 +204,12 @@ Preconditions:
 Main path:
 1. The player selects the Roll Dice button
 2. The system generates a random result from rolling 2 six-sided dice
-3. The system displays the total dice result
+3. The system opens the Rolled Dice menu, which shows each die, the total value rolled, and every player in turn order
 4. The system identifies all hexes with a matching number
 5. The system checks which players have settlements or cities adjacent to those hexes
 6. The system calculates the resources each eligible player should receive, applying the weather-based production bonus when applicable.
 7. The system adds the resources to each player's inventory
-8. The system updates the resource counts displayed on the screen
+8. The system shows the resources each player received in the Rolled Dice menu and updates the resource counts displayed on the screen
 9. The system allows the active player to continue their turn
 
 Alternate path:
@@ -214,7 +217,7 @@ Alternate path:
 5. If no players have settlements or cities adjacent to the matching hexes, no resources are distributed.
 
 Post conditions:
-- The dice result is displayed
+- The dice result is displayed in the Rolled Dice menu until the turn ends
 - All eligible players receive the appropriate resources
 - Player inventories are updated
 
@@ -225,22 +228,27 @@ Preconditions:
 - The game has been launched
 
 Main path:
-1. The system prompts the player to select the number of players (2–4)
-2. The player selects the desired number of players
-3. The system prompts each player to enter their name.
-4. Each player enters their name and confirms their selection
-5. The system initializes a shared game board
-6. The system establishes the initial placement order using a snake order (forward order followed by reverse order), and each player places one settlement and one adjacent road during each placement turn. After a player places their second settlement, the system gives them 1 resource for each resource tile adjacent to it (the desert gives nothing).
-7. Once all players have placed two settlements and two roads, regular gameplay begins with Player 1, following the player order (P1 → P2 → P3 → P4, depending on the number of players).
-8. The system displays the game board and indicates which player's turn it is
-9. Players take turns interacting with the same board
-10. After a player's turn ends, the system switches control to the next player
+1. The player clicks **Play** on the main menu
+2. The system opens the **Game Setup** window, which cannot be resized
+3. The system prompts the player to select the number of players (2–4)
+4. The player selects the desired number of players
+5. The system prompts each player to enter their name.
+6. Each player enters their name and confirms their selection by clicking **Start Game** at the bottom of the Game Setup window
+7. The system closes the Game Setup window and initializes a shared game board
+8. The system establishes the initial placement order using a snake order (forward order followed by reverse order), and each player places one settlement and one adjacent road during each placement turn. After a player places their second settlement, the system gives them 1 resource for each resource tile adjacent to it (the desert gives nothing).
+9. Once all players have placed two settlements and two roads, regular gameplay begins with Player 1, following the player order (P1 → P2 → P3 → P4, depending on the number of players).
+10. The system displays the game board and indicates which player's turn it is
+11. Players take turns interacting with the same board
+12. After a player's turn ends, the system switches control to the next player
 
 Alternate path:
-2. If the player selects fewer than 2 or more than 4 players, the system does not allow the selection.
-4. If a player enters an empty or invalid name, the system prompts them to enter a valid name.
-4. If two players enter the same name, the system prompts them to choose different names.
-9. If a player attempts to perform an action during another player's turn, the system prevents the action.
+2. If the player closes the Game Setup window without clicking Start Game, the system returns to the main menu and no game is started.
+4. If the player selects fewer than 2 or more than 4 players, the system does not allow the selection.
+6. If a player enters an empty or invalid name, the system prompts them to enter a valid name.
+6. If two players enter the same name, the system prompts them to choose different names.
+6. The name field does not accept more than 20 characters, spaces included. If a longer name still reaches the system, it prompts the player to enter a name of at most 20 characters.
+6. If the system prompts for a valid name, the Game Setup window stays open so the names can be fixed.
+11. If a player attempts to perform an action during another player's turn, the system prevents the action.
 
 Post-conditions:
 - A game with 2–4 players is successfully initialized
@@ -293,6 +301,7 @@ Main Path:
 4. The system indicates whose turn it is.
 5. The system displays the selected city, weather condition, and associated resource production bonus.
 6. The system updates the displayed information after initial placement, resource production, building structures, successful resource exchanges, or ending a turn.
+7. Above the board, the system shows three lines: **Current turn** (the player's name), **Next possible actions** (what the player can do now, in the order of the buttons, without checking their resources), and **Previous action** (the last thing that happened, such as "Ann rolled an 8.", "Ann built a road.", "Ann traded 4 Ore for 1 Wool." or "Ann ended their turn.", with a symbol beside each resource). After a roll, the line underneath says who received what, such as "Bob got 2 Lumber, Ann got 1 Grain."; only players who received something are named, and if nobody did, it says "No resources were distributed."
 
 Alternate Paths:
 - 5a. If weather information is unavailable or unclassified, the system indicates that the weather is unavailable and that no bonus applies.
@@ -300,7 +309,7 @@ Alternate Paths:
 
 Postconditions:
 - Players can view each player's victory points and resource inventory.
-- Players can identify whose turn it is.
+- Players can identify whose turn it is, what they can do next and what the last player did.
 - The selected city, weather condition, and resource production bonus are displayed.
 - The displayed information reflects the current game state.
 
@@ -894,24 +903,40 @@ The weather API integration is tested using a local HTTP server to verify succes
 
 ### Starting a Game
 
-1. Select the number of players (2–4)
-2. Enter a unique name for each player
-3. Select a city from the predefined list (Toronto, London, Tokyo, New York, Paris, or Sydney)
-4. Click **Start Game**
-5. The system retrieves the weather information, determines the corresponding resource production bonus, and generates a new game board
-6. Players take turns placing their initial settlements and roads: click a corner of the board to place a settlement, then click an edge next to it to place a road
-7. Once all players have placed two settlements and two roads, regular gameplay begins
+The program opens on the main menu, with **Play**, **Rules** and **Leaderboard** stacked in the middle of the screen.
+
+1. Click **Play** to open the **Game Setup** window (it cannot be resized and closes by itself once the game starts)
+2. Select the number of players (2–4)
+3. Enter a unique name for each player
+4. Select a city from the predefined list (Toronto, London, Tokyo, New York, Paris, or Sydney)
+5. Click **Start Game** at the bottom of the window
+6. The system retrieves the weather information, determines the corresponding resource production bonus, and generates a new game board
+7. Players take turns placing their initial settlements and roads: click a corner of the board to place a settlement, then click an edge next to it to place a road. The places where the next piece can go are highlighted
+8. Once all players have placed two settlements and two roads, regular gameplay begins
 
 ### Playing the Game
 
-1. Click **Roll Dice** at the beginning of your turn
+1. Click **Roll Dice** at the beginning of your turn. The Rolled Dice menu opens and shows both dice, the total, and what every player received. It can be moved or closed, and it is cleared when the turn ends
 2. Receive resources based on the dice result and the weather-based production bonus
 3. Click **Shop** to exchange resources if needed
-4. Build roads, settlements, or cities if you have sufficient resources: select **Road**, **Settlement** or **City** from the Build menu above the board, then click one of the highlighted locations. Click **Cancel** to stop building
-5. View each player's victory points, resource inventory, the current player, the selected city, weather condition, and resource production bonus in the Game Overview panel
+4. Build roads, settlements, or cities if you have sufficient resources: click **Build** under the board, press **Build** next to **Road**, **Settlement** or **City**, then click one of the highlighted locations. The Build menu stays open and can be moved out of the way. Until the structure is placed, Roll Dice, Shop and End Turn do nothing. To stop placing it, click **Cancel** in the Build menu or close the menu
+5. View each player's victory points, resource inventory, the current player, the selected city, weather condition, and resource production bonus in the Game Overview panel. The three lines above the board show whose turn it is, what they can do next and what the last player did. A long name makes the turn line's font smaller so it never runs into the Game Overview, and a long previous action wraps onto another line. Each player has a number, shown beside their name and on their roads, settlements and cities, so you can tell players apart without relying on colour
 6. View the current Longest Road holder, their road length, and the associated victory point bonus
-7. Click **End Turn** to pass the turn to the next player
+7. Click **End Turn** to pass the turn to the next player. The Rolled Dice menu is cleared for the next player's roll
 8. The first player to reach 10 victory points wins the game
+
+### Keyboard Shortcuts
+
+On the game screen, these keys press the buttons under the board. The letter is underlined on each button.
+
+| Key | Button |
+|---|---|
+| **R** | Roll Dice |
+| **B** | Build (opens or closes the Build menu) |
+| **S** | Shop |
+| **E** | End Turn |
+
+The shortcuts work while the game window is selected. If another window such as the Build menu is selected, click the game window first. Pieces are still placed on the board with the mouse.
 
 ### Using the Resource Shop
 
@@ -942,7 +967,7 @@ Only the current player can exchange resources. Resource exchanges are not allow
 ### Reading the Rules
 
 1. Click **Rules** on the main menu
-2. Scroll through a short summary of the game rules: setup, a turn, building costs, the weather bonus, the Resource Shop, Longest Road and winning
+2. Scroll through the game rules, written for players who have never played Catan: the goal, the board, setup, a turn, building costs, the weather bonus, the Resource Shop, Longest Road and winning
 3. Click **Close** to return to the main menu
 
 ### Viewing the Leaderboard
@@ -974,6 +999,10 @@ Code is formatted with [google-java-format](https://github.com/google/google-jav
   ```
 
   Then open `target/site/jacoco/index.html`.
+
+## Credits
+
+- Start menu background art by sergsev ([u/sergsev](https://www.reddit.com/user/sergsev/) on Reddit). The image is in `src/main/resources/images/`, and the start menu credits the artist in its bottom right corner.
 
 
 ---

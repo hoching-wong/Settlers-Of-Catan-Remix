@@ -3,11 +3,12 @@ package catan.framework.ui.swing;
 import java.awt.Color;
 import java.util.Map;
 
-/** The colours used to draw the board. Only the Swing layer knows about colours. */
+/**
+ * The colours used to draw the board. Only the Swing layer knows about colours. Tiles use the same
+ * colours as the resource chips elsewhere in the game, with the desert's sand colour as the border
+ * between them, and pieces use the same colours as the player panel.
+ */
 public final class BoardColors {
-  public static final Color SEA = new Color(0x2F6F9F);
-  public static final Color SEA_EDGE = new Color(0x245A82);
-  public static final Color HEX_BORDER = new Color(0xF3E7C9);
   public static final Color TOKEN_FILL = new Color(0xFBF4E2);
   public static final Color TOKEN_BORDER = new Color(0x6B5B3E);
   public static final Color TOKEN_TEXT = new Color(0x2B2B2B);
@@ -16,29 +17,56 @@ public final class BoardColors {
   public static final Color HIGHLIGHT = new Color(255, 214, 64, 235);
   public static final Color HIGHLIGHT_HOVER = new Color(255, 255, 255, 250);
 
-  private static final Map<String, Color> TERRAIN = Map.of(
-      "FOREST", new Color(0x2E7D32),
-      "HILLS", new Color(0xC0562B),
-      "FIELDS", new Color(0xE8B83A),
-      "PASTURE", new Color(0x8BC34A),
-      "MOUNTAINS", new Color(0x8A94A6),
-      "DESERT", new Color(0xE6D3A3));
+  /** The colour of the writing on the tiles. */
+  public static final Color TILE_TEXT = Color.BLACK;
 
-  /** Red, blue, orange, white: the classic Catan player colours, in player order. */
-  private static final Color[] PLAYERS = {
-    new Color(0xE53935), new Color(0x1E63D6), new Color(0xF57C00), new Color(0xF5F5F5)
-  };
+  /** The desert produces nothing, so it has its own sand colour. */
+  public static final Color DESERT = new Color(0xE6D3A3);
+
+  /** The border around every tile: the desert's sand colour. */
+  public static final Color HEX_BORDER = DESERT;
+
+  /** What each terrain produces, by terrain name. */
+  private static final Map<String, String> RESOURCES =
+      Map.of(
+          "FOREST", "LUMBER",
+          "HILLS", "BRICK",
+          "FIELDS", "GRAIN",
+          "PASTURE", "WOOL",
+          "MOUNTAINS", "ORE");
 
   private BoardColors() {
   }
 
-  /** Returns the colour for this terrain name, or grey if it is unknown. */
-  public static Color terrain(String terrain) {
-    return TERRAIN.getOrDefault(terrain, Color.GRAY);
+  /**
+   * Returns the resource a terrain produces.
+   *
+   * @param terrain the terrain name, such as "FOREST"
+   * @return the resource, such as "LUMBER", or null for the desert or an unknown terrain
+   */
+  public static String resource(String terrain) {
+    return RESOURCES.get(terrain);
   }
 
-  /** Returns the colour for the player at this index, or grey for no player. */
+  /**
+   * Returns the colour a tile is filled with: the same light colour as its resource's chips.
+   *
+   * @param terrain the terrain name, such as "FOREST"
+   * @return the colour; sand for the desert or an unknown terrain
+   */
+  public static Color terrain(String terrain) {
+    String resource = resource(terrain);
+    return resource == null ? DESERT : UiStyle.resourceColor(resource);
+  }
+
+  /**
+   * Returns the colour of a player's roads, settlements and cities, the same as in the player
+   * panel.
+   *
+   * @param index the player's place in the turn order, starting at 0, or -1 for no player
+   * @return the colour, or grey for no player
+   */
   public static Color player(int index) {
-    return index < 0 ? Color.GRAY : PLAYERS[index % PLAYERS.length];
+    return index < 0 ? Color.GRAY : UiStyle.playerColor(index);
   }
 }

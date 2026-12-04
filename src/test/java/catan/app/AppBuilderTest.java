@@ -21,7 +21,11 @@ import catan.entity.Tile;
 import catan.entity.Vertex;
 import catan.framework.persistence.InMemoryGameRepository;
 import catan.framework.ui.swing.BoardPanel;
+import catan.framework.ui.swing.BuildMenuPanel;
+import catan.framework.ui.swing.GameSetupPanel;
+import catan.framework.ui.swing.RolledDicePanel;
 import catan.framework.ui.swing.ScreenSwitcher;
+import catan.framework.ui.swing.SwingTestSupport;
 import catan.interfaceadapter.viewmodel.BoardPoint;
 import catan.interfaceadapter.viewmodel.BoardState;
 import catan.interfaceadapter.viewmodel.TileView;
@@ -31,8 +35,9 @@ import catan.usecase.weather.WeatherDataAccessInterface;
 import catan.usecase.weather.WeatherUnavailableException;
 import java.awt.Component;
 import java.awt.Container;
-import java.awt.event.MouseEvent;
 import java.util.Random;
+import java.util.Set;
+import java.util.stream.Collectors;
 import javax.swing.AbstractButton;
 import javax.swing.JButton;
 import javax.swing.JComboBox;
@@ -47,12 +52,39 @@ class AppBuilderTest {
   private final FakeWinRecordRepository winRecords = new FakeWinRecordRepository();
   private final AppBuilder builder =
       new AppBuilder(new Random(5), sunny, repository, winRecords, Runnable::run);
-  private final ScreenSwitcher app = builder.buildScreens();
+  /** The game setup form, handed over by the Play button instead of opening in a window. */
+  private GameSetupPanel setup;
+  /** The Build menu, handed over by the Build button instead of opening in a window. */
+  private BuildMenuPanel buildMenu;
+  /** The Rolled Dice menu, handed over after a roll instead of opening in a window. */
+  private RolledDicePanel rolledDice;
+  /** How many times the shop was opened; it is counted instead of opening a window. */
+  private int shopsOpened;
+  private final ScreenSwitcher app = buildWithoutSetupWindow(builder);
 
   // ---- helpers ----
 
+  /** Builds the screens with Play handing over its form, since a window would wait for a click. */
+  private ScreenSwitcher buildWithoutSetupWindow(AppBuilder appBuilder) {
+    appBuilder.setGameSetupOpener((window, panel) -> setup = panel);
+    appBuilder.setBuildMenuOpener((window, panel) -> buildMenu = panel);
+    appBuilder.setRolledDiceOpener((window, panel) -> rolledDice = panel);
+    appBuilder.setResourceShopOpener((window, panel) -> shopsOpened++);
+    return appBuilder.buildScreens();
+  }
+
   private String label(String name) {
     return find(app, name, JLabel.class).getText();
+  }
+
+  /** The words after "Previous action: " at the top of the game screen. */
+  private String previousAction() {
+    Container line = find(app, "previousAction", Container.class);
+    StringBuilder text = new StringBuilder();
+    for (int i = 1; i < line.getComponentCount(); i++) {
+      text.append(((JLabel) line.getComponent(i)).getText());
+    }
+    return text.toString();
   }
 
   private static int totalResources(Game game) {
@@ -90,13 +122,22 @@ class AppBuilderTest {
     return true;
   }
 
+  /** Opens the Build menu and presses Build next to a building, such as "Road". */
+  private void build(String building) {
+    click("build");
+    find(buildMenu, "build-" + building, JButton.class).doClick();
+    flush();
+  }
+
   private void startNewGame(String city, String... names) {
-    find(app, "playerCount", JComboBox.class).setSelectedItem(names.length);
+    click("play");
+    find(setup, "playerCount", JComboBox.class).setSelectedItem(names.length);
     for (int i = 0; i < names.length; i++) {
-      find(app, "name" + (i + 1), JTextField.class).setText(names[i]);
+      find(setup, "name" + (i + 1), JTextField.class).setText(names[i]);
     }
-    find(app, "city", JComboBox.class).setSelectedItem(city);
-    click("start");
+    find(setup, "city", JComboBox.class).setSelectedItem(city);
+    find(setup, "start", JButton.class).doClick();
+    flush();
   }
 
   private static <T extends Component> T findType(Container root, Class<T> type) {
@@ -138,20 +179,10 @@ class AppBuilderTest {
     BoardPanel panel = findType(app, BoardPanel.class);
     panel.setSize(720, 640);
     // the same scale BoardPanel uses to fit the board
-    double scale = Math.min(720 / (2 * (Math.sqrt(3) * 2.5 + 0.55)), 640 / (2 * (4.0 + 0.55)));
+    double scale = Math.min(720 / (2 * (Math.sqrt(3) * 2.5 + 0.4)), 640 / (2 * (4.0 + 0.4)));
     int x = (int) Math.round(360 + p.x() * scale);
     int y = (int) Math.round(320 + p.y() * scale);
-    panel.dispatchEvent(
-        new MouseEvent(
-            panel,
-            MouseEvent.MOUSE_CLICKED,
-            System.currentTimeMillis(),
-            0,
-            x,
-            y,
-            1,
-            false,
-            MouseEvent.BUTTON1));
+    SwingTestSupport.click(panel, x, y);
     flush();
   }
 
@@ -199,11 +230,37 @@ class AppBuilderTest {
     flush();
   }
 
+  @Test
+  void theStartingPlacementsHighlightWhereEachPieceCanGo() {
+    startNewGame("Toronto", "Ann", "Bob");
+    final Game game = repository.get();
+    assertEquals(board().getVertices().size(), board().getHighlightedVertexIds().size());
+
+    final Vertex spot = firstValidSpot(game);
+    clickVertex(spot.getId());
+    assertEquals(Set.of(), board().getHighlightedVertexIds());
+    assertEquals(
+        spot.getAdjacentEdges().stream().map(Edge::getId).collect(Collectors.toSet()),
+        board().getHighlightedEdgeIds());
+
+    clickEdge(board().getHighlightedEdgeIds().iterator().next());
+    assertEquals(Set.of(), board().getHighlightedEdgeIds());
+    assertFalse(board().getHighlightedVertexIds().contains(spot.getId()));
+    assertFalse(board().getHighlightedVertexIds().isEmpty());
+
+    finishSetup(game);
+    assertEquals(Set.of(), board().getHighlightedVertexIds());
+    assertEquals(Set.of(), board().getHighlightedEdgeIds());
+  }
+
   // ---- the application ----
 
   @Test
   void opensOnTheStartMenu() {
-    assertTrue(isVisibleChain(find(app, "start", JButton.class)));
+    assertTrue(isVisibleChain(find(app, "play", JButton.class)));
+    assertTrue(isVisibleChain(find(app, "rules", JButton.class)));
+    assertTrue(isVisibleChain(find(app, "leaderboard", JButton.class)));
+    assertNull(find(app, "start", JButton.class), "the setup form only opens from Play");
     assertFalse(isVisibleChain(find(app, "endTurn", JButton.class)));
     assertFalse(isVisibleChain(find(app, "backToMenu", JButton.class)));
   }
@@ -212,27 +269,44 @@ class AppBuilderTest {
   void validStartShowsTheGameScreenWithTheTurn() {
     startNewGame("Toronto", "Ann", "Bob");
 
-    assertFalse(isVisibleChain(find(app, "start", JButton.class)));
+    assertFalse(isVisibleChain(find(app, "play", JButton.class)));
     assertTrue(isVisibleChain(find(app, "endTurn", JButton.class)));
     assertEquals("Current turn: Ann", label("turn"));
-    assertEquals("Place a settlement", label("instruction"));
-    assertEquals("Players: Ann, Bob", label("players"));
+    assertEquals("Place your settlement", label("instruction"));
+    assertNull(find(app, "players", JLabel.class), "the game overview lists the players");
     assertNotNull(repository.get());
   }
 
   @Test
   void missingCityKeepsTheStartMenuAndShowsTheMessage() {
     startNewGame(null, "Ann", "Bob");
-    assertTrue(isVisibleChain(find(app, "start", JButton.class)));
+    assertTrue(isVisibleChain(find(app, "play", JButton.class)));
     assertEquals(
-        "Please select a city.", find(app, "startMenuError", JLabel.class).getText().strip());
+        "Please select a city.", find(setup, "startMenuError", JLabel.class).getText().strip());
     assertNull(repository.get());
   }
 
   @Test
-  void theWeatherIsShownOnTheGameScreen() {
+  void theWeatherIsShownInTheGameOverviewOnly() {
     startNewGame("Toronto", "Ann", "Bob");
-    assertEquals("Weather in Toronto: Sunny   |   Bonus: Lumber x2", label("weather"));
+    assertTrue(isVisibleChain(labelWithText(app, "Sunny")), "in the game overview");
+    assertNull(find(app, "weather", JLabel.class), "no second weather line above the board");
+  }
+
+  /** The first label below root that shows exactly this text, or null. */
+  private static JLabel labelWithText(Container root, String text) {
+    for (Component c : root.getComponents()) {
+      if (c instanceof JLabel l && text.equals(l.getText())) {
+        return l;
+      }
+      if (c instanceof Container inner) {
+        JLabel found = labelWithText(inner, text);
+        if (found != null) {
+          return found;
+        }
+      }
+    }
+    return null;
   }
 
   @Test
@@ -246,15 +320,15 @@ class AppBuilderTest {
             new InMemoryGameRepository(),
             new FakeWinRecordRepository(),
             Runnable::run);
-    ScreenSwitcher offlineApp = offline.buildScreens();
-    ((JComboBox<?>) find(offlineApp, "city", JComboBox.class)).setSelectedItem("Tokyo");
-    find(offlineApp, "name1", JTextField.class).setText("Ann");
-    find(offlineApp, "name2", JTextField.class).setText("Bob");
-    find(offlineApp, "start", JButton.class).doClick();
+    ScreenSwitcher offlineApp = buildWithoutSetupWindow(offline);
+    find(offlineApp, "play", JButton.class).doClick();
+    ((JComboBox<?>) find(setup, "city", JComboBox.class)).setSelectedItem("Tokyo");
+    find(setup, "name1", JTextField.class).setText("Ann");
+    find(setup, "name2", JTextField.class).setText("Bob");
+    find(setup, "start", JButton.class).doClick();
     flush();
-    assertEquals(
-        "Weather unavailable: normal resource production   |   Bonus: none",
-        find(offlineApp, "weather", JLabel.class).getText());
+    assertEquals("Current turn: Ann", find(offlineApp, "turn", JLabel.class).getText());
+    assertNotNull(labelWithText(offlineApp, "Unavailable"), "the game overview says so");
   }
 
   @Test
@@ -285,7 +359,7 @@ class AppBuilderTest {
   void endTurnBeforeRollingShowsTheRefusalOnTheGameScreen() {
     startNewGame("Toronto", "Ann", "Bob");
     finishSetup(repository.get());
-    assertEquals("Roll the dice", label("instruction"));
+    assertEquals("Roll Dice", label("instruction"));
 
     click("endTurn");
     assertEquals("Roll the dice before ending your turn.", label("gameError"));
@@ -301,7 +375,7 @@ class AppBuilderTest {
     click("rollDice");
     click("endTurn");
     assertEquals("Current turn: Bob", label("turn"));
-    assertEquals("Ann ended their turn.", label("message"));
+    assertEquals("Ann ended their turn.", previousAction());
   }
 
   // ---- rolling the dice ----
@@ -313,8 +387,10 @@ class AppBuilderTest {
 
     click("rollDice");
 
-    assertTrue(label("message").startsWith("Ann rolled "), label("message"));
-    assertEquals("Build or end your turn", label("instruction"));
+    assertTrue(previousAction().startsWith("Ann rolled a"), previousAction());
+    assertEquals("Build, Trade, End Turn", label("instruction"));
+    assertEquals(" ", label("message"), "the Rolled Dice menu shows the roll instead");
+    assertTrue(rolledDice.hasRoll());
     assertEquals(" ", label("gameError"));
     assertTrue(repository.get().hasRolled());
   }
@@ -379,8 +455,7 @@ class AppBuilderTest {
     ann.getResources().addResource(ResourceType.GRAIN, 2);
     ann.getResources().addResource(ResourceType.ORE, 3);
 
-    buttonWithText(app, "City").doClick();
-    flush();
+    build("City");
     clickVertex(board().getHighlightedVertexIds().iterator().next());
   }
 
@@ -394,15 +469,15 @@ class AppBuilderTest {
 
     assertEquals(GamePhase.GAME_OVER, game.getPhase());
     assertTrue(isVisibleChain(find(app, "backToMenu", JButton.class)));
-    assertFalse(isVisibleChain(find(app, "start", JButton.class)));
+    assertFalse(isVisibleChain(find(app, "play", JButton.class)));
     assertEquals("Winner: Ann", label("winner"));
     assertEquals("Ann: 10 points  (winner)", label("score0"));
     assertEquals("Bob: 2 points", label("score1"));
 
     click("backToMenu");
-    assertTrue(isVisibleChain(find(app, "start", JButton.class)));
+    assertTrue(isVisibleChain(find(app, "play", JButton.class)));
     assertNull(repository.get());
-    assertEquals("", find(app, "name1", JTextField.class).getText());
+    assertEquals("", find(setup, "name1", JTextField.class).getText());
 
     startNewGame("Tokyo", "Cat", "Dan", "Eve");
     assertEquals("Current turn: Cat", label("turn"));
@@ -416,7 +491,6 @@ class AppBuilderTest {
         label("instruction"),
         label("message"),
         label("gameError"),
-        label("weather"),
         label("longest-road-holder"),
         label("longest-road-length"),
         label("longest-road-bonus"));
@@ -469,8 +543,7 @@ class AppBuilderTest {
     ann.getResources().addResource(ResourceType.LUMBER, 1);
     ann.getResources().addResource(ResourceType.BRICK, 1);
 
-    buttonWithText(app, "Road").doClick();
-    flush();
+    build("Road");
     clickEdge(board().getHighlightedEdgeIds().iterator().next());
 
     assertEquals(GamePhase.PLAYING, game.getPhase());
@@ -484,9 +557,10 @@ class AppBuilderTest {
   void theBoardViewTakesThePlaceOfThePlaceholder() {
     assertNull(find(app, "boardPlaceholder", JLabel.class));
     assertNotNull(findType(app, BoardPanel.class));
-    assertNotNull(buttonWithText(app, "Road"));
-    assertNotNull(buttonWithText(app, "Settlement"));
-    assertNotNull(buttonWithText(app, "City"));
+    assertNotNull(find(app, "build", JButton.class), "Build under the board");
+    assertNull(buttonWithText(app, "Road"), "no build buttons above the board");
+    assertNull(buttonWithText(app, "Settlement"));
+    assertNull(buttonWithText(app, "City"));
   }
 
   @Test
@@ -540,7 +614,7 @@ class AppBuilderTest {
     assertEquals("Ann", spot.getBuilding().getOwner().getName());
     assertEquals("SETTLEMENT", board().getVertices().get(spot.getId()).building());
     assertEquals(BoardState.EDGE, board().getSetupTarget());
-    assertEquals("Place a road next to your new settlement", label("instruction"));
+    assertEquals("Place your road", label("instruction"));
 
     Edge road = freeEdgeNextToLastSettlement(game);
     clickEdge(road.getId());
@@ -557,7 +631,7 @@ class AppBuilderTest {
     clickEdge(0);
     assertTrue(game.getBoard().getEdges().stream().noneMatch(Edge::isOccupied));
     assertTrue(game.getBoard().getVertices().stream().noneMatch(Vertex::isOccupied));
-    assertEquals("Place a settlement", label("instruction"));
+    assertEquals("Place your settlement", label("instruction"));
   }
 
   @Test
@@ -581,7 +655,7 @@ class AppBuilderTest {
       clickVertex(firstValidSpot(game).getId());
       clickEdge(freeEdgeNextToLastSettlement(game).getId());
     }
-    assertEquals("Roll the dice", label("instruction"));
+    assertEquals("Roll Dice", label("instruction"));
     assertEquals("Current turn: Ann", label("turn"));
     assertNull(board().getSetupTarget(), "clicks belong to the build menu now");
     long drawnSettlements =
@@ -593,10 +667,13 @@ class AppBuilderTest {
   void theBuildMenuAsksForTheDiceFirst() {
     startNewGame("Toronto", "Ann", "Bob");
     finishSetup(repository.get());
-    buttonWithText(app, "Road").doClick();
-    flush();
-    assertEquals("Roll the dice before building.", board().getMessage());
-    assertTrue(board().isError());
+    build("Road");
+    assertEquals(
+        "Roll the dice before building.",
+        find(buildMenu, "buildMessage", JLabel.class).getText(),
+        "shown in the Build menu");
+    assertEquals("", board().getMessage(), "not on the board");
+    assertNull(board().getSelectedStructure());
   }
 
   @Test
@@ -610,8 +687,7 @@ class AppBuilderTest {
     ann.getResources().addResource(ResourceType.BRICK, 1);
     final int roadsBefore = ann.getRoads().size();
 
-    buttonWithText(app, "Road").doClick();
-    flush();
+    build("Road");
     assertEquals("ROAD", board().getSelectedStructure());
     assertFalse(board().getHighlightedEdgeIds().isEmpty());
 
@@ -621,6 +697,140 @@ class AppBuilderTest {
     assertEquals(0, board().getEdges().get(target).ownerIndex());
     assertTrue(board().getMessage().startsWith("Ann built a road"), board().getMessage());
     assertNull(board().getSelectedStructure());
+  }
+
+  /** Starts a game, finishes the setup and rolls, so the first player can build a road. */
+  private Player readyToBuildARoad() {
+    startNewGame("Toronto", "Ann", "Bob");
+    Game game = repository.get();
+    finishSetup(game);
+    click("rollDice");
+    Player ann = game.getCurrentPlayer();
+    ann.getResources().addResource(ResourceType.LUMBER, 1);
+    ann.getResources().addResource(ResourceType.BRICK, 1);
+    return ann;
+  }
+
+  private String buildMenuMessage() {
+    return find(buildMenu, "buildMessage", JLabel.class).getText();
+  }
+
+  @Test
+  void duringTheStartingPlacementsTheButtonsUnderTheBoardOnlyShowAnError() {
+    startNewGame("Toronto", "Ann", "Bob");
+    final String error = "Finish placing the starting settlements and roads first.";
+
+    for (String button : java.util.List.of("rollDice", "build", "resourceShop", "endTurn")) {
+      click(button);
+      assertEquals(error, label("gameError"), button);
+    }
+
+    assertNull(buildMenu, "the Build menu did not open");
+    assertEquals(0, shopsOpened, "the shop did not open");
+    assertNull(rolledDice, "the dice were not rolled");
+    assertEquals("Current turn: Ann", label("turn"));
+    assertEquals("Place your settlement", label("instruction"));
+  }
+
+  @Test
+  void afterTheStartingPlacementsBuildAndShopOpen() {
+    startNewGame("Toronto", "Ann", "Bob");
+    finishSetup(repository.get());
+
+    click("build");
+    click("resourceShop");
+
+    assertNotNull(buildMenu);
+    assertEquals(1, shopsOpened);
+  }
+
+  @Test
+  void rollingShowsTheDiceTheTotalAndEveryPlayerInTheRolledDiceMenu() {
+    startNewGame("Toronto", "Ann", "Bob");
+    finishSetup(repository.get());
+
+    click("rollDice");
+
+    assertNotNull(rolledDice, "the menu is shown after the roll");
+    int one = Integer.parseInt(find(rolledDice, "dieOneValue", JLabel.class).getText());
+    int two = Integer.parseInt(find(rolledDice, "dieTwoValue", JLabel.class).getText());
+    assertTrue(one >= 1 && one <= 6 && two >= 1 && two <= 6);
+    assertEquals(
+        "Total value rolled: " + (one + two),
+        find(rolledDice, "totalValue", JLabel.class).getText());
+    assertEquals("Ann received:", find(rolledDice, "received-Ann", JLabel.class).getText());
+    assertEquals("Bob received:", find(rolledDice, "received-Bob", JLabel.class).getText());
+  }
+
+  @Test
+  void endingTheTurnWipesTheRolledDiceMenu() {
+    startNewGame("Toronto", "Ann", "Bob");
+    finishSetup(repository.get());
+    click("rollDice");
+
+    click("endTurn");
+
+    assertEquals(" ", find(rolledDice, "dieOneValue", JLabel.class).getText());
+    assertEquals(" ", find(rolledDice, "dieTwoValue", JLabel.class).getText());
+    assertEquals(
+        "Total value rolled: ", find(rolledDice, "totalValue", JLabel.class).getText());
+  }
+
+  @Test
+  void choosingARoadSaysWhereToPlaceItInTheBuildMenu() {
+    readyToBuildARoad();
+
+    build("Road");
+
+    assertEquals("Place the road on the valid highlighted locations.", buildMenuMessage());
+    assertFalse(board().getHighlightedEdgeIds().isEmpty());
+  }
+
+  @Test
+  void whilePlacingRollDiceShopAndEndTurnAreRefused() {
+    Player ann = readyToBuildARoad();
+    build("Road");
+    final String refused =
+        "Can not perform such action. Place the road on the valid highlighted locations.";
+
+    click("endTurn");
+    assertEquals(ann, repository.get().getCurrentPlayer(), "the turn did not end");
+    assertEquals(refused, buildMenuMessage());
+
+    click("rollDice");
+    assertEquals(refused, buildMenuMessage());
+
+    click("resourceShop");
+    assertEquals(refused, buildMenuMessage());
+    assertEquals("ROAD", board().getSelectedStructure(), "still placing the road");
+  }
+
+  @Test
+  void cancelGoesBackToNormalWithTheMenuStillThere() {
+    Player ann = readyToBuildARoad();
+    build("Road");
+
+    buildMenu.cancelBuilding();
+    flush();
+
+    assertNull(board().getSelectedStructure());
+    assertTrue(board().getHighlightedEdgeIds().isEmpty());
+    assertEquals(" ", buildMenuMessage());
+    click("endTurn");
+    assertNotSame(ann, repository.get().getCurrentPlayer(), "End Turn works again");
+  }
+
+  @Test
+  void placingTheRoadGoesBackToNormal() {
+    readyToBuildARoad();
+    build("Road");
+
+    clickEdge(board().getHighlightedEdgeIds().iterator().next());
+
+    assertEquals(" ", buildMenuMessage());
+    assertNull(board().getSelectedStructure());
+    click("endTurn");
+    assertEquals("Current turn: Bob", label("turn"));
   }
 
   @Test

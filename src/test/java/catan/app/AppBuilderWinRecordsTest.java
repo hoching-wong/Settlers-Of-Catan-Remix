@@ -13,8 +13,11 @@ import catan.entity.Vertex;
 import catan.framework.persistence.InMemoryGameRepository;
 import catan.framework.persistence.JsonFileWinRecordRepository;
 import catan.framework.ui.swing.BoardPanel;
+import catan.framework.ui.swing.BuildMenuPanel;
+import catan.framework.ui.swing.GameSetupPanel;
 import catan.framework.ui.swing.LeaderboardPanel;
 import catan.framework.ui.swing.ScreenSwitcher;
+import catan.framework.ui.swing.SwingTestSupport;
 import catan.interfaceadapter.viewmodel.BoardPoint;
 import catan.interfaceadapter.viewmodel.BoardState;
 import catan.usecase.TestGames;
@@ -24,7 +27,6 @@ import catan.usecase.port.WinRecordRepository;
 import catan.usecase.port.WinRecordStorageException;
 import java.awt.Component;
 import java.awt.Container;
-import java.awt.event.MouseEvent;
 import java.lang.reflect.InvocationTargetException;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
@@ -32,7 +34,6 @@ import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Random;
-import javax.swing.AbstractButton;
 import javax.swing.JButton;
 import javax.swing.JComboBox;
 import javax.swing.JLabel;
@@ -54,6 +55,10 @@ class AppBuilderWinRecordsTest {
   private final List<LeaderboardPanel> openedPanels = new ArrayList<>();
   private AppBuilder builder;
   private ScreenSwitcher app;
+  /** The game setup form, handed over by the Play button instead of opening in a window. */
+  private GameSetupPanel setup;
+  /** The Build menu, handed over by the Build button instead of opening in a window. */
+  private BuildMenuPanel buildMenu;
 
   private Path statsFile() {
     return dir.resolve("data").resolve("game_stats.json");
@@ -63,6 +68,8 @@ class AppBuilderWinRecordsTest {
   private void build(WinRecordRepository winRecords) {
     builder = new AppBuilder(new Random(5), city -> 0, games, winRecords, Runnable::run);
     builder.setLeaderboardOpener((window, panel) -> openedPanels.add(panel));
+    builder.setGameSetupOpener((window, panel) -> setup = panel);
+    builder.setBuildMenuOpener((window, panel) -> buildMenu = panel);
     app = builder.buildScreens();
   }
 
@@ -111,12 +118,14 @@ class AppBuilderWinRecordsTest {
   // ---- driving a game ----
 
   private void startGame(String... names) {
-    find(app, "playerCount", JComboBox.class).setSelectedItem(names.length);
+    click("play");
+    find(setup, "playerCount", JComboBox.class).setSelectedItem(names.length);
     for (int i = 0; i < names.length; i++) {
-      find(app, "name" + (i + 1), JTextField.class).setText(names[i]);
+      find(setup, "name" + (i + 1), JTextField.class).setText(names[i]);
     }
-    find(app, "city", JComboBox.class).setSelectedItem("Toronto");
-    click("start");
+    find(setup, "city", JComboBox.class).setSelectedItem("Toronto");
+    find(setup, "start", JButton.class).doClick();
+    flush();
   }
 
   private void finishSetup(Game game) {
@@ -140,21 +149,6 @@ class AppBuilderWinRecordsTest {
     flush();
   }
 
-  private static AbstractButton buttonWithText(Container root, String text) {
-    for (Component c : root.getComponents()) {
-      if (c instanceof AbstractButton b && text.equals(b.getText())) {
-        return b;
-      }
-      if (c instanceof Container inner) {
-        AbstractButton found = buttonWithText(inner, text);
-        if (found != null) {
-          return found;
-        }
-      }
-    }
-    return null;
-  }
-
   private static BoardPanel findBoardPanel(Container root) {
     for (Component c : root.getComponents()) {
       if (c instanceof BoardPanel panel) {
@@ -175,20 +169,10 @@ class AppBuilderWinRecordsTest {
     BoardPoint p = state.getVertices().get(id).position();
     BoardPanel panel = findBoardPanel(app);
     panel.setSize(720, 640);
-    double scale = Math.min(720 / (2 * (Math.sqrt(3) * 2.5 + 0.55)), 640 / (2 * (4.0 + 0.55)));
+    double scale = Math.min(720 / (2 * (Math.sqrt(3) * 2.5 + 0.4)), 640 / (2 * (4.0 + 0.4)));
     int x = (int) Math.round(360 + p.x() * scale);
     int y = (int) Math.round(320 + p.y() * scale);
-    panel.dispatchEvent(
-        new MouseEvent(
-            panel,
-            MouseEvent.MOUSE_CLICKED,
-            System.currentTimeMillis(),
-            0,
-            x,
-            y,
-            1,
-            false,
-            MouseEvent.BUTTON1));
+    SwingTestSupport.click(panel, x, y);
     flush();
   }
 
@@ -211,7 +195,8 @@ class AppBuilderWinRecordsTest {
     assertEquals(9, ann.getVictoryPoints());
     TestGames.give(ann, 5);
 
-    buttonWithText(app, "City").doClick();
+    find(app, "build", JButton.class).doClick();
+    find(buildMenu, "build-City", JButton.class).doClick();
     flush();
     int target = builder.getBoardViewModel().getState().getHighlightedVertexIds().iterator().next();
     clickVertex(target);

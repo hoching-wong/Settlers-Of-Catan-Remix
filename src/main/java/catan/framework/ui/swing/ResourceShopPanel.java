@@ -6,8 +6,11 @@ import catan.interfaceadapter.viewmodel.ResourceShopViewModel;
 import java.awt.BorderLayout;
 import java.awt.Color;
 import java.awt.Component;
+import java.awt.FlowLayout;
 import java.awt.Font;
 import java.awt.GridLayout;
+import java.awt.Insets;
+import java.awt.Window;
 import java.beans.PropertyChangeEvent;
 import java.beans.PropertyChangeListener;
 import java.util.Locale;
@@ -148,7 +151,13 @@ public class ResourceShopPanel extends JPanel implements PropertyChangeListener 
     exchangeButton.setName("exchangeResources");
     exchangeButton.addActionListener(event -> exchangeResources());
 
-    footer.add(exchangeButton, BorderLayout.NORTH);
+    // A centred row keeps the button just wide enough for its text instead of the whole shop.
+    JPanel buttonRow = new JPanel(new FlowLayout(FlowLayout.CENTER, 0, 0));
+
+    buttonRow.setOpaque(false);
+    buttonRow.add(exchangeButton);
+
+    footer.add(buttonRow, BorderLayout.NORTH);
     footer.add(messageLabel, BorderLayout.SOUTH);
 
     return footer;
@@ -248,14 +257,40 @@ public class ResourceShopPanel extends JPanel implements PropertyChangeListener 
   }
 
   private void refreshMessage() {
+    final int width = messageWidth();
+
     if (!viewModel.getErrorMessage().isEmpty()) {
       messageLabel.setForeground(ERROR_COLOR);
-      messageLabel.setText(viewModel.getErrorMessage());
+      UiStyle.setWrappedText(messageLabel, viewModel.getErrorMessage(), width);
     } else if (!viewModel.getSuccessMessage().isEmpty()) {
       messageLabel.setForeground(SUCCESS_COLOR);
-      messageLabel.setText(viewModel.getSuccessMessage());
-    } else {
-      messageLabel.setText(" ");
+      UiStyle.setWrappedText(messageLabel, viewModel.getSuccessMessage(), width);
+    }
+
+    fitOpenWindow();
+  }
+
+  /**
+   * Returns the width a message can use: the width of the shop without any message. Leaves the
+   * message empty.
+   *
+   * @return the width in pixels
+   */
+  private int messageWidth() {
+    messageLabel.setText(" ");
+
+    final Insets insets = getInsets();
+    final int width = getWidth() > 0 ? getWidth() : getPreferredSize().width;
+
+    return width - insets.left - insets.right;
+  }
+
+  /** The shop window is sized when it opens, so it is resized when a message needs more lines. */
+  private void fitOpenWindow() {
+    final Window window = SwingUtilities.getWindowAncestor(this);
+
+    if (window != null && window.isShowing()) {
+      window.pack();
     }
   }
 

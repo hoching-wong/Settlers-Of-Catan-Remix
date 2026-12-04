@@ -4,6 +4,7 @@ import static catan.framework.ui.swing.SwingTestSupport.find;
 import static catan.framework.ui.swing.SwingTestSupport.flush;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertInstanceOf;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertTrue;
@@ -16,13 +17,17 @@ import catan.entity.GamePhase;
 import catan.entity.Player;
 import catan.entity.Vertex;
 import catan.framework.persistence.InMemoryGameRepository;
+import catan.framework.ui.swing.BackgroundPanel;
+import catan.framework.ui.swing.CornerOverlayLayout;
+import catan.framework.ui.swing.GameSetupPanel;
 import catan.framework.ui.swing.QuitBar;
 import catan.framework.ui.swing.ScreenSwitcher;
 import catan.usecase.port.FakeWinRecordRepository;
 import catan.usecase.restartgame.GameResult;
-import java.awt.BorderLayout;
+import java.awt.Component;
 import java.awt.Container;
 import java.awt.GraphicsEnvironment;
+import java.awt.Rectangle;
 import java.awt.event.WindowEvent;
 import java.util.ArrayList;
 import java.util.List;
@@ -31,6 +36,7 @@ import javax.swing.JButton;
 import javax.swing.JComboBox;
 import javax.swing.JComponent;
 import javax.swing.JFrame;
+import javax.swing.JPanel;
 import javax.swing.JTextField;
 import javax.swing.SwingUtilities;
 import org.junit.jupiter.api.Test;
@@ -48,22 +54,27 @@ class AppBuilderQuitTest {
   private int questions;
   private boolean answerYes;
 
+  /** The game setup form, handed over by the Play button instead of opening in a window. */
+  private GameSetupPanel setup;
+
   {
     builder.setQuitConfirm(
         window -> {
           questions++;
           return answerYes;
         });
+    builder.setGameSetupOpener((window, panel) -> setup = panel);
   }
 
   // ---- helpers ----
 
-  private static void startGame(Container root) {
-    find(root, "playerCount", JComboBox.class).setSelectedItem(2);
-    find(root, "name1", JTextField.class).setText("Ann");
-    find(root, "name2", JTextField.class).setText("Bob");
-    find(root, "city", JComboBox.class).setSelectedItem("Toronto");
-    find(root, "start", JButton.class).doClick();
+  private void startGame(Container root) {
+    find(root, "play", JButton.class).doClick();
+    find(setup, "playerCount", JComboBox.class).setSelectedItem(2);
+    find(setup, "name1", JTextField.class).setText("Ann");
+    find(setup, "name2", JTextField.class).setText("Bob");
+    find(setup, "city", JComboBox.class).setSelectedItem("Toronto");
+    find(setup, "start", JButton.class).doClick();
     flush();
   }
 
@@ -102,12 +113,49 @@ class AppBuilderQuitTest {
   // ---- the Quit bar ----
 
   @Test
-  void theQuitBarSitsAboveTheScreens() {
+  void theQuitBarSitsInTheCornerOverTheScreens() {
     JComponent content = builder.buildContent(() -> quits++);
-    BorderLayout layout = (BorderLayout) content.getLayout();
+    CornerOverlayLayout layout = assertInstanceOf(CornerOverlayLayout.class, content.getLayout());
 
-    assertEquals(QuitBar.class, layout.getLayoutComponent(BorderLayout.NORTH).getClass());
-    assertEquals(ScreenSwitcher.class, layout.getLayoutComponent(BorderLayout.CENTER).getClass());
+    assertEquals(QuitBar.class, layout.getLayoutComponent(CornerOverlayLayout.CORNER).getClass());
+    assertEquals(
+        ScreenSwitcher.class, layout.getLayoutComponent(CornerOverlayLayout.FILL).getClass());
+  }
+
+  @Test
+  void theScreensUseTheWholeWindowAndQuitIsInTheTopRightCorner() {
+    JComponent content = builder.buildContent(() -> quits++);
+    content.setSize(1100, 760);
+    content.doLayout();
+    CornerOverlayLayout layout = (CornerOverlayLayout) content.getLayout();
+    Component screens = layout.getLayoutComponent(CornerOverlayLayout.FILL);
+    Component quitBar = layout.getLayoutComponent(CornerOverlayLayout.CORNER);
+
+    assertEquals(new Rectangle(0, 0, 1100, 760), screens.getBounds());
+    assertEquals(0, quitBar.getY());
+    assertEquals(1100, quitBar.getX() + quitBar.getWidth());
+    assertSame(quitBar, content.getComponent(0), "drawn on top of the screens");
+  }
+
+  @Test
+  void theStartMenuPhotoFillsTheWindowBehindTheQuitBar() {
+    JComponent content = builder.buildContent(() -> quits++);
+    BackgroundPanel background = assertInstanceOf(BackgroundPanel.class, content);
+    CornerOverlayLayout layout = (CornerOverlayLayout) content.getLayout();
+
+    assertTrue(background.isShowingImage());
+    assertFalse(layout.getLayoutComponent(CornerOverlayLayout.CORNER).isOpaque(), "the Quit bar");
+    assertFalse(layout.getLayoutComponent(CornerOverlayLayout.FILL).isOpaque(), "the screens");
+    assertTrue(find(content, "backgroundCredit", JPanel.class).isVisible());
+  }
+
+  @Test
+  void thePhotoIsOnlyBehindTheStartMenu() {
+    JComponent content = builder.buildContent(() -> quits++);
+
+    startGame(content);
+
+    assertFalse(((BackgroundPanel) content).isShowingImage());
   }
 
   @Test

@@ -10,6 +10,7 @@ import catan.entity.Player;
 import catan.entity.ResourceType;
 import catan.entity.Vertex;
 import catan.framework.persistence.InMemoryGameRepository;
+import catan.framework.ui.swing.GameSetupPanel;
 import catan.framework.ui.swing.ResourceShopPanel;
 import catan.framework.ui.swing.ScreenSwitcher;
 import catan.usecase.port.FakeWinRecordRepository;
@@ -36,6 +37,8 @@ class ResourceShopIntegrationTest {
 
   private ScreenSwitcher app;
   private ResourceShopPanel shopPanel;
+  /** The game setup form, handed over by the Play button instead of opening in a window. */
+  private GameSetupPanel setup;
 
   @BeforeEach
   void setUp() throws Exception {
@@ -44,6 +47,11 @@ class ResourceShopIntegrationTest {
         shopPanel = panel;
         shopPanel.prepareForDisplay();
       });
+
+      builder.setGameSetupOpener((window, panel) -> setup = panel);
+
+      // Rolling would open the Rolled Dice window; this test only needs the roll itself.
+      builder.setRolledDiceOpener((window, panel) -> {});
 
       app = builder.buildScreens();
       startGame();
@@ -202,12 +210,13 @@ class ResourceShopIntegrationTest {
   }
 
   private void startGame() {
-    find(app, "playerCount", JComboBox.class).setSelectedItem(2);
-    find(app, "name1", JTextField.class).setText("Alice");
-    find(app, "name2", JTextField.class).setText("Bob");
-    find(app, "city", JComboBox.class).setSelectedItem("Toronto");
+    click(app, "play");
+    find(setup, "playerCount", JComboBox.class).setSelectedItem(2);
+    find(setup, "name1", JTextField.class).setText("Alice");
+    find(setup, "name2", JTextField.class).setText("Bob");
+    find(setup, "city", JComboBox.class).setSelectedItem("Toronto");
 
-    click(app, "start");
+    click(setup, "start");
 
     assertNotNull(repository.get());
   }

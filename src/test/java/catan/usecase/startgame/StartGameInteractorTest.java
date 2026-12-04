@@ -382,6 +382,24 @@ class StartGameInteractorTest {
   }
 
   @Test
+  void twoMissingNamesAreBothReported() {
+    start("Toronto", "", "");
+    assertRejected("Players 1 and 2 need names.");
+  }
+
+  @Test
+  void everyMissingNameIsReportedInOrder() {
+    start("Toronto", "", "Bob", "   ", null);
+    assertRejected("Players 1, 3 and 4 need names.");
+  }
+
+  @Test
+  void missingNamesAreReportedBeforeDuplicates() {
+    start("Toronto", "Ann", "", "Ann", "");
+    assertRejected("Players 2 and 4 need names.");
+  }
+
+  @Test
   void duplicateNamesAreRejected() {
     start("Toronto", "Ann", "Bob", "Ann");
     assertRejected("Player names must be different: \"Ann\" is used twice.");
@@ -393,6 +411,31 @@ class StartGameInteractorTest {
     assertEquals(1, presenter.errors.size());
     assertTrue(presenter.errors.get(0).startsWith("Player names must be different"));
     assertNull(repository.get());
+  }
+
+  @Test
+  void nameOfTwentyCharactersIsAccepted() {
+    start("Toronto", "Annabelle Smithson J", "Bob");
+    assertTrue(presenter.errors.isEmpty());
+    assertEquals("Annabelle Smithson J", repository.get().getPlayers().get(0).getName());
+  }
+
+  @Test
+  void nameLongerThanTwentyCharactersIsRejected() {
+    start("Toronto", "Ann", "Bob", "Annabelle Smithson Jr");
+    assertRejected("Player 3's name can be at most 20 characters.");
+  }
+
+  @Test
+  void spacesTrimmedFromTheEndsDoNotCountTowardsTheLimit() {
+    start("Toronto", "  Annabelle Smithson J  ", "Bob");
+    assertTrue(presenter.errors.isEmpty());
+    assertEquals("Annabelle Smithson J", presenter.started.get(0).playerNames().get(0));
+  }
+
+  @Test
+  void theNameLimitIsTwenty() {
+    assertEquals(20, StartGameInteractor.MAX_NAME_LENGTH);
   }
 
   @Test

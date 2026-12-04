@@ -46,8 +46,8 @@ class StartMenuFlowTest {
         return 0; // sunny
       };
 
-  private final StartMenuView view =
-      new StartMenuView(
+  private final GameSetupPanel view =
+      new GameSetupPanel(
           startMenu,
           new StartGameController(
               new StartGameInteractor(
@@ -83,7 +83,7 @@ class StartMenuFlowTest {
     assertNotNull(repository.get());
     assertEquals(3, repository.get().getPlayers().size());
     assertEquals("Ann", game.getCurrentPlayerName());
-    assertEquals("Place a settlement", game.getInstruction());
+    assertEquals("Place your settlement", game.getInstruction());
     assertEquals("Weather in Toronto: Sunny", startMenu.getWeatherText());
     assertEquals("Bonus: Lumber x2", startMenu.getBonusText());
     assertEquals(" ", error());
@@ -105,6 +105,15 @@ class StartMenuFlowTest {
     clickStart();
     assertEquals("Player 2 needs a name.", error());
     assertEquals(Screen.START_MENU, viewManager.getActiveScreen());
+  }
+
+  @Test
+  void severalEmptyNamesShowEveryPlayerWhoNeedsOne() {
+    fill("Toronto", "", "Bob", "");
+    clickStart();
+    assertEquals("Players 1 and 3 need names.", error());
+    assertEquals(Screen.START_MENU, viewManager.getActiveScreen());
+    assertNull(repository.get());
   }
 
   @Test

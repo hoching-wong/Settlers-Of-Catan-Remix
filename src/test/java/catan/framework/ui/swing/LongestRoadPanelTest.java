@@ -11,10 +11,12 @@ import catan.usecase.longestroad.LongestRoadOutputData;
 import java.awt.Color;
 import java.awt.Component;
 import java.awt.Container;
+import java.awt.Dimension;
 import java.awt.Graphics2D;
 import java.awt.image.BufferedImage;
 import java.beans.PropertyChangeEvent;
 import java.util.Arrays;
+import java.util.List;
 import java.util.concurrent.atomic.AtomicInteger;
 import javax.swing.Icon;
 import javax.swing.JLabel;
@@ -293,5 +295,64 @@ class LongestRoadPanelTest {
 
       assertTrue(Arrays.stream(pixels).anyMatch(pixel -> (pixel >>> 24) != 0));
     });
+  }
+
+  @Test
+  void reservingWidthMakesRoomForTheLongestName() throws Exception {
+    LongestRoadViewModel viewModel = new LongestRoadViewModel();
+    LongestRoadPanel panel = new LongestRoadPanel(viewModel);
+    int widthWithNone = panel.getPreferredSize().width;
+
+    panel.reserveWidthFor(List.of("Ann", "WWWWWWWWWWWWWWWWWWWW"));
+    int reservedWidth = panel.getPreferredSize().width;
+    assertTrue(reservedWidth > widthWithNone);
+
+    for (String holder : Arrays.asList("WWWWWWWWWWWWWWWWWWWW", "Ann", null)) {
+      viewModel.updateState(holder, 6);
+      flushSwingEvents();
+      assertEquals(holderOrNone(holder), holderText(panel));
+      assertEquals(reservedWidth, panel.getPreferredSize().width, "holder " + holder);
+    }
+  }
+
+  @Test
+  void theWidthDoesNotChangeWhenShortNamesTakeLongestRoad() throws Exception {
+    LongestRoadViewModel viewModel = new LongestRoadViewModel();
+    LongestRoadPanel panel = new LongestRoadPanel(viewModel);
+    panel.reserveWidthFor(List.of("Al", "Bo"));
+    int width = panel.getPreferredSize().width;
+
+    for (String holder : Arrays.asList("Al", "Bo", null)) {
+      viewModel.updateState(holder, 5);
+      flushSwingEvents();
+      assertEquals(holderOrNone(holder), holderText(panel));
+      assertEquals(width, panel.getPreferredSize().width, "holder " + holder);
+    }
+  }
+
+  private static String holderOrNone(String holder) {
+    return holder == null ? "None" : holder;
+  }
+
+  private String holderText(LongestRoadPanel panel) {
+    return ((JLabel) findNamedComponent(panel, "longest-road-holder")).getText();
+  }
+
+  @Test
+  void fixedSizeIsKeptWhateverIsReserved() {
+    LongestRoadPanel panel = new LongestRoadPanel(new LongestRoadViewModel());
+    panel.setPreferredSize(new Dimension(320, 150));
+
+    panel.reserveWidthFor(List.of("WWWWWWWWWWWWWWWWWWWW"));
+
+    assertEquals(new Dimension(320, 150), panel.getPreferredSize());
+  }
+
+  @Test
+  void reservingRejectsNull() {
+    LongestRoadPanel panel = new LongestRoadPanel(new LongestRoadViewModel());
+    assertThrows(NullPointerException.class, () -> panel.reserveWidthFor(null));
+    assertThrows(
+        NullPointerException.class, () -> panel.reserveWidthFor(Arrays.asList("Ann", null)));
   }
 }

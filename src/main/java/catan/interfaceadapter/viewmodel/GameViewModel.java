@@ -1,35 +1,31 @@
 package catan.interfaceadapter.viewmodel;
 
-import java.util.ArrayList;
-import java.util.Collections;
 import java.util.List;
 
 /** What the game screen shows about the current turn. */
 public class GameViewModel extends ViewModel {
-  public static final String PLAYERS = "players";
   public static final String TURN = "turn";
   public static final String MESSAGE = "message";
   public static final String ERROR = "error";
-  public static final String WEATHER = "weather";
+  public static final String PREVIOUS_ACTION = "previousAction";
 
-  private String weatherText = "";
-  private String bonusText = "";
-  private List<String> playerNames = List.of();
+  /** The error shown when a button is used before the starting placements are finished. */
+  public static final String SETUP_NOT_FINISHED =
+      "Finish placing the starting settlements and roads first.";
+
   private String currentPlayerName = "";
   private String instruction = "";
   private String message = "";
   private String errorMessage = "";
-
-  public List<String> getPlayerNames() {
-    return playerNames;
-  }
+  private List<ActionPart> previousAction = List.of();
+  private boolean placingStartingPieces;
 
   /** The player whose turn it is, for the "Current turn" label. */
   public String getCurrentPlayerName() {
     return currentPlayerName;
   }
 
-  /** What the current player should do next, for example "Place a settlement". */
+  /** What the current player can do next, for example "Build, Trade, End Turn". */
   public String getInstruction() {
     return instruction;
   }
@@ -44,29 +40,71 @@ public class GameViewModel extends ViewModel {
     return errorMessage;
   }
 
-  /** The weather of the game, for example "Weather in Toronto: Sunny". Fixed for the whole game. */
-  public String getWeatherText() {
-    return weatherText;
+  /**
+   * What the last player did, in pieces, for example "Ann rolled an 8." and then "Ann got" and an
+   * amount of a resource.
+   *
+   * @return the pieces, or an empty list before anything has happened
+   */
+  public List<ActionPart> getPreviousAction() {
+    return previousAction;
   }
 
-  /** The resource bonus the weather gives, for example "Bonus: Lumber x2". */
-  public String getBonusText() {
-    return bonusText;
+  /**
+   * Sets what the last player did.
+   *
+   * @param parts the pieces, in order
+   */
+  public void setPreviousAction(List<ActionPart> parts) {
+    this.previousAction = List.copyOf(parts);
+    firePropertyChanged(PREVIOUS_ACTION, this.previousAction);
   }
 
-  /** Sets the weather and bonus lines shown during the game. */
-  public void setWeather(String weatherText, String bonusText) {
-    this.weatherText = weatherText;
-    this.bonusText = bonusText;
-    firePropertyChanged(WEATHER, weatherText);
+  /**
+   * A new game has begun: clears the old message, error and previous action, and shows the first
+   * turn.
+   * Returns true while the players are placing their starting settlements and roads. The buttons
+   * under the board do nothing until they are finished.
+   */
+  public boolean isPlacingStartingPieces() {
+    return placingStartingPieces;
   }
 
-  /** A new game has begun. */
-  public void startGame(List<String> playerNames, String firstPlayerName, String instruction) {
-    this.playerNames = Collections.unmodifiableList(new ArrayList<>(playerNames));
+  /**
+   * Says whether the players are still placing their starting settlements and roads.
+   *
+   * @param placing true until the last starting road is placed
+   */
+  public void setPlacingStartingPieces(boolean placing) {
+    this.placingStartingPieces = placing;
+  }
+
+  /**
+   * Refuses a button while the starting placements are not finished, and shows why.
+   *
+   * @return true if the button was refused
+   */
+  public boolean refuseDuringSetup() {
+    if (!placingStartingPieces) {
+      return false;
+    }
+    setError(SETUP_NOT_FINISHED);
+    return true;
+  }
+
+  /**
+   * A new game has begun: the players start by placing their settlements and roads. Clears the old
+   * message and error and shows the first turn.
+   *
+   * @param firstPlayerName the player who goes first
+   * @param instruction what they should do, for example "Place a settlement"
+   */
+  public void startGame(String firstPlayerName, String instruction) {
+    this.placingStartingPieces = true;
     this.message = "";
     this.errorMessage = "";
-    firePropertyChanged(PLAYERS, this.playerNames);
+    this.previousAction = List.of();
+    firePropertyChanged(PREVIOUS_ACTION, this.previousAction);
     setTurn(firstPlayerName, instruction);
   }
 
@@ -92,17 +130,15 @@ public class GameViewModel extends ViewModel {
 
   /** Back to an empty screen for the next game. */
   public void reset() {
-    playerNames = List.of();
     currentPlayerName = "";
     instruction = "";
     message = "";
     errorMessage = "";
-    weatherText = "";
-    bonusText = "";
-    firePropertyChanged(PLAYERS, playerNames);
+    previousAction = List.of();
+    placingStartingPieces = false;
     firePropertyChanged(TURN, currentPlayerName);
     firePropertyChanged(MESSAGE, message);
     firePropertyChanged(ERROR, errorMessage);
-    firePropertyChanged(WEATHER, weatherText);
+    firePropertyChanged(PREVIOUS_ACTION, previousAction);
   }
 }

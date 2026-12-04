@@ -5,8 +5,14 @@ import catan.entity.CityLocation;
 import catan.framework.persistence.InMemoryBoardRepository;
 import catan.framework.persistence.InMemoryGameRepository;
 import catan.framework.persistence.JsonFileWinRecordRepository;
+import catan.framework.ui.swing.BackgroundPanel;
 import catan.framework.ui.swing.BoardView;
+import catan.framework.ui.swing.BuildMenuDialog;
+import catan.framework.ui.swing.BuildMenuPanel;
+import catan.framework.ui.swing.CornerOverlayLayout;
 import catan.framework.ui.swing.GameOverView;
+import catan.framework.ui.swing.GameSetupDialog;
+import catan.framework.ui.swing.GameSetupPanel;
 import catan.framework.ui.swing.GameStatusPanel;
 import catan.framework.ui.swing.GameView;
 import catan.framework.ui.swing.InitialPlacementClickListener;
@@ -15,6 +21,8 @@ import catan.framework.ui.swing.LeaderboardPanel;
 import catan.framework.ui.swing.QuitBar;
 import catan.framework.ui.swing.ResourceShopDialog;
 import catan.framework.ui.swing.ResourceShopPanel;
+import catan.framework.ui.swing.RolledDiceDialog;
+import catan.framework.ui.swing.RolledDicePanel;
 import catan.framework.ui.swing.ScreenSwitcher;
 import catan.framework.ui.swing.StartMenuView;
 import catan.framework.weather.OpenMeteoWeatherDataAccessObject;
@@ -44,14 +52,17 @@ import catan.interfaceadapter.presenter.SelectStructurePresenter;
 import catan.interfaceadapter.presenter.StartGamePresenter;
 import catan.interfaceadapter.presenter.ViewGameStatusPresenter;
 import catan.interfaceadapter.viewmodel.BoardViewModel;
+import catan.interfaceadapter.viewmodel.BuildMenuViewModel;
 import catan.interfaceadapter.viewmodel.GameOverViewModel;
 import catan.interfaceadapter.viewmodel.GameStatusViewModel;
 import catan.interfaceadapter.viewmodel.GameViewModel;
 import catan.interfaceadapter.viewmodel.LeaderboardViewModel;
 import catan.interfaceadapter.viewmodel.LongestRoadViewModel;
 import catan.interfaceadapter.viewmodel.ResourceShopViewModel;
+import catan.interfaceadapter.viewmodel.RolledDiceViewModel;
 import catan.interfaceadapter.viewmodel.StartMenuViewModel;
 import catan.interfaceadapter.viewmodel.ViewManagerModel;
+import catan.interfaceadapter.viewmodel.ViewManagerModel.Screen;
 import catan.usecase.build.BuildInteractor;
 import catan.usecase.endturn.EndTurnInteractor;
 import catan.usecase.generateboard.GenerateBoardInteractor;
@@ -72,9 +83,9 @@ import catan.usecase.viewgamestatus.ViewGameStatusInteractor;
 import catan.usecase.weather.WeatherDataAccessInterface;
 import catan.usecase.weather.WeatherInputBoundary;
 import catan.usecase.weather.WeatherInteractor;
-import java.awt.BorderLayout;
 import java.awt.Dimension;
 import java.awt.Window;
+import java.awt.image.BufferedImage;
 import java.nio.file.Path;
 import java.util.Objects;
 import java.util.Random;
@@ -93,6 +104,8 @@ import javax.swing.WindowConstants;
  * else depends on interfaces.
  */
 public class AppBuilder {
+  /** The window's size when it opens: the board at a comfortable size beside the side panel. */
+  static final Dimension WINDOW_SIZE = new Dimension(1100, 760);
 
   private final Random random;
   private final WeatherDataAccessInterface weatherDataAccessObject;
@@ -104,8 +117,13 @@ public class AppBuilder {
       (window, panel) -> new LeaderboardDialog(window, panel).open();
   private BiConsumer<Window, ResourceShopPanel> resourceShopOpener =
       (window, panel) -> new ResourceShopDialog(window, panel).open();
+  private BiConsumer<Window, BuildMenuPanel> buildMenuOpener = BuildMenuDialog::toggle;
+  private BiConsumer<Window, RolledDicePanel> rolledDiceOpener = RolledDiceDialog::show;
+  private BiConsumer<Window, GameSetupPanel> gameSetupOpener =
+      (window, panel) -> new GameSetupDialog(window, panel).open();
 
   private GameView gameView;
+  private StartMenuView startMenuView;
   private BoardViewModel boardViewModel;
   private PlaceInitialController placeInitialController;
   private GameOverPresenter gameOverPresenter;
@@ -156,12 +174,42 @@ public class AppBuilder {
   }
 
   /**
+   * Changes how the game setup dialog that Play opens is shown. Call it before {@link
+   * #buildScreens()}. Tests use it because a modal dialog would wait for a player to close it.
+   *
+   * @param opener the callback that displays the game setup form
+   */
+  void setGameSetupOpener(BiConsumer<Window, GameSetupPanel> opener) {
+    this.gameSetupOpener = Objects.requireNonNull(opener, "opener");
+  }
+
+  /**
    * Changes how the resource shop dialog is opened. Call before building the screens.
    *
    * @param opener the callback that displays the resource shop
    */
   void setResourceShopOpener(BiConsumer<Window, ResourceShopPanel> opener) {
     this.resourceShopOpener = Objects.requireNonNull(opener, "opener");
+  }
+
+  /**
+   * Changes how the Build menu is opened. Call before building the screens. Tests use it because a
+   * modal dialog would wait for a player to close it.
+   *
+   * @param opener the callback that displays the Build menu
+   */
+  void setBuildMenuOpener(BiConsumer<Window, BuildMenuPanel> opener) {
+    this.buildMenuOpener = Objects.requireNonNull(opener, "opener");
+  }
+
+  /**
+   * Changes how the Rolled Dice menu is shown after a roll. Call before building the screens. Tests
+   * use it so no window opens.
+   *
+   * @param opener the callback that displays the Rolled Dice menu
+   */
+  void setRolledDiceOpener(BiConsumer<Window, RolledDicePanel> opener) {
+    this.rolledDiceOpener = Objects.requireNonNull(opener, "opener");
   }
 
   /**
@@ -201,7 +249,8 @@ public class AppBuilder {
         new ResourceShopController(
             new ResourceShopInteractor(
                 gameRepository,
-                new ResourceShopPresenter(resourceShopViewModel, statusController::execute)));
+                new ResourceShopPresenter(
+                    resourceShopViewModel, statusController::execute, game)));
     final ResourceShopPanel resourceShopPanel =
         new ResourceShopPanel(resourceShopController, resourceShopViewModel, statusViewModel);
 
@@ -235,11 +284,13 @@ public class AppBuilder {
                 gameRepository,
                 new PlaceInitialPresenter(game, boardViewModel, statusController::execute)));
 
-    // UC1: the build menu highlights where a structure can go, and a click there builds it.
+    // UC1: the Build menu highlights where a structure can go, and a click there builds it.
+    final BuildMenuViewModel buildMenuViewModel = new BuildMenuViewModel();
     final SelectStructureController selectStructure =
         new SelectStructureController(
             new SelectStructureInteractor(
-                gameRepository, new SelectStructurePresenter(boardViewModel)));
+                gameRepository,
+                new SelectStructurePresenter(boardViewModel, buildMenuViewModel)));
 
     LongestRoadInputBoundary longestRoadInteractor = new LongestRoadInteractor();
 
@@ -255,29 +306,38 @@ public class AppBuilder {
                 new BuildPresenter(
                     boardViewModel,
                     longestRoadPresenter,
-                    gameOverPresenter,
-                    statusController::execute),
+                    statusController::execute,
+                    game,
+                    buildMenuViewModel,
+                    gameOverPresenter),
                 longestRoadInteractor,
                 new RecordWinInteractor(winRecordRepository, new RecordWinPresenter(logger))));
 
-    // UC2: the Roll Dice button rolls for the current player and hands out the resources.
+    // UC2: the Roll Dice button rolls for the current player and hands out the resources. The
+    // Rolled Dice menu shows the roll until the turn ends.
+    final RolledDiceViewModel rolledDiceViewModel = new RolledDiceViewModel();
     final RollDiceController rollDice =
         new RollDiceController(
             new RollDiceInteractor(
-                gameRepository, new RollDicePresenter(game, statusController::execute)));
+                gameRepository,
+                new RollDicePresenter(game, statusController::execute, rolledDiceViewModel)));
 
     final EndTurnController endTurn =
         new EndTurnController(
             new EndTurnInteractor(
-                gameRepository, new EndTurnPresenter(game, statusController::execute)));
+                gameRepository,
+                new EndTurnPresenter(game, statusController::execute, rolledDiceViewModel)));
 
     final RestartGameController restartGame =
         new RestartGameController(
             new RestartGameInteractor(
                 gameRepository, new RestartGamePresenter(startMenu, game, gameOver, viewManager)));
 
-    StartMenuView startMenuView = new StartMenuView(startMenu, startGame, backgroundExecutor);
-    startMenuView.setGenerateBoardController(generateBoard);
+    // The first screen is the menu; Play opens the game setup form in its own window.
+    GameSetupPanel setupPanel = new GameSetupPanel(startMenu, startGame, backgroundExecutor);
+    setupPanel.setGenerateBoardController(generateBoard);
+    startMenuView = new StartMenuView(setupPanel);
+    startMenuView.setSetupOpener(window -> gameSetupOpener.accept(window, setupPanel));
 
     // US9: the leaderboard is loaded when its button is pressed, then shown in a dialog.
     LeaderboardViewModel leaderboardViewModel = new LeaderboardViewModel();
@@ -290,8 +350,9 @@ public class AppBuilder {
         leaderboard, window -> leaderboardOpener.accept(window, leaderboardPanel));
 
     BoardView boardView = new BoardView(boardViewModel);
-    boardView.setSelectStructureController(selectStructure);
     boardView.setBuildController(build);
+    BuildMenuPanel buildMenuPanel =
+        new BuildMenuPanel(selectStructure, buildMenuViewModel, boardView::cancelBuilding);
     boardView
         .getBoardPanel()
         .addClickListener(
@@ -301,6 +362,21 @@ public class AppBuilder {
     gameView.setRollDiceController(rollDice);
     gameView.setBoardComponent(boardView);
     gameView.setGameStatusPanel(statusPanel);
+    gameView.setBuildMenuOpener(window -> buildMenuOpener.accept(window, buildMenuPanel));
+    RolledDicePanel rolledDicePanel = new RolledDicePanel(rolledDiceViewModel, statusViewModel);
+    gameView.setRolledDiceOpener(window -> rolledDiceOpener.accept(window, rolledDicePanel));
+    // While a building is being placed, Roll Dice, Shop and End Turn are refused.
+    gameView.setActionGuard(buildMenuPanel::allowOtherAction);
+    // The Build and Rolled Dice menus do not block the game window, so they are closed when the
+    // game ends, and the roll is cleared for the next game.
+    viewManager.addPropertyChangeListener(
+        event -> {
+          if (viewManager.getActiveScreen() != Screen.GAME) {
+            BuildMenuDialog.close(buildMenuPanel);
+            RolledDiceDialog.close(rolledDicePanel);
+            rolledDiceViewModel.clear();
+          }
+        });
     gameView.setResourceShopOpener(window -> resourceShopOpener.accept(window, resourceShopPanel));
 
     GameOverView gameOverView = new GameOverView(gameOver, restartGame);
@@ -319,7 +395,9 @@ public class AppBuilder {
   }
 
   /**
-   * Builds the screens with a Quit button above them that stays on every screen.
+   * Builds the screens with a Quit button in the top right corner that stays on every screen. The
+   * button sits over the screens, not above them, so each screen can use the whole window. The
+   * start menu's photo fills the whole window behind the menu and the Quit button.
    *
    * @param quit what happens once the player has agreed to quit
    * @return the window's content
@@ -330,9 +408,21 @@ public class AppBuilder {
         quitConfirm == null
             ? new QuitBar(viewManager, quit)
             : new QuitBar(viewManager, quit, quitConfirm);
-    JPanel content = new JPanel(new BorderLayout());
-    content.add(quitBar, BorderLayout.NORTH);
-    content.add(screens, BorderLayout.CENTER);
+
+    BufferedImage photo = BackgroundPanel.loadImage(StartMenuView.BACKGROUND_IMAGE);
+    if (photo != null) {
+      startMenuView.showBackgroundCredit();
+    }
+
+    // See-through, so the photo shows behind them. The game screens paint their own background.
+    quitBar.setOpaque(false);
+    screens.setOpaque(false);
+
+    JPanel content = new BackgroundPanel(viewManager, Screen.START_MENU, photo);
+    content.setLayout(new CornerOverlayLayout());
+    // The Quit bar is added first, so it is drawn over the screens and gets the clicks.
+    content.add(quitBar, CornerOverlayLayout.CORNER);
+    content.add(screens, CornerOverlayLayout.FILL);
     return content;
   }
 
@@ -354,7 +444,7 @@ public class AppBuilder {
    */
   JFrame buildWindow(Runnable exit) {
     Objects.requireNonNull(exit, "exit");
-    JFrame frame = new JFrame("Settlers of Catan Remix");
+    JFrame frame = new JFrame("Catan Remix");
     // The X button goes through the same check as the Quit button, so it must not close by itself.
     frame.setDefaultCloseOperation(WindowConstants.DO_NOTHING_ON_CLOSE);
     frame.setContentPane(
@@ -365,7 +455,8 @@ public class AppBuilder {
             }));
     frame.addWindowListener(quitBar.closeButtonListener());
     frame.setMinimumSize(new Dimension(720, 680));
-    frame.setPreferredSize(new Dimension(1000, 860));
+    // Wide enough for the board next to a side panel that has grown for 20-character names.
+    frame.setPreferredSize(WINDOW_SIZE);
     frame.pack();
     frame.setLocationRelativeTo(null);
     return frame;

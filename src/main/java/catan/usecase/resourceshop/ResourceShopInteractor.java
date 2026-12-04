@@ -48,7 +48,7 @@ public class ResourceShopInteractor implements ResourceShopInputBoundary {
     }
 
     if (game.getPhase() == GamePhase.SETUP) {
-      outputBoundary.prepareFailView("Finish the initial placement first.");
+      outputBoundary.prepareFailView("Finish placing the starting settlements and roads first.");
       return;
     }
 
@@ -91,6 +91,10 @@ public class ResourceShopInteractor implements ResourceShopInputBoundary {
 
     outputBoundary.prepareSuccessView(
         new ResourceShopOutputData(
-            offeredResource.name(), requestedResource.name(), OFFERED_AMOUNT, REQUESTED_AMOUNT));
+            game.getCurrentPlayer().getName(),
+            offeredResource.name(),
+            requestedResource.name(),
+            OFFERED_AMOUNT,
+            REQUESTED_AMOUNT));
   }
 }

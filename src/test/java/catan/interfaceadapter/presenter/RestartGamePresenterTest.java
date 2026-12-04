@@ -24,7 +24,7 @@ class RestartGamePresenterTest {
 
   private void finishedGameIsOnScreen() {
     startMenu.setGameStarted(List.of("Ann", "Bob"), "Toronto", "w", "b");
-    game.startGame(List.of("Ann", "Bob"), "Ann", "Roll the dice");
+    game.startGame("Ann", "Roll Dice");
     game.setMessage("note");
     gameOver.setResult(
         "Ann", List.of(new ScoreEntry("Ann", 10, true), new ScoreEntry("Bob", 4, false)));
@@ -39,7 +39,6 @@ class RestartGamePresenterTest {
     assertEquals(Screen.START_MENU, viewManager.getActiveScreen());
     assertTrue(startMenu.getPlayerNames().isEmpty());
     assertEquals("", startMenu.getCityName());
-    assertTrue(game.getPlayerNames().isEmpty());
     assertEquals("", game.getCurrentPlayerName());
     assertEquals("", game.getMessage());
     assertEquals("", gameOver.getWinnerName());

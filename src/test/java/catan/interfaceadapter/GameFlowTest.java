@@ -25,6 +25,7 @@ import catan.interfaceadapter.presenter.RestartGamePresenter;
 import catan.interfaceadapter.presenter.RollDicePresenter;
 import catan.interfaceadapter.presenter.StartGamePresenter;
 import catan.interfaceadapter.viewmodel.GameOverViewModel;
+import catan.interfaceadapter.viewmodel.ActionPart;
 import catan.interfaceadapter.viewmodel.GameViewModel;
 import catan.interfaceadapter.viewmodel.LongestRoadViewModel;
 import catan.interfaceadapter.viewmodel.ScoreEntry;
@@ -55,6 +56,15 @@ class GameFlowTest {
   private final StartMenuViewModel startMenu =
       new StartMenuViewModel(CityLocation.defaults().stream().map(CityLocation::getName).toList());
   private final GameViewModel gameView = new GameViewModel();
+
+  /** The previous action as one line of text. */
+  private String previousAction() {
+    StringBuilder text = new StringBuilder();
+    for (ActionPart part : gameView.getPreviousAction()) {
+      text.append(part.text());
+    }
+    return text.toString();
+  }
   private final GameOverViewModel gameOverView = new GameOverViewModel();
   private final ViewManagerModel viewManager = new ViewManagerModel();
   private final LongestRoadViewModel longestRoadViewModel = new LongestRoadViewModel();
@@ -128,9 +138,8 @@ class GameFlowTest {
     assertEquals("", startMenu.getErrorMessage());
     assertEquals("Weather in Toronto: Rainy", startMenu.getWeatherText());
     assertEquals("Bonus: Grain x2", startMenu.getBonusText());
-    assertEquals(List.of("Ann", "Bob"), gameView.getPlayerNames());
     assertEquals("Ann", gameView.getCurrentPlayerName());
-    assertEquals("Place a settlement", gameView.getInstruction());
+    assertEquals("Place your settlement", gameView.getInstruction());
 
     // --- setup: a bad click first, then the real placements ---
     placeInitial.place(999);
@@ -140,10 +149,10 @@ class GameFlowTest {
     clickFirstValidSettlement();
     assertEquals("", gameView.getErrorMessage());
     assertEquals("Ann", gameView.getCurrentPlayerName());
-    assertEquals("Place a road next to your new settlement", gameView.getInstruction());
+    assertEquals("Place your road", gameView.getInstruction());
     clickFirstFreeRoad();
     assertEquals("Bob", gameView.getCurrentPlayerName());
-    assertEquals("Place a settlement", gameView.getInstruction());
+    assertEquals("Place your settlement", gameView.getInstruction());
 
     // Ann's first turn is placed above; the snake order leaves Bob, Bob, then Ann
     while (game().getPhase() == GamePhase.SETUP) {
@@ -151,7 +160,7 @@ class GameFlowTest {
       clickFirstFreeRoad();
     }
     assertEquals("Ann", gameView.getCurrentPlayerName());
-    assertEquals("Roll the dice", gameView.getInstruction());
+    assertEquals("Roll Dice", gameView.getInstruction());
     assertEquals("Setup complete.", gameView.getMessage());
     for (Player p : game().getPlayers()) {
       assertEquals(2, p.getBuildings().size());
@@ -164,18 +173,18 @@ class GameFlowTest {
     assertEquals("Ann", gameView.getCurrentPlayerName());
 
     roll.rollDice();
-    assertTrue(gameView.getMessage().startsWith("Ann rolled "), gameView.getMessage());
-    assertEquals("Build or end your turn", gameView.getInstruction());
+    assertTrue(previousAction().startsWith("Ann rolled a"), previousAction());
+    assertEquals("Build, Trade, End Turn", gameView.getInstruction());
     assertEquals("", gameView.getErrorMessage());
     assertTrue(game().hasRolled());
     endTurn.endTurn();
     assertEquals("", gameView.getErrorMessage());
     assertEquals("Bob", gameView.getCurrentPlayerName());
-    assertEquals("Roll the dice", gameView.getInstruction());
-    assertEquals("Ann ended their turn.", gameView.getMessage());
+    assertEquals("Roll Dice", gameView.getInstruction());
+    assertEquals("Ann ended their turn.", previousAction());
 
     roll.rollDice();
-    assertTrue(gameView.getMessage().startsWith("Bob rolled "), gameView.getMessage());
+    assertTrue(previousAction().startsWith("Bob rolled a"), previousAction());
 
     // --- victory ---
     Player bob = game().getCurrentPlayer();
@@ -200,7 +209,7 @@ class GameFlowTest {
     restart.returnToMenu();
     assertEquals(Screen.START_MENU, viewManager.getActiveScreen());
     assertNull(repository.get());
-    assertTrue(gameView.getPlayerNames().isEmpty());
+    assertEquals("", gameView.getCurrentPlayerName());
     assertEquals("", gameOverView.getWinnerName());
     assertTrue(startMenu.getPlayerNames().isEmpty());
 

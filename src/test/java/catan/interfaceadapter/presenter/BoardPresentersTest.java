@@ -7,11 +7,14 @@ import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import catan.entity.BoardFactory;
+import catan.interfaceadapter.viewmodel.ActionPart;
 import catan.interfaceadapter.viewmodel.BoardPoint;
 import catan.interfaceadapter.viewmodel.BoardState;
 import catan.interfaceadapter.viewmodel.BoardViewModel;
+import catan.interfaceadapter.viewmodel.BuildMenuViewModel;
 import catan.interfaceadapter.viewmodel.EdgeView;
 import catan.interfaceadapter.viewmodel.GameOverViewModel;
+import catan.interfaceadapter.viewmodel.GameViewModel;
 import catan.interfaceadapter.viewmodel.LongestRoadViewModel;
 import catan.interfaceadapter.viewmodel.TileView;
 import catan.interfaceadapter.viewmodel.VertexView;
@@ -75,6 +78,16 @@ class BoardPresentersTest {
   }
 
   @Test
+  void aNewBoardClearsTheMessageInsteadOfAnnouncingIt() {
+    vm.getState().setMessage("Not enough resources.", true);
+
+    new GenerateBoardPresenter(vm).prepareSuccessView(new GenerateBoardOutputData(snapshot));
+
+    assertEquals("", vm.getState().getMessage());
+    assertFalse(vm.getState().isError());
+  }
+
+  @Test
   void generatePresenterFillsTheBoard() {
     new GenerateBoardPresenter(vm).prepareSuccessView(new GenerateBoardOutputData(snapshot));
     assertEquals(19, vm.getState().getTiles().size());
@@ -98,6 +111,53 @@ class BoardPresentersTest {
     assertNull(vm.getState().getSelectedStructure());
     assertTrue(vm.getState().getHighlightedEdgeIds().isEmpty());
     assertTrue(vm.getState().isError());
+  }
+
+  @Test
+  void withABuildMenuAChosenStructureIsPlacedFromTheMenu() {
+    BuildMenuViewModel menu = new BuildMenuViewModel();
+
+    new SelectStructurePresenter(vm, menu)
+        .prepareSuccessView(new SelectStructureOutputData("CITY", "VERTEX", List.of(7), "Ann"));
+
+    assertEquals("CITY", menu.getBuilding());
+    assertEquals("Place the city on the valid highlighted locations.", menu.getMessage());
+    assertEquals("CITY", vm.getState().getSelectedStructure());
+    assertEquals(java.util.Set.of(7), vm.getState().getHighlightedVertexIds());
+    assertEquals("", vm.getState().getMessage(), "the menu says where to place it");
+  }
+
+  @Test
+  void withABuildMenuTheErrorShowsInTheMenuNotOnTheBoard() {
+    BuildMenuViewModel menu = new BuildMenuViewModel();
+    vm.getState().select("ROAD", BoardState.EDGE, java.util.Set.of(3));
+    vm.getState().setMessage("Ann: click a highlighted edge to build a road.", false);
+
+    new SelectStructurePresenter(vm, menu).prepareFailView("You do not have enough resources.");
+
+    assertEquals("You do not have enough resources.", menu.getMessage());
+    assertTrue(menu.isError());
+    assertFalse(menu.isBuilding());
+    assertEquals("", vm.getState().getMessage());
+    assertFalse(vm.getState().isError());
+    assertNull(vm.getState().getSelectedStructure());
+  }
+
+  @Test
+  void placingTheStructureTakesTheBuildMenuBackToNormal() {
+    BuildMenuViewModel menu = new BuildMenuViewModel();
+    menu.setBuilding("SETTLEMENT");
+    vm.getState().select("SETTLEMENT", BoardState.VERTEX, java.util.Set.of(1));
+    BuildPresenter p =
+        new BuildPresenter(vm, new LongestRoadPresenter(longestRoadViewModel), () -> {}, menu);
+
+    p.prepareFailView("nope");
+    assertTrue(menu.isBuilding(), "still placing after a rejected spot");
+
+    p.prepareSuccessView(new BuildOutputData(
+        "SETTLEMENT", 1, "Ann", 3, Map.of("ORE", 0), "", 0, null, snapshot));
+    assertFalse(menu.isBuilding());
+    assertEquals("", menu.getMessage());
   }
 
   @Test
@@ -134,8 +194,10 @@ class BoardPresentersTest {
         new BuildPresenter(
             vm,
             new LongestRoadPresenter(longestRoadViewModel),
-            new GameOverPresenter(gameOver, viewManager),
-            () -> {});
+            () -> {},
+            null,
+            null,
+            new GameOverPresenter(gameOver, viewManager));
 
     p.prepareSuccessView(
         new BuildOutputData(
@@ -164,8 +226,10 @@ class BoardPresentersTest {
         new BuildPresenter(
             vm,
             new LongestRoadPresenter(longestRoadViewModel),
-            new GameOverPresenter(gameOver, viewManager),
-            () -> {});
+            () -> {},
+            null,
+            null,
+            new GameOverPresenter(gameOver, viewManager));
 
     p.prepareSuccessView(
         new BuildOutputData(
@@ -173,5 +237,31 @@ class BoardPresentersTest {
 
     assertEquals(Screen.GAME, viewManager.getActiveScreen());
     assertEquals("", gameOver.getWinnerName());
+  }
+
+  @Test
+  void aBuildBecomesThePreviousAction() {
+    GameViewModel game = new GameViewModel();
+    BuildPresenter p =
+        new BuildPresenter(vm, new LongestRoadPresenter(longestRoadViewModel), () -> {}, game);
+
+    p.prepareSuccessView(new BuildOutputData(
+        "CITY", 1, "Ann", 10,
+        Map.of("ORE", 0), "Ann", 5,
+        null, snapshot));
+
+    assertEquals(List.of(ActionPart.words("Ann built a city.")), game.getPreviousAction());
+  }
+
+  @Test
+  void aRefusedBuildLeavesThePreviousActionAlone() {
+    GameViewModel game = new GameViewModel();
+    game.setPreviousAction(List.of(ActionPart.words("Ann rolled a 6.")));
+    BuildPresenter p =
+        new BuildPresenter(vm, new LongestRoadPresenter(longestRoadViewModel), () -> {}, game);
+
+    p.prepareFailView("You do not have enough resources.");
+
+    assertEquals(List.of(ActionPart.words("Ann rolled a 6.")), game.getPreviousAction());
   }
 }

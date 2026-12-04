@@ -1,234 +1,180 @@
 package catan.framework.ui.swing;
 
-import catan.interfaceadapter.controller.GenerateBoardController;
 import catan.interfaceadapter.controller.LeaderboardController;
-import catan.interfaceadapter.controller.StartGameController;
-import catan.interfaceadapter.viewmodel.StartMenuViewModel;
+import java.awt.BorderLayout;
 import java.awt.Color;
+import java.awt.Dimension;
 import java.awt.Font;
+import java.awt.FontMetrics;
+import java.awt.Graphics;
+import java.awt.Graphics2D;
 import java.awt.GridBagConstraints;
 import java.awt.GridBagLayout;
 import java.awt.Insets;
+import java.awt.RenderingHints;
 import java.awt.Window;
-import java.beans.PropertyChangeEvent;
-import java.beans.PropertyChangeListener;
-import java.util.ArrayList;
-import java.util.List;
 import java.util.Objects;
-import java.util.concurrent.Executor;
 import java.util.function.Consumer;
 import javax.swing.BorderFactory;
+import javax.swing.Box;
 import javax.swing.JButton;
-import javax.swing.JComboBox;
 import javax.swing.JLabel;
 import javax.swing.JPanel;
-import javax.swing.JTextField;
 import javax.swing.SwingConstants;
 import javax.swing.SwingUtilities;
 
 /**
- * The start menu: number of players, their names, the city, the Start Game button and a Rules
- * button. It reads {@link StartMenuViewModel} and calls {@link StartGameController}. It never
+ * The first screen: the game's title in large gold letters near the top, where the photo behind
+ * the menu is red sky, and three buttons stacked in the middle. Play opens the game setup form,
+ * Rules opens the rules and Leaderboard opens the leaderboard, each in its own window. It never
  * touches the use cases or entities.
  */
-public class StartMenuView extends JPanel implements PropertyChangeListener {
+public class StartMenuView extends JPanel {
 
-  static final int MIN_PLAYERS = 2;
-  static final int MAX_PLAYERS = 4;
-  static final String START_TEXT = "Start Game";
-  static final String STARTING_TEXT = "Starting...";
+  /** The size of each menu button, so the three line up as one column. */
+  static final Dimension BUTTON_SIZE = new Dimension(220, 44);
 
-  private final StartMenuViewModel viewModel;
-  private final StartGameController controller;
-  private final Executor backgroundExecutor;
-  private GenerateBoardController generateBoardController;
+  /** The game's name, shown at the top. */
+  static final String TITLE = "Catan Remix";
+
+  /** The title's colour: a sunny gold that stands out against the red sky. */
+  static final Color TITLE_COLOR = new Color(0xFFE066);
+
+  /** The size of the title's letters. */
+  static final float TITLE_SIZE = 64f;
+
+  /** The photo behind the menu, packaged with the program. */
+  public static final String BACKGROUND_IMAGE =
+      "/images/catan_home_screen_background_by_sergsev_reddit_u-sergsev.png";
+
+  /** Credits the artist of the photo behind the menu. */
+  public static final String BACKGROUND_CREDIT = "Background art by sergsev (u/sergsev on Reddit)";
+
+  private static final int BUTTON_GAP = 12;
+  private static final int TITLE_TOP_GAP = 40;
+
+  private static final Color TITLE_SHADOW_COLOR = new Color(0x5C, 0x0F, 0x14, 170);
+  private static final Color CREDIT_TEXT_COLOR = new Color(0x555555);
+  private static final Color CREDIT_BACKGROUND = new Color(0xF7, 0xF5, 0xF0, 215);
+
+  private final JButton playButton = new JButton("Play");
+  private final JButton rulesButton = new JButton("Rules");
+  private final JButton leaderboardButton = new JButton("Leaderboard");
+  private final JPanel credit = createCredit();
+
+  private Consumer<Window> openSetup;
+  private Consumer<Window> openRules = window -> new RulesDialog(window).open();
   private LeaderboardController leaderboardController;
   private Consumer<Window> openLeaderboard;
-  private Consumer<Window> openRules = window -> new RulesDialog(window).open();
-
-  private final JComboBox<Integer> playerCountBox = new JComboBox<>();
-  private final JLabel[] nameLabels = new JLabel[MAX_PLAYERS];
-  private final JTextField[] nameFields = new JTextField[MAX_PLAYERS];
-
-  private final WeatherSelectionPanel weatherPanel;
-
-  private final JButton startButton = new JButton(START_TEXT);
-  private final JButton leaderboardButton = new JButton("Leaderboard");
-  private final JButton rulesButton = new JButton("Rules");
-  private final JLabel errorLabel = new JLabel(" ", SwingConstants.CENTER);
 
   /**
-   * Constructs the start menu.
+   * Creates the menu.
    *
-   * @param viewModel the start menu view model
-   * @param controller the start game controller
-   * @param backgroundExecutor runs game startup off the Swing thread
+   * @param setupPanel the game setup form that Play opens
    */
-  public StartMenuView(
-      StartMenuViewModel viewModel, StartGameController controller, Executor backgroundExecutor) {
+  public StartMenuView(GameSetupPanel setupPanel) {
+    Objects.requireNonNull(setupPanel, "setupPanel");
+    openSetup = window -> new GameSetupDialog(window, setupPanel).open();
 
-    this.viewModel = Objects.requireNonNull(viewModel, "viewModel");
-    this.controller = Objects.requireNonNull(controller, "controller");
-    this.backgroundExecutor = Objects.requireNonNull(backgroundExecutor, "backgroundExecutor");
+    playButton.setName("play");
+    playButton.addActionListener(event -> openSetup.accept(windowAround()));
 
-    weatherPanel = new WeatherSelectionPanel(viewModel.getCityNames());
-
-    buildComponents();
-    buildLayout();
-
-    viewModel.addPropertyChangeListener(this);
-    showError();
-  }
-
-  /** Initializes the player inputs and start button. */
-  private void buildComponents() {
-    playerCountBox.setName("playerCount");
-
-    for (int n = MIN_PLAYERS; n <= MAX_PLAYERS; n++) {
-      playerCountBox.addItem(n);
-    }
-
-    playerCountBox.addActionListener(event -> updateNameFieldVisibility());
-
-    for (int i = 0; i < MAX_PLAYERS; i++) {
-      nameLabels[i] = new JLabel("Player " + (i + 1) + " name:");
-
-      nameFields[i] = new JTextField(16);
-      nameFields[i].setName("name" + (i + 1));
-    }
-
-    startButton.setName("start");
-    startButton.addActionListener(event -> startGame());
+    rulesButton.setName("rules");
+    rulesButton.addActionListener(event -> openRules.accept(windowAround()));
 
     leaderboardButton.setName("leaderboard");
     leaderboardButton.setVisible(false);
     leaderboardButton.addActionListener(event -> showLeaderboard());
 
-    rulesButton.setName("rules");
-    rulesButton.addActionListener(event -> showRules());
-
-    errorLabel.setName("startMenuError");
-    errorLabel.setForeground(new Color(0xB00020));
+    buildLayout();
   }
 
-  /** Arranges the components in the start menu. */
+  /**
+   * Puts the title near the top, the Play, Rules and Leaderboard buttons in one column in the
+   * middle of the space below it, and the photo credit, once it is shown, in the bottom right
+   * corner. The menu is see-through, so a photo painted behind it shows.
+   */
   private void buildLayout() {
+    setOpaque(false);
     setLayout(new GridBagLayout());
-    setBorder(BorderFactory.createEmptyBorder(24, 32, 24, 32));
+    setBorder(BorderFactory.createEmptyBorder(16, 16, 16, 16));
 
-    JLabel title = new JLabel("Settlers of Catan Remix", SwingConstants.CENTER);
-
-    title.setFont(title.getFont().deriveFont(Font.BOLD, 24f));
+    JLabel title = new TitleLabel(TITLE);
+    title.setName("menuTitle");
+    title.setForeground(TITLE_COLOR);
+    title.setFont(title.getFont().deriveFont(Font.BOLD, TITLE_SIZE));
 
     GridBagConstraints c = new GridBagConstraints();
-
-    c.insets = new Insets(6, 6, 6, 6);
     c.gridx = 0;
     c.gridy = 0;
-    c.gridwidth = 2;
-    c.fill = GridBagConstraints.HORIZONTAL;
-
+    c.weightx = 1;
+    c.insets = new Insets(TITLE_TOP_GAP, 0, 0, 0);
     add(title, c);
 
-    c.gridwidth = 1;
+    // Empty rows above and below the buttons share the spare height, so the column is centred.
     c.gridy++;
+    c.weighty = 1;
+    c.insets = new Insets(0, 0, 0, 0);
+    add(Box.createVerticalStrut(2 * BUTTON_GAP), c);
 
-    add(new JLabel("Number of players:"), c);
-
-    c.gridx = 1;
-    add(playerCountBox, c);
-
-    for (int i = 0; i < MAX_PLAYERS; i++) {
-      c.gridx = 0;
+    c.weighty = 0;
+    c.insets = new Insets(BUTTON_GAP / 2, 0, BUTTON_GAP / 2, 0);
+    for (JButton button : new JButton[] {playButton, rulesButton, leaderboardButton}) {
+      button.setFont(button.getFont().deriveFont(Font.BOLD, 16f));
+      button.setPreferredSize(BUTTON_SIZE);
       c.gridy++;
-      add(nameLabels[i], c);
-
-      c.gridx = 1;
-      add(nameFields[i], c);
+      add(button, c);
     }
 
-    c.gridx = 0;
     c.gridy++;
-
-    add(new JLabel("City (sets the weather):"), c);
-
-    c.gridx = 1;
-    add(weatherPanel, c);
-
-    c.gridx = 0;
-    c.gridy++;
-    c.gridwidth = 2;
-
-    add(errorLabel, c);
+    c.weighty = 1;
+    c.insets = new Insets(0, 0, 0, 0);
+    add(Box.createVerticalStrut(2 * BUTTON_GAP), c);
 
     c.gridy++;
-    add(startButton, c);
+    c.weighty = 0;
+    c.anchor = GridBagConstraints.LAST_LINE_END;
+    add(credit, c);
+  }
 
-    c.gridy++;
-    add(leaderboardButton, c);
+  /** The photo credit: small text on a light rounded chip. It is hidden until it is shown. */
+  private static JPanel createCredit() {
+    final RoundedPanel chip = new RoundedPanel(10, null);
+    chip.setName("backgroundCredit");
+    chip.setLayout(new BorderLayout());
+    chip.setBackground(CREDIT_BACKGROUND);
+    chip.setBorder(BorderFactory.createEmptyBorder(4, 10, 4, 10));
 
-    c.gridy++;
-    add(rulesButton, c);
+    JLabel text = new JLabel(BACKGROUND_CREDIT);
+    text.setName("backgroundCreditText");
+    UiStyle.styleLabel(text, CREDIT_TEXT_COLOR, Font.PLAIN, 12f);
+    chip.add(text, BorderLayout.CENTER);
 
-    updateNameFieldVisibility();
+    chip.setVisible(false);
+    return chip;
+  }
+
+  /** Returns the window the menu is in, or null if it is not in one. */
+  private Window windowAround() {
+    return SwingUtilities.getWindowAncestor(this);
   }
 
   /**
-   * Returns the number of selected players.
+   * Changes how the game setup form is opened. Tests use this so no modal window blocks them.
    *
-   * @return the selected player count
+   * @param openDialog opens the setup form over the given window (null if there is none)
    */
-  private int selectedPlayerCount() {
-    Integer count = (Integer) playerCountBox.getSelectedItem();
-
-    return count == null ? MIN_PLAYERS : count;
+  public void setSetupOpener(Consumer<Window> openDialog) {
+    this.openSetup = Objects.requireNonNull(openDialog, "openDialog");
   }
 
   /**
-   * Returns the names entered for the selected players.
+   * Changes how the rules dialog is opened. Tests use this so no modal window blocks them.
    *
-   * @return the player names in order
+   * @param openDialog opens the rules over the given window (null if there is none)
    */
-  public List<String> getEnteredNames() {
-    List<String> names = new ArrayList<>();
-
-    for (int i = 0; i < selectedPlayerCount(); i++) {
-      names.add(nameFields[i].getText());
-    }
-
-    return names;
-  }
-
-  /**
-   * Returns the city selected in the weather panel.
-   *
-   * @return the selected city, or null if none is selected
-   */
-  public String getSelectedCity() {
-    return weatherPanel.getSelectedCity();
-  }
-
-  /** Shows only the name fields needed for the selected players. */
-  private void updateNameFieldVisibility() {
-    int count = selectedPlayerCount();
-
-    for (int i = 0; i < MAX_PLAYERS; i++) {
-      boolean shown = i < count;
-
-      nameLabels[i].setVisible(shown);
-      nameFields[i].setVisible(shown);
-    }
-
-    revalidate();
-    repaint();
-  }
-
-  /**
-   * Start Game first generates a new board (use case 8), then starts the game on it. Without this
-   * controller the start game use case makes the board itself.
-   */
-  public void setGenerateBoardController(GenerateBoardController generateBoardController) {
-    this.generateBoardController = generateBoardController;
+  void setRulesOpener(Consumer<Window> openDialog) {
+    this.openRules = Objects.requireNonNull(openDialog, "openDialog");
   }
 
   /**
@@ -244,89 +190,47 @@ public class StartMenuView extends JPanel implements PropertyChangeListener {
     leaderboardButton.setVisible(true);
   }
 
+  /** Shows the credit for the photo behind the menu. Call it once the photo is showing. */
+  public void showBackgroundCredit() {
+    credit.setVisible(true);
+  }
+
   private void showLeaderboard() {
     leaderboardController.show();
-    openLeaderboard.accept(SwingUtilities.getWindowAncestor(this));
+    openLeaderboard.accept(windowAround());
   }
 
-  /**
-   * Changes how the rules dialog is opened. Tests use this so no modal window blocks them.
-   *
-   * @param openDialog opens the rules over the given window (null if there is none)
-   */
-  void setRulesOpener(Consumer<Window> openDialog) {
-    this.openRules = Objects.requireNonNull(openDialog, "openDialog");
-  }
+  /** The title's text with a soft dark shadow under it, so it is easy to read on the photo. */
+  private static final class TitleLabel extends JLabel {
+    private static final int SHADOW_OFFSET = 3;
 
-  private void showRules() {
-    openRules.accept(SwingUtilities.getWindowAncestor(this));
-  }
-
-  /** Starts a game using the selected players and city. */
-  private void startGame() {
-    final List<String> names = getEnteredNames();
-    final String city = getSelectedCity();
-
-    if (generateBoardController != null) {
-      generateBoardController.execute();
-    }
-    startButton.setEnabled(false);
-    startButton.setText(STARTING_TEXT);
-
-    backgroundExecutor.execute(
-        () -> {
-          try {
-            controller.startGame(names, city);
-          } finally {
-            SwingUtilities.invokeLater(
-                () -> {
-                  startButton.setEnabled(true);
-                  startButton.setText(START_TEXT);
-                });
-          }
-        });
-  }
-
-  /**
-   * Responds to changes in the start menu view model.
-   *
-   * @param event the property change event
-   */
-  @Override
-  public void propertyChange(PropertyChangeEvent event) {
-    String property = event.getPropertyName();
-
-    SwingThread.run(() -> handle(property));
-  }
-
-  /**
-   * Handles view model updates.
-   *
-   * @param property the property that changed
-   */
-  private void handle(String property) {
-    showError();
-
-    if (StartMenuViewModel.SUMMARY.equals(property) && viewModel.getCityName().isEmpty()) {
-      clearForm();
-    }
-  }
-
-  /** Displays the current error message. */
-  private void showError() {
-    String error = viewModel.getErrorMessage();
-
-    errorLabel.setText(error.isEmpty() ? " " : error);
-  }
-
-  /** Clears the player names and selected city. */
-  private void clearForm() {
-    playerCountBox.setSelectedItem(MIN_PLAYERS);
-
-    for (JTextField field : nameFields) {
-      field.setText("");
+    TitleLabel(String text) {
+      super(text, SwingConstants.CENTER);
+      // Room for the shadow on every side, so the text stays centred.
+      setBorder(
+          BorderFactory.createEmptyBorder(
+              SHADOW_OFFSET, SHADOW_OFFSET, SHADOW_OFFSET, SHADOW_OFFSET));
     }
 
-    weatherPanel.clearSelection();
+    @Override
+    protected void paintComponent(Graphics graphics) {
+      Graphics2D drawing = (Graphics2D) graphics.create();
+      drawing.setRenderingHint(
+          RenderingHints.KEY_TEXT_ANTIALIASING, RenderingHints.VALUE_TEXT_ANTIALIAS_ON);
+      drawing.setFont(getFont());
+
+      FontMetrics metrics = drawing.getFontMetrics();
+      Insets insets = getInsets();
+      int innerWidth = getWidth() - insets.left - insets.right;
+      int innerHeight = getHeight() - insets.top - insets.bottom;
+      int x = insets.left + (innerWidth - metrics.stringWidth(getText())) / 2;
+      int y = insets.top + (innerHeight - metrics.getHeight()) / 2 + metrics.getAscent();
+
+      drawing.setColor(TITLE_SHADOW_COLOR);
+      drawing.drawString(getText(), x + SHADOW_OFFSET / 2, y + SHADOW_OFFSET);
+      drawing.setColor(getForeground());
+      drawing.drawString(getText(), x, y);
+      drawing.dispose();
+    }
   }
 }

@@ -19,7 +19,8 @@ public class GenerateBoardPresenter implements GenerateBoardOutputBoundary {
     BoardState state = viewModel.getState();
     BoardStateMapper.applySnapshot(state, outputData.board());
     state.clearSelection();
-    state.setMessage("A new board has been generated.", false);
+    // No message: the board itself shows that it is new.
+    state.setMessage("", false);
     viewModel.firePropertyChanged();
   }
 
