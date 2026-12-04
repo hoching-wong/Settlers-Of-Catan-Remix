@@ -16,6 +16,7 @@ import catan.usecase.longestroad.LongestRoadOutputData;
 import catan.usecase.port.GameRepository;
 import catan.usecase.recordwin.RecordWinInputBoundary;
 import catan.usecase.recordwin.RecordWinInputData;
+import catan.usecase.restartgame.GameResult;
 import java.util.LinkedHashMap;
 import java.util.Map;
 import java.util.Objects;
@@ -91,8 +92,7 @@ public class BuildInteractor implements BuildInputBoundary {
         resourcesOf(player),
         longestRoadOutputData.holderName(),
         longestRoadOutputData.roadLength(),
-        gameOver,
-        gameOver ? game.getWinner().getName() : null,
+        gameOver ? GameResult.from(game) : null,
         BoardSnapshot.of(game.getBoard(), game.getPlayers())));
   }
 

@@ -30,10 +30,12 @@ class EndTurnInteractorTest {
 
   private static class FakeGameRepository implements GameRepository {
     Game game;
+    int saves;
 
     @Override
     public void save(Game game) {
       this.game = game;
+      saves++;
     }
 
     @Override
@@ -341,5 +343,30 @@ class EndTurnInteractorTest {
     assertThrows(NullPointerException.class, () -> new EndTurnInteractor(null, presenter));
     assertThrows(NullPointerException.class, () -> new EndTurnInteractor(repository, null));
     assertThrows(NullPointerException.class, () -> interactor.endTurn(null));
+  }
+
+  // ---- the repository is told about the change ----
+
+  @Test
+  void endingTheTurnSavesTheGame() {
+    Game game = playingGame(2);
+    game.markRolled();
+    int before = repository.saves;
+
+    endTurn();
+
+    assertEquals(before + 1, repository.saves);
+    assertSame(game, repository.get());
+  }
+
+  @Test
+  void aRefusedEndTurnSavesNothing() {
+    playingGame(2);
+    int before = repository.saves;
+
+    endTurn();
+
+    assertEquals(1, presenter.errors.size());
+    assertEquals(before, repository.saves);
   }
 }

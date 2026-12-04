@@ -13,13 +13,18 @@ import catan.interfaceadapter.viewmodel.BoardState;
 import catan.interfaceadapter.viewmodel.BoardViewModel;
 import catan.interfaceadapter.viewmodel.BuildMenuViewModel;
 import catan.interfaceadapter.viewmodel.EdgeView;
+import catan.interfaceadapter.viewmodel.GameOverViewModel;
 import catan.interfaceadapter.viewmodel.GameViewModel;
 import catan.interfaceadapter.viewmodel.LongestRoadViewModel;
 import catan.interfaceadapter.viewmodel.TileView;
 import catan.interfaceadapter.viewmodel.VertexView;
+import catan.interfaceadapter.viewmodel.ViewManagerModel;
+import catan.interfaceadapter.viewmodel.ViewManagerModel.Screen;
 import catan.usecase.boardstate.BoardSnapshot;
 import catan.usecase.build.BuildOutputData;
 import catan.usecase.generateboard.GenerateBoardOutputData;
+import catan.usecase.restartgame.GameResult;
+import catan.usecase.restartgame.PlayerScore;
 import catan.usecase.selectstructure.SelectStructureOutputData;
 import java.util.List;
 import java.util.Map;
@@ -150,7 +155,7 @@ class BoardPresentersTest {
     assertTrue(menu.isBuilding(), "still placing after a rejected spot");
 
     p.prepareSuccessView(new BuildOutputData(
-        "SETTLEMENT", 1, "Ann", 3, Map.of("ORE", 0), "", 0, false, "", snapshot));
+        "SETTLEMENT", 1, "Ann", 3, Map.of("ORE", 0), "", 0, null, snapshot));
     assertFalse(menu.isBuilding());
     assertEquals("", menu.getMessage());
   }
@@ -168,7 +173,8 @@ class BoardPresentersTest {
     p.prepareSuccessView(new BuildOutputData(
         "SETTLEMENT", 1, "Ann", 10,
         Map.of("ORE", 0), "Ann", 5,
-        true, "Ann", snapshot));
+        new GameResult("Ann", List.of(new PlayerScore("Ann", 10), new PlayerScore("Bob", 2))),
+        snapshot));
 
     assertNull(vm.getState().getSelectedStructure());
     assertFalse(vm.getState().isError());
@@ -180,6 +186,60 @@ class BoardPresentersTest {
   }
 
   @Test
+  void aWinningBuildShowsTheVictoryScreen() {
+    GameOverViewModel gameOver = new GameOverViewModel();
+    ViewManagerModel viewManager = new ViewManagerModel();
+    viewManager.setActiveScreen(Screen.GAME);
+    BuildPresenter p =
+        new BuildPresenter(
+            vm,
+            new LongestRoadPresenter(longestRoadViewModel),
+            () -> {},
+            null,
+            null,
+            new GameOverPresenter(gameOver, viewManager));
+
+    p.prepareSuccessView(
+        new BuildOutputData(
+            "CITY",
+            1,
+            "Ann",
+            10,
+            Map.of("ORE", 0),
+            null,
+            0,
+            new GameResult("Ann", List.of(new PlayerScore("Ann", 10), new PlayerScore("Bob", 2))),
+            snapshot));
+
+    assertEquals(Screen.GAME_OVER, viewManager.getActiveScreen());
+    assertEquals("Ann", gameOver.getWinnerName());
+    assertEquals(2, gameOver.getScores().size());
+    assertTrue(vm.getState().getMessage().contains("Ann wins the game!"));
+  }
+
+  @Test
+  void aBuildThatDoesNotWinStaysOnTheGameScreen() {
+    GameOverViewModel gameOver = new GameOverViewModel();
+    ViewManagerModel viewManager = new ViewManagerModel();
+    viewManager.setActiveScreen(Screen.GAME);
+    BuildPresenter p =
+        new BuildPresenter(
+            vm,
+            new LongestRoadPresenter(longestRoadViewModel),
+            () -> {},
+            null,
+            null,
+            new GameOverPresenter(gameOver, viewManager));
+
+    p.prepareSuccessView(
+        new BuildOutputData(
+            "ROAD", 1, "Ann", 2, Map.of("BRICK", 0), null, 0, null, snapshot));
+
+    assertEquals(Screen.GAME, viewManager.getActiveScreen());
+    assertEquals("", gameOver.getWinnerName());
+  }
+
+  @Test
   void aBuildBecomesThePreviousAction() {
     GameViewModel game = new GameViewModel();
     BuildPresenter p =
@@ -188,7 +248,7 @@ class BoardPresentersTest {
     p.prepareSuccessView(new BuildOutputData(
         "CITY", 1, "Ann", 10,
         Map.of("ORE", 0), "Ann", 5,
-        false, "", snapshot));
+        null, snapshot));
 
     assertEquals(List.of(ActionPart.words("Ann built a city.")), game.getPreviousAction());
   }

@@ -308,6 +308,9 @@ public class AppBuilder {
 
     LongestRoadPresenter longestRoadPresenter = new LongestRoadPresenter(longestRoadViewModel);
 
+    // The build that wins the game shows the victory screen, so this presenter is needed here.
+    gameOverPresenter = new GameOverPresenter(gameOver, viewManager);
+
     final BuildController build =
         new BuildController(
             new BuildInteractor(
@@ -317,7 +320,8 @@ public class AppBuilder {
                     longestRoadPresenter,
                     statusController::execute,
                     game,
-                    buildMenuViewModel),
+                    buildMenuViewModel,
+                    gameOverPresenter),
                 longestRoadInteractor,
                 new RecordWinInteractor(winRecordRepository, new RecordWinPresenter(logger))));
 
@@ -340,8 +344,6 @@ public class AppBuilder {
         new RestartGameController(
             new RestartGameInteractor(
                 gameRepository, new RestartGamePresenter(startMenu, game, gameOver, viewManager)));
-
-    gameOverPresenter = new GameOverPresenter(gameOver, viewManager);
 
     // The first screen is the menu; Play opens the game setup form in its own window.
     GameSetupPanel setupPanel = new GameSetupPanel(startMenu, startGame, backgroundExecutor);

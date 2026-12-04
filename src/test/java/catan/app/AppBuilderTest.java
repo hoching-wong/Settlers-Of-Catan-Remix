@@ -11,12 +11,12 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import catan.entity.Board;
-import catan.entity.City;
 import catan.entity.Edge;
 import catan.entity.Game;
 import catan.entity.GamePhase;
 import catan.entity.Player;
 import catan.entity.ResourceType;
+import catan.entity.Settlement;
 import catan.entity.Tile;
 import catan.entity.Vertex;
 import catan.framework.persistence.InMemoryGameRepository;
@@ -30,7 +30,7 @@ import catan.interfaceadapter.viewmodel.BoardPoint;
 import catan.interfaceadapter.viewmodel.BoardState;
 import catan.interfaceadapter.viewmodel.TileView;
 import catan.usecase.port.FakeWinRecordRepository;
-import catan.usecase.restartgame.GameResult;
+import catan.usecase.port.WinRecord;
 import catan.usecase.weather.WeatherDataAccessInterface;
 import catan.usecase.weather.WeatherUnavailableException;
 import java.awt.Component;
@@ -49,9 +49,9 @@ import org.junit.jupiter.api.Test;
 class AppBuilderTest {
   private final InMemoryGameRepository repository = new InMemoryGameRepository();
   private final WeatherDataAccessInterface sunny = city -> 0;
+  private final FakeWinRecordRepository winRecords = new FakeWinRecordRepository();
   private final AppBuilder builder =
-      new AppBuilder(
-          new Random(5), sunny, repository, new FakeWinRecordRepository(), Runnable::run);
+      new AppBuilder(new Random(5), sunny, repository, winRecords, Runnable::run);
   /** The game setup form, handed over by the Play button instead of opening in a window. */
   private GameSetupPanel setup;
   /** The Build menu, handed over by the Build button instead of opening in a window. */
@@ -439,21 +439,38 @@ class AppBuilderTest {
     assertFalse(repository.get().hasRolled());
   }
 
+  /** Ann gets to 9 points with real settlements, then wins by upgrading one from the build menu. */
+  private void winByUpgradingFromTheBuildMenu(Game game) {
+    click("rollDice");
+    Player ann = game.getCurrentPlayer();
+    Board gameBoard = game.getBoard();
+    for (Vertex v : gameBoard.getVertices()) {
+      if (ann.getVictoryPoints() >= 9) {
+        break;
+      }
+      if (gameBoard.isValidSettlementLocation(v, ann, true)) {
+        gameBoard.placeBuilding(v, new Settlement(ann, v));
+      }
+    }
+    assertEquals(9, ann.getVictoryPoints());
+    ann.getResources().addResource(ResourceType.GRAIN, 2);
+    ann.getResources().addResource(ResourceType.ORE, 3);
+
+    build("City");
+    clickVertex(board().getHighlightedVertexIds().iterator().next());
+  }
+
   @Test
-  void thePlayThroughFromMenuToVictoryAndBackToTheMenu() {
+  void aBuildThatWinsShowsTheVictoryScreenAndTheMenuIsReachableAgain() {
     startNewGame("London", "Ann", "Bob");
     Game game = repository.get();
     finishSetup(game);
 
-    Player winner = game.getCurrentPlayer();
-    for (int i = 0; i < 4; i++) {
-      winner.addBuilding(new City(winner, new Vertex(4000 + i)));
-    }
-    assertTrue(game.checkVictory());
-    builder.getGameOverPresenter().presentGameOver(GameResult.from(game));
-    flush();
+    winByUpgradingFromTheBuildMenu(game);
 
+    assertEquals(GamePhase.GAME_OVER, game.getPhase());
     assertTrue(isVisibleChain(find(app, "backToMenu", JButton.class)));
+    assertFalse(isVisibleChain(find(app, "play", JButton.class)));
     assertEquals("Winner: Ann", label("winner"));
     assertEquals("Ann: 10 points  (winner)", label("score0"));
     assertEquals("Bob: 2 points", label("score1"));
@@ -466,6 +483,73 @@ class AppBuilderTest {
     startNewGame("Tokyo", "Cat", "Dan", "Eve");
     assertEquals("Current turn: Cat", label("turn"));
     assertEquals(3, repository.get().getPlayers().size());
+  }
+
+  /** What the game screen shows, so a second game can be compared with a fresh first game. */
+  private java.util.List<String> gameScreenTexts() {
+    return java.util.List.of(
+        label("turn"),
+        label("instruction"),
+        label("message"),
+        label("gameError"),
+        label("longest-road-holder"),
+        label("longest-road-length"),
+        label("longest-road-bonus"));
+  }
+
+  @Test
+  void aSecondGameAfterAVictoryStartsCleanAndCanBeWonAgain() {
+    startNewGame("London", "Ann", "Bob");
+    Game first = repository.get();
+    java.util.List<String> freshScreen = gameScreenTexts();
+    finishSetup(first);
+    winByUpgradingFromTheBuildMenu(first);
+    click("backToMenu");
+
+    startNewGame("London", "Ann", "Bob");
+    Game second = repository.get();
+
+    assertNotSame(first, second);
+    assertEquals(GamePhase.SETUP, second.getPhase());
+    assertEquals(freshScreen, gameScreenTexts());
+    assertTrue(isVisibleChain(find(app, "turn", JLabel.class)));
+    assertTrue(board().getVertices().stream().allMatch(v -> "NONE".equals(v.building())));
+    assertTrue(board().getEdges().stream().allMatch(e -> e.ownerIndex() < 0));
+    assertNull(board().getSelectedStructure());
+    assertEquals(second.getBoard().getTiles().size(), board().getTiles().size());
+    for (Tile tile : second.getBoard().getTiles()) {
+      assertEquals(tile.getNumberToken(), board().getTiles().get(tile.getId()).numberToken());
+    }
+    assertEquals(0, resourcesShownOnTheStatusCard("Ann"));
+    assertEquals(0, resourcesShownOnTheStatusCard("Bob"));
+
+    finishSetup(second);
+    winByUpgradingFromTheBuildMenu(second);
+    assertEquals(GamePhase.GAME_OVER, second.getPhase());
+    assertTrue(isVisibleChain(find(app, "backToMenu", JButton.class)));
+    assertEquals("Winner: Ann", label("winner"));
+    assertEquals(
+        java.util.List.of(new WinRecord("Ann", 2)),
+        winRecords.stored,
+        "each win is recorded once, so two wins by Ann make 2");
+  }
+
+  @Test
+  void aBuildThatDoesNotWinStaysOnTheGameScreen() {
+    startNewGame("London", "Ann", "Bob");
+    Game game = repository.get();
+    finishSetup(game);
+    click("rollDice");
+    Player ann = game.getCurrentPlayer();
+    ann.getResources().addResource(ResourceType.LUMBER, 1);
+    ann.getResources().addResource(ResourceType.BRICK, 1);
+
+    build("Road");
+    clickEdge(board().getHighlightedEdgeIds().iterator().next());
+
+    assertEquals(GamePhase.PLAYING, game.getPhase());
+    assertTrue(isVisibleChain(find(app, "endTurn", JButton.class)));
+    assertFalse(isVisibleChain(find(app, "backToMenu", JButton.class)));
   }
 
   // ---- the board ----

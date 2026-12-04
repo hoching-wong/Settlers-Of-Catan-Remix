@@ -263,6 +263,28 @@ class BuildInteractorTest {
         "a build after the game is over must not record again");
   }
 
+  @Test
+  void winningBuildReportsTheFinalScoresOfEveryPlayer() {
+    Game game = gameOneUpgradeFromWinning();
+
+    interactor.execute(winningUpgrade(game));
+
+    var result = presenter.success.result();
+    assertEquals("Ann", result.winnerName());
+    assertEquals(game.getPlayers().size(), result.scores().size());
+    assertEquals(10, result.scores().get(0).points());
+  }
+
+  @Test
+  void buildThatDoesNotWinHasNoResult() {
+    Game game = readyGame();
+
+    interactor.execute(
+        new BuildInputData(StructureType.ROAD, firstValid(game, StructureType.ROAD)));
+
+    assertNull(presenter.success.result());
+  }
+
   // ---- recording the win (UC9) ----
 
   @Test

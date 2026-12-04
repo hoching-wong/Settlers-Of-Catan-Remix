@@ -38,10 +38,12 @@ class PlaceInitialInteractorTest {
 
   private static class FakeGameRepository implements GameRepository {
     Game game;
+    int saves;
 
     @Override
     public void save(Game game) {
       this.game = game;
+      saves++;
     }
 
     @Override
@@ -604,5 +606,30 @@ class PlaceInitialInteractorTest {
     assertThrows(NullPointerException.class, () -> new PlaceInitialInteractor(null, presenter));
     assertThrows(NullPointerException.class, () -> new PlaceInitialInteractor(repository, null));
     assertThrows(NullPointerException.class, () -> interactor.placeInitial(null));
+  }
+
+  // ---- the repository is told about the change ----
+
+  @Test
+  void everyPlacementSavesTheGame() {
+    Game game = newGame(2);
+    int before = repository.saves;
+
+    place(findSpot(game, v -> true).getId());
+    assertEquals(before + 1, repository.saves, "after the settlement");
+
+    place(game.getLastPlacedSettlement().getAdjacentEdges().get(0).getId());
+    assertEquals(before + 2, repository.saves, "after the road");
+  }
+
+  @Test
+  void aRefusedPlacementSavesNothing() {
+    newGame(2);
+    int before = repository.saves;
+
+    place(-5);
+
+    assertEquals(1, presenter.errors.size());
+    assertEquals(before, repository.saves);
   }
 }
