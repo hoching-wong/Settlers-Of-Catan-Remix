@@ -250,6 +250,9 @@ Alternate path:
 6. The name field does not accept more than 20 characters, spaces included. If a longer name still reaches the system, it prompts the player to enter a name of at most 20 characters.
 6. If the system prompts for a valid name, the Game Setup window stays open so the names can be fixed.
 11. If a player attempts to perform an action during another player's turn, the system prevents the action.
+12. If the current player clicks **End Turn** while they can still afford a road, settlement or city and have a valid place for it, the system asks "You can still build. End your turn anyway?" before ending the turn.
+    - 12a. If the player chooses **Yes**, the turn ends and the system switches control to the next player.
+    - 12b. If the player chooses **No** or closes the question, nothing changes and the player continues their turn.
 
 Post-conditions:
 - A game with 2–4 players is successfully initialized
