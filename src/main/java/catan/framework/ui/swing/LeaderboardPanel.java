@@ -38,6 +38,9 @@ public class LeaderboardPanel extends JPanel implements PropertyChangeListener {
   /** The fixed width of the Rank and Wins columns, which only hold small numbers. */
   static final int NUMBER_COLUMN_WIDTH = 60;
 
+  /** The gap that the layout leaves between the title and the table. */
+  private static final int TITLE_GAP = 8;
+
   private static final int RANK_COLUMN = 0;
   private static final int NAME_COLUMN = 1;
   private static final int WINS_COLUMN = 2;
@@ -56,6 +59,7 @@ public class LeaderboardPanel extends JPanel implements PropertyChangeListener {
   private final JTable table = new JTable(tableModel);
   private final JScrollPane tableScroll = new JScrollPane(table);
   private final JLabel messageLabel = new JLabel(" ", SwingConstants.CENTER);
+  private final JLabel title = new JLabel(TITLE, SwingConstants.CENTER);
 
   /**
    * Creates the panel and starts following the view model.
@@ -65,10 +69,9 @@ public class LeaderboardPanel extends JPanel implements PropertyChangeListener {
   public LeaderboardPanel(LeaderboardViewModel viewModel) {
     this.viewModel = Objects.requireNonNull(viewModel, "viewModel");
 
-    setLayout(new BorderLayout(0, 8));
+    setLayout(new BorderLayout(0, TITLE_GAP));
     setBorder(BorderFactory.createEmptyBorder(16, 16, 16, 16));
 
-    JLabel title = new JLabel(TITLE, SwingConstants.CENTER);
     title.setFont(title.getFont().deriveFont(Font.BOLD, 18f));
     add(title, BorderLayout.NORTH);
 
@@ -143,9 +146,34 @@ public class LeaderboardPanel extends JPanel implements PropertyChangeListener {
             + scrollBorder.left
             + scrollBorder.right
             + 2 * NUMBER_COLUMN_WIDTH
-            + nameWidth;
+            + nameWidth
+            + (needsScrollBar() ? scrollBarWidth() : 0);
 
     setPreferredSize(new Dimension(Math.max(DEFAULT_WIDTH, width), DEFAULT_HEIGHT));
+  }
+
+  /**
+   * Whether the rows are taller than the table area of a panel of the default height, so the
+   * vertical scroll bar appears and takes some of the width.
+   */
+  private boolean needsScrollBar() {
+    final Insets border = getInsets();
+    final Insets scrollBorder = tableScroll.getInsets();
+    final int available =
+        DEFAULT_HEIGHT
+            - border.top
+            - border.bottom
+            - title.getPreferredSize().height
+            - TITLE_GAP
+            - table.getTableHeader().getPreferredSize().height
+            - scrollBorder.top
+            - scrollBorder.bottom;
+
+    return (long) tableModel.getRowCount() * table.getRowHeight() > available;
+  }
+
+  private int scrollBarWidth() {
+    return tableScroll.getVerticalScrollBar().getPreferredSize().width;
   }
 
   /**

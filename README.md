@@ -421,12 +421,11 @@ Main path (viewing the leaderboard):
 1. The player clicks **Leaderboard** on the start menu
 2. The system reads the win records from the storage file without changing it
 3. The system sorts the players by total wins, highest first, with ties ordered by name (ignoring letter case), and ranks them so that players with the same number of wins share a rank (for example 1, 2, 2, 4)
-4. The system opens a dialog listing the rank, name and total wins of the top five rows
+4. The system opens a dialog listing the rank, name and total wins of every player, scrolling when the list is longer than the dialog
 
 Alternate path (viewing the leaderboard):
 2. If nothing has been recorded yet, the dialog shows "No records yet."
 2. If the file cannot be read or is corrupted, the dialog shows a short error message instead of the list, the details are logged, and the file is left untouched
-4. If a tie continues past the fifth row, the rows after the fifth are not shown
 
 Post conditions:
 - The winning player's name and updated total win count are permanently saved to a file on the system

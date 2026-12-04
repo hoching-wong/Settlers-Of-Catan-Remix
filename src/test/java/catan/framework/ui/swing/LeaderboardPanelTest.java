@@ -13,6 +13,7 @@ import java.awt.Container;
 import java.awt.Dimension;
 import java.util.List;
 import javax.swing.JLabel;
+import javax.swing.JScrollPane;
 import javax.swing.JTable;
 import javax.swing.SwingUtilities;
 import javax.swing.table.TableColumnModel;
@@ -160,6 +161,44 @@ class LeaderboardPanelTest {
     JTable table = table();
     int nameWidth = table.getFontMetrics(table.getFont()).stringWidth(name);
     assertTrue(panel.getPreferredSize().width >= LeaderboardPanel.DEFAULT_WIDTH);
+    assertTrue(table.getColumnModel().getColumn(1).getWidth() > nameWidth);
+  }
+
+  @Test
+  void manyRowsAreAllInTheTableAndTheTableScrolls() {
+    java.util.List<LeaderboardRow> rows = new java.util.ArrayList<>();
+    for (int i = 1; i <= 40; i++) {
+      rows.add(new LeaderboardRow(i, "Player" + i, 41 - i));
+    }
+    viewModel.showRows(rows);
+    flush();
+
+    JScrollPane scroll =
+        (JScrollPane) SwingUtilities.getAncestorOfClass(JScrollPane.class, table());
+    panel.setSize(panel.getPreferredSize());
+    layOut(panel);
+
+    assertEquals(40, table().getRowCount());
+    assertEquals("Player40", table().getValueAt(39, 1));
+    assertTrue(scroll.getVerticalScrollBar().isVisible(), "the rest can be scrolled to");
+  }
+
+  @Test
+  void theScrollBarDoesNotCutOffTheLongestName() {
+    String name = "WWWWWWWWWWWWWWWWWWWW";
+    java.util.List<LeaderboardRow> rows = new java.util.ArrayList<>();
+    rows.add(new LeaderboardRow(1, name, 40));
+    for (int i = 2; i <= 40; i++) {
+      rows.add(new LeaderboardRow(i, "P" + i, 41 - i));
+    }
+    viewModel.showRows(rows);
+    flush();
+
+    panel.setSize(panel.getPreferredSize());
+    layOut(panel);
+
+    JTable table = table();
+    int nameWidth = table.getFontMetrics(table.getFont()).stringWidth(name);
     assertTrue(table.getColumnModel().getColumn(1).getWidth() > nameWidth);
   }
 
