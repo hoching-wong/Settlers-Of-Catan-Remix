@@ -7,6 +7,7 @@ import catan.entity.Game;
 import catan.entity.GamePhase;
 import catan.entity.Player;
 import catan.entity.WeatherData;
+import catan.usecase.placeinitial.InitialPlacements;
 import catan.usecase.port.BoardRepository;
 import catan.usecase.port.GameRepository;
 import catan.usecase.weather.WeatherInputBoundary;
@@ -125,7 +126,8 @@ public class StartGameInteractor implements StartGameInputBoundary {
             weatherOutputData.isWeatherAvailable(),
             weather.getCondition(),
             weather.getBonusResource(),
-            weather.getMultiplier()));
+            weather.getMultiplier(),
+            InitialPlacements.validLocations(game)));
   }
 
   /**

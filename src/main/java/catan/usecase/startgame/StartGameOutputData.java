@@ -14,6 +14,7 @@ import java.util.List;
  *     uncategorised)
  * @param bonusResource the resource that is doubled, or null if there is no bonus
  * @param multiplier how much the bonus resource is multiplied by; 1 if there is no bonus
+ * @param validLocations the vertex ids where the first settlement can go
  */
 public record StartGameOutputData(
     List<String> playerNames,
@@ -21,7 +22,8 @@ public record StartGameOutputData(
     boolean weatherAvailable,
     WeatherType condition,
     ResourceType bonusResource,
-    int multiplier) {
+    int multiplier,
+    List<Integer> validLocations) {
 
   /** Returns whether the weather gives a bonus resource. */
   public boolean hasBonus() {

@@ -911,7 +911,7 @@ The program opens on the main menu, with **Play**, **Rules** and **Leaderboard**
 4. Select a city from the predefined list (Toronto, London, Tokyo, New York, Paris, or Sydney)
 5. Click **Start Game** at the bottom of the window
 6. The system retrieves the weather information, determines the corresponding resource production bonus, and generates a new game board
-7. Players take turns placing their initial settlements and roads: click a corner of the board to place a settlement, then click an edge next to it to place a road
+7. Players take turns placing their initial settlements and roads: click a corner of the board to place a settlement, then click an edge next to it to place a road. The places where the next piece can go are highlighted
 8. Once all players have placed two settlements and two roads, regular gameplay begins
 
 ### Playing the Game

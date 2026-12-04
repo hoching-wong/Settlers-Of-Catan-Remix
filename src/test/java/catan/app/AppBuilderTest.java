@@ -36,6 +36,8 @@ import java.awt.Component;
 import java.awt.Container;
 import java.awt.event.MouseEvent;
 import java.util.Random;
+import java.util.Set;
+import java.util.stream.Collectors;
 import javax.swing.AbstractButton;
 import javax.swing.JButton;
 import javax.swing.JComboBox;
@@ -236,6 +238,29 @@ class AppBuilderTest {
                   .getId());
     }
     flush();
+  }
+
+  @Test
+  void theStartingPlacementsHighlightWhereEachPieceCanGo() {
+    startNewGame("Toronto", "Ann", "Bob");
+    final Game game = repository.get();
+    assertEquals(board().getVertices().size(), board().getHighlightedVertexIds().size());
+
+    final Vertex spot = firstValidSpot(game);
+    clickVertex(spot.getId());
+    assertEquals(Set.of(), board().getHighlightedVertexIds());
+    assertEquals(
+        spot.getAdjacentEdges().stream().map(Edge::getId).collect(Collectors.toSet()),
+        board().getHighlightedEdgeIds());
+
+    clickEdge(board().getHighlightedEdgeIds().iterator().next());
+    assertEquals(Set.of(), board().getHighlightedEdgeIds());
+    assertFalse(board().getHighlightedVertexIds().contains(spot.getId()));
+    assertFalse(board().getHighlightedVertexIds().isEmpty());
+
+    finishSetup(game);
+    assertEquals(Set.of(), board().getHighlightedVertexIds());
+    assertEquals(Set.of(), board().getHighlightedEdgeIds());
   }
 
   // ---- the application ----
