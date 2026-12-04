@@ -11,21 +11,26 @@ import java.awt.Dimension;
 import java.awt.FlowLayout;
 import java.awt.Font;
 import java.awt.Window;
+import java.awt.event.ActionEvent;
+import java.awt.event.KeyEvent;
 import java.beans.PropertyChangeEvent;
 import java.beans.PropertyChangeListener;
 import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.List;
+import java.util.Locale;
 import java.util.Objects;
 import java.util.Set;
 import java.util.function.BooleanSupplier;
 import java.util.function.Consumer;
+import javax.swing.AbstractAction;
 import javax.swing.BorderFactory;
 import javax.swing.BoxLayout;
 import javax.swing.JButton;
 import javax.swing.JComponent;
 import javax.swing.JLabel;
 import javax.swing.JPanel;
+import javax.swing.KeyStroke;
 import javax.swing.OverlayLayout;
 import javax.swing.SwingConstants;
 import javax.swing.SwingUtilities;
@@ -33,7 +38,8 @@ import javax.swing.SwingUtilities;
 /**
  * The game screen: whose turn it is, what they can do next and what just happened at the top, the
  * board in the middle with the game action buttons and the latest message right under it, and the
- * game overview on the right. The board goes in through {@link #setBoardComponent(JComponent)}.
+ * game overview on the right. The board goes in through {@link #setBoardComponent(JComponent)}. The
+ * R, B, S and E keys press the action buttons.
  */
 public class GameView extends JPanel implements PropertyChangeListener {
   private static final float TURN_SIZE = 22f;
@@ -139,6 +145,11 @@ public class GameView extends JPanel implements PropertyChangeListener {
           }
         });
 
+    addShortcut(rollDiceButton, KeyEvent.VK_R, "Roll the dice");
+    addShortcut(buildButton, KeyEvent.VK_B, "Open or close the Build menu");
+    addShortcut(shopButton, KeyEvent.VK_S, "Exchange resources");
+    addShortcut(endTurnButton, KeyEvent.VK_E, "Pass the turn to the next player");
+
     add(buildHeader(), BorderLayout.NORTH);
 
     JLabel placeholder = new JLabel("The board will appear here", SwingConstants.CENTER);
@@ -174,6 +185,33 @@ public class GameView extends JPanel implements PropertyChangeListener {
     boardColumn.add(boardSlot, BorderLayout.CENTER);
     boardColumn.add(footer, BorderLayout.SOUTH);
     add(boardColumn, BorderLayout.CENTER);
+  }
+
+  /**
+   * Lets a key press a button while the game screen is showing. The letter is underlined on the
+   * button and the tooltip names the key.
+   *
+   * @param button the button to press
+   * @param keyCode a letter in the button's text, such as {@link KeyEvent#VK_R}
+   * @param description what the button does, for the tooltip
+   */
+  private void addShortcut(JButton button, int keyCode, String description) {
+    char letter = (char) keyCode;
+    button.setDisplayedMnemonicIndex(button.getText().toUpperCase(Locale.ROOT).indexOf(letter));
+    button.setToolTipText(description + " (" + letter + ")");
+
+    // When the key comes up, so holding it down does not press the button again and again.
+    getInputMap(WHEN_IN_FOCUSED_WINDOW)
+        .put(KeyStroke.getKeyStroke(keyCode, 0, true), button.getName());
+    getActionMap()
+        .put(
+            button.getName(),
+            new AbstractAction() {
+              @Override
+              public void actionPerformed(ActionEvent event) {
+                button.doClick();
+              }
+            });
   }
 
   /**

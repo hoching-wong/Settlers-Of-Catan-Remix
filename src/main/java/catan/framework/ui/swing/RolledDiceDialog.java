@@ -33,6 +33,8 @@ public class RolledDiceDialog extends JDialog {
     add(panel, BorderLayout.CENTER);
     setDefaultCloseOperation(DISPOSE_ON_CLOSE);
     setResizable(false);
+    // There is nothing to type or press in it, so the game window keeps the keyboard shortcuts.
+    setAutoRequestFocus(false);
   }
 
   /**

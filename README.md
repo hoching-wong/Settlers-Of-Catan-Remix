@@ -925,6 +925,19 @@ The program opens on the main menu, with **Play**, **Rules** and **Leaderboard**
 7. Click **End Turn** to pass the turn to the next player. The Rolled Dice menu is cleared for the next player's roll
 8. The first player to reach 10 victory points wins the game
 
+### Keyboard Shortcuts
+
+On the game screen, these keys press the buttons under the board. The letter is underlined on each button.
+
+| Key | Button |
+|---|---|
+| **R** | Roll Dice |
+| **B** | Build (opens or closes the Build menu) |
+| **S** | Shop |
+| **E** | End Turn |
+
+The shortcuts work while the game window is selected. If another window such as the Build menu is selected, click the game window first. Pieces are still placed on the board with the mouse.
+
 ### Using the Resource Shop
 
 1. Roll the dice during your turn
