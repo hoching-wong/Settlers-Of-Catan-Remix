@@ -77,7 +77,7 @@ class LeaderboardInteractorTest {
   }
 
   @Test
-  void showsOnlyTheTopFiveRowsWithOverallRanks() {
+  void showsEveryRecordWithOverallRanks() {
     List<Row> rows =
         show(
             winRecord("A", 7),
@@ -88,13 +88,13 @@ class LeaderboardInteractorTest {
             winRecord("F", 2),
             winRecord("G", 1));
 
-    assertEquals(5, rows.size());
-    assertEquals(List.of(1, 2, 3, 4, 5), rows.stream().map(Row::rank).toList());
-    assertEquals("E", rows.get(4).name());
+    assertEquals(7, rows.size());
+    assertEquals(List.of(1, 2, 3, 4, 5, 6, 7), rows.stream().map(Row::rank).toList());
+    assertEquals("G", rows.get(6).name());
   }
 
   @Test
-  void tieAcrossTheFifthRowIsCutOff() {
+  void tiesPastTheFifthRowAreAllShown() {
     List<Row> rows =
         show(
             winRecord("A", 5),
@@ -104,12 +104,13 @@ class LeaderboardInteractorTest {
             winRecord("E", 1),
             winRecord("F", 1));
 
-    assertEquals(List.of("A", "B", "C", "D", "E"), rows.stream().map(Row::name).toList());
-    assertEquals(5, rows.get(4).rank());
+    assertEquals(
+        List.of("A", "B", "C", "D", "E", "F"), rows.stream().map(Row::name).toList());
+    assertEquals(List.of(1, 2, 3, 4, 5, 5), rows.stream().map(Row::rank).toList());
   }
 
   @Test
-  void showsEveryRecordWhenThereAreFewerThanFive() {
+  void showsEveryRecordWhenThereAreFewRecords() {
     assertEquals(3, show(winRecord("A", 1), winRecord("B", 2), winRecord("C", 3)).size());
   }
 

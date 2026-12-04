@@ -12,7 +12,6 @@ import java.util.Objects;
 /** Ranks the stored win records. Only reads: it never changes or sets aside the stored data. */
 public class LeaderboardInteractor implements LeaderboardInputBoundary {
 
-  static final int MAX_ROWS = 5;
   private static final String USER_MESSAGE = "The win records could not be loaded.";
 
   private final WinRecordRepository repository;
@@ -44,7 +43,7 @@ public class LeaderboardInteractor implements LeaderboardInputBoundary {
 
     List<Row> rows = new ArrayList<>();
     int rank = 1;
-    for (int i = 0; i < records.size() && rows.size() < MAX_ROWS; i++) {
+    for (int i = 0; i < records.size(); i++) {
       WinRecord record = records.get(i);
       if (i > 0 && record.wins() != records.get(i - 1).wins()) {
         rank = i + 1;
