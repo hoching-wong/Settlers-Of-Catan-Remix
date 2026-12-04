@@ -23,26 +23,37 @@ import java.awt.geom.Point2D;
 import java.util.ArrayList;
 import java.util.List;
 import javax.swing.JPanel;
+import javax.swing.SwingUtilities;
 
 /**
  * Draws the board from the {@link BoardViewModel} and turns mouse clicks into "vertex 12 was
- * clicked" or "edge 40 was clicked". It holds no game logic: what a click means is up to the
+ * clicked" or "edge 40 was clicked". Every piece shows its owner's number as well as their colour.
+ * It holds no game logic: what a click means is up to the
  * {@link BoardClickListener}s.
  */
 public class BoardPanel extends JPanel {
+  /** A city is 4.4 of these wide, in board units. */
+  private static final double CITY_UNIT = 0.13;
+
   /**
    * Half the width and height of the board in board units, plus a margin just big enough for a
    * highlighted corner on the outside of the board.
    */
   private static final double HALF_WIDTH = Math.sqrt(3) * 2.5 + 0.4;
   private static final double HALF_HEIGHT = 4.0 + 0.4;
-  /** How close (in board units) the mouse must be to pick a corner or an edge. */
-  private static final double PICK_RADIUS = 0.32;
+  /**
+   * How close (in board units) the mouse must be to a corner, or to the middle of an edge, to
+   * pick it. Edges are 1 long, so this is nearly half way to the next corner, with a small gap in
+   * between so a click there does not place a piece by accident.
+   */
+  private static final double PICK_RADIUS = 0.45;
 
   private final BoardViewModel viewModel;
   private final List<BoardClickListener> listeners = new ArrayList<>();
   private int hoverVertex = -1;
   private int hoverEdge = -1;
+  private int pressedVertex = -1;
+  private int pressedEdge = -1;
 
   /**
    * Creates the panel and redraws it whenever the view model changes. It is see-through, so only
@@ -67,9 +78,26 @@ public class BoardPanel extends JPanel {
         repaint();
       }
 
+      // Not mouseClicked: Java skips that if the mouse moves at all while the button is down.
       @Override
-      public void mouseClicked(MouseEvent e) {
-        handleClick(e.getX(), e.getY());
+      public void mousePressed(MouseEvent e) {
+        if (SwingUtilities.isLeftMouseButton(e)) {
+          BoardPoint p = toBoard(e.getX(), e.getY());
+          pressedVertex = vertexAt(p);
+          pressedEdge = edgeAt(p);
+        }
+      }
+
+      @Override
+      public void mouseDragged(MouseEvent e) {
+        updateHover(e.getX(), e.getY());
+      }
+
+      @Override
+      public void mouseReleased(MouseEvent e) {
+        if (SwingUtilities.isLeftMouseButton(e)) {
+          handleRelease(toBoard(e.getX(), e.getY()));
+        }
       }
     };
     addMouseListener(mouse);
@@ -99,16 +127,15 @@ public class BoardPanel extends JPanel {
 
   // ---- picking ----
 
-  /** The vertex under the mouse, or -1. Only corners are considered while placing on corners. */
+  /** The corner the mouse is close enough to, or -1 if a corner is not what goes down next. */
   private int vertexAt(BoardPoint p) {
-    String kind = viewModel.getState().getTargetKind();
-    if (BoardState.EDGE.equals(kind)) {
+    if (!BoardState.VERTEX.equals(expectedKind())) {
       return -1;
     }
     int best = -1;
     double bestDist = PICK_RADIUS;
     for (VertexView v : viewModel.getState().getVertices()) {
-      double d = Math.hypot(v.position().x() - p.x(), v.position().y() - p.y());
+      double d = distance(v.position(), p);
       if (d < bestDist) {
         bestDist = d;
         best = v.id();
@@ -117,24 +144,31 @@ public class BoardPanel extends JPanel {
     return best;
   }
 
-  /** The edge under the mouse, or -1. */
+  /** The edge whose middle the mouse is close enough to, or -1 if a road does not go down next. */
   private int edgeAt(BoardPoint p) {
-    String kind = viewModel.getState().getTargetKind();
-    if (BoardState.VERTEX.equals(kind)) {
+    if (!BoardState.EDGE.equals(expectedKind())) {
       return -1;
     }
     int best = -1;
     double bestDist = PICK_RADIUS;
     for (EdgeView e : viewModel.getState().getEdges()) {
-      double d = Line2D.ptSegDist(e.from().x(), e.from().y(), e.to().x(), e.to().y(), p.x(), p.y());
-      // stay away from the ends so a click near a corner picks the corner
-      double toMid = Math.hypot(e.midpoint().x() - p.x(), e.midpoint().y() - p.y());
-      if (d < bestDist && toMid < 0.4) {
+      double d = distance(e.midpoint(), p);
+      if (d < bestDist) {
         bestDist = d;
         best = e.id();
       }
     }
     return best;
+  }
+
+  /** What a click places now, while building or during initial placement, or null for nothing. */
+  private String expectedKind() {
+    BoardState state = viewModel.getState();
+    return state.getTargetKind() != null ? state.getTargetKind() : state.getSetupTarget();
+  }
+
+  private static double distance(BoardPoint a, BoardPoint b) {
+    return Math.hypot(a.x() - b.x(), a.y() - b.y());
   }
 
   private void updateHover(int x, int y) {
@@ -148,19 +182,19 @@ public class BoardPanel extends JPanel {
     }
   }
 
-  private void handleClick(int x, int y) {
-    BoardPoint p = toBoard(x, y);
-    int v = vertexAt(p);
-    if (v >= 0) {
+  /** Counts as a click if the button comes up on the same place it went down on. */
+  private void handleRelease(BoardPoint p) {
+    int vertex = pressedVertex;
+    int edge = pressedEdge;
+    pressedVertex = -1;
+    pressedEdge = -1;
+    if (vertex >= 0 && vertex == vertexAt(p)) {
       for (BoardClickListener l : listeners) {
-        l.vertexClicked(v);
+        l.vertexClicked(vertex);
       }
-      return;
-    }
-    int e = edgeAt(p);
-    if (e >= 0) {
+    } else if (edge >= 0 && edge == edgeAt(p)) {
       for (BoardClickListener l : listeners) {
-        l.edgeClicked(e);
+        l.edgeClicked(edge);
       }
     }
   }
@@ -289,6 +323,8 @@ public class BoardPanel extends JPanel {
     g.setStroke(new BasicStroke((float) (s * 0.13), BasicStroke.CAP_ROUND, BasicStroke.JOIN_ROUND));
     g.setColor(BoardColors.player(edge.ownerIndex()));
     g.draw(new Line2D.Double(a, b));
+    PlayerBadge.paintCircle(
+        g, edge.ownerIndex(), (a.x + b.x) / 2, (a.y + b.y) / 2, s * 0.14);
   }
 
   /** Pulls an edge's end in a little so roads don't cover the corner pieces. */
@@ -338,12 +374,15 @@ public class BoardPanel extends JPanel {
     g.setStroke(new BasicStroke((float) Math.max(1.2, s * 0.035), BasicStroke.CAP_ROUND,
         BasicStroke.JOIN_ROUND));
     g.draw(shape);
+    // A city has the most room in its tower, which is on the left.
+    double numberX = city ? p.x - 1.1 * CITY_UNIT * s : p.x;
+    PlayerBadge.paintNumber(g, vertex.ownerIndex(), numberX, p.y + s * 0.02, s * 0.24);
   }
 
   /** A little house. */
   private static Path2D settlementShape(Point2D.Double p, double s) {
-    double w = s * 0.17;
-    double h = s * 0.13;
+    double w = s * 0.2;
+    double h = s * 0.155;
     Path2D house = new Path2D.Double();
     house.moveTo(p.x - w, p.y + h);
     house.lineTo(p.x - w, p.y - h * 0.3);
@@ -356,7 +395,7 @@ public class BoardPanel extends JPanel {
 
   /** A house with a tall tower on the left. */
   private static Path2D cityShape(Point2D.Double p, double s) {
-    double u = s * 0.11;
+    double u = s * CITY_UNIT;
     Path2D city = new Path2D.Double();
     city.moveTo(p.x - 2.2 * u, p.y + 1.4 * u);
     city.lineTo(p.x - 2.2 * u, p.y - 1.4 * u);

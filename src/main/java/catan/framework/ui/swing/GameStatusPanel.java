@@ -12,7 +12,6 @@ import java.awt.Graphics2D;
 import java.awt.GridLayout;
 import java.awt.Insets;
 import java.awt.Rectangle;
-import java.awt.RenderingHints;
 import java.awt.geom.Path2D;
 import java.beans.PropertyChangeEvent;
 import java.beans.PropertyChangeListener;
@@ -493,7 +492,7 @@ public class GameStatusPanel extends JPanel implements PropertyChangeListener {
 
     UiStyle.styleLabel(nameLabel, TEXT_COLOR, Font.BOLD, 16f);
 
-    nameLabel.setIcon(new DotIcon(UiStyle.playerColor(playerIndex)));
+    nameLabel.setIcon(new PlayerBadge(playerIndex));
     nameLabel.setIconTextGap(7);
     nameLabel.setToolTipText(player.playerName());
 
@@ -585,39 +584,6 @@ public class GameStatusPanel extends JPanel implements PropertyChangeListener {
     @Override
     public boolean getScrollableTracksViewportHeight() {
       return false;
-    }
-  }
-
-  /** A small coloured marker identifying a player. */
-  private static class DotIcon implements Icon {
-    private static final int ICON_SIZE = 10;
-
-    private final Color colour;
-
-    DotIcon(Color colour) {
-      this.colour = colour;
-    }
-
-    @Override
-    public int getIconWidth() {
-      return ICON_SIZE;
-    }
-
-    @Override
-    public int getIconHeight() {
-      return ICON_SIZE;
-    }
-
-    @Override
-    public void paintIcon(Component component, Graphics graphics, int x, int y) {
-      final Graphics2D drawing = (Graphics2D) graphics.create();
-
-      drawing.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
-
-      drawing.setColor(colour);
-      drawing.fillOval(x, y, getIconWidth(), getIconHeight());
-
-      drawing.dispose();
     }
   }
 

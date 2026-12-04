@@ -912,7 +912,7 @@ The program opens on the main menu, with **Play**, **Rules** and **Leaderboard**
 4. Select a city from the predefined list (Toronto, London, Tokyo, New York, Paris, or Sydney)
 5. Click **Start Game** at the bottom of the window
 6. The system retrieves the weather information, determines the corresponding resource production bonus, and generates a new game board
-7. Players take turns placing their initial settlements and roads: click a corner of the board to place a settlement, then click an edge next to it to place a road
+7. Players take turns placing their initial settlements and roads: click a corner of the board to place a settlement, then click an edge next to it to place a road. The places where the next piece can go are highlighted
 8. Once all players have placed two settlements and two roads, regular gameplay begins
 
 ### Playing the Game
@@ -921,10 +921,23 @@ The program opens on the main menu, with **Play**, **Rules** and **Leaderboard**
 2. Receive resources based on the dice result and the weather-based production bonus
 3. Click **Shop** to exchange resources if needed
 4. Build roads, settlements, or cities if you have sufficient resources: click **Build** under the board, press **Build** next to **Road**, **Settlement** or **City**, then click one of the highlighted locations. The Build menu stays open and can be moved out of the way. Until the structure is placed, Roll Dice, Shop and End Turn do nothing. To stop placing it, click **Cancel** in the Build menu or close the menu
-5. View each player's victory points, resource inventory, the current player, the selected city, weather condition, and resource production bonus in the Game Overview panel. The three lines above the board show whose turn it is, what they can do next and what the last player did. A long name makes the turn line's font smaller so it never runs into the Game Overview, and a long previous action wraps onto another line
+5. View each player's victory points, resource inventory, the current player, the selected city, weather condition, and resource production bonus in the Game Overview panel. The three lines above the board show whose turn it is, what they can do next and what the last player did. A long name makes the turn line's font smaller so it never runs into the Game Overview, and a long previous action wraps onto another line. Each player has a number, shown beside their name and on their roads, settlements and cities, so you can tell players apart without relying on colour
 6. View the current Longest Road holder, their road length, and the associated victory point bonus
 7. Click **End Turn** to pass the turn to the next player. If you can still build something, the game asks "You can still build. End your turn anyway?" first; choose **No** to keep playing. The Rolled Dice menu is cleared for the next player's roll
 8. The first player to reach 10 victory points wins the game
+
+### Keyboard Shortcuts
+
+On the game screen, these keys press the buttons under the board. The letter is underlined on each button.
+
+| Key | Button |
+|---|---|
+| **R** | Roll Dice |
+| **B** | Build (opens or closes the Build menu) |
+| **S** | Shop |
+| **E** | End Turn |
+
+The shortcuts work while the game window is selected. If another window such as the Build menu is selected, click the game window first. Pieces are still placed on the board with the mouse.
 
 ### Using the Resource Shop
 

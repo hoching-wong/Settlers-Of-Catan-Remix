@@ -12,6 +12,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
+import java.util.Set;
 
 /**
  * Shows whose placement turn it is on the game screen, and redraws the board with the new
@@ -58,7 +59,7 @@ public class PlaceInitialPresenter implements PlaceInitialOutputBoundary {
 
     BoardState state = board.getState();
     BoardStateMapper.applySnapshot(state, out.board());
-    state.setSetupTarget(setupTarget(out));
+    state.expectSetupPiece(setupTarget(out), Set.copyOf(out.validLocations()));
     board.firePropertyChanged();
     refreshGameStatus.run();
   }
