@@ -901,7 +901,7 @@ The weather API integration is tested using a local HTTP server to verify succes
 4. Paste the copied URL into the **URL** field, choose a local directory, and click **Clone**
 5. Wait for IntelliJ IDEA to open the project and load the Maven dependencies
 6. Go to **File → Project Structure → Project** and make sure the Project SDK is set to **JDK 26**
-7. Open `src/main/java/catan/app/Main.java`
+7. Open `src/main/java`
 8. Run the `main()` method to launch the game in a Java Swing window
 
 ### Starting a Game
@@ -994,7 +994,7 @@ Code is formatted with [google-java-format](https://github.com/google/google-jav
 
 - `mvn test` runs all the unit tests (JUnit 5). Each class has a test class in the same package under `src/test/java`.
 - Use case interactors are tested with fake repositories and gateways, never the real file storage or weather API.
-- Swing tests drive the real components without showing a window. Shared helpers such as `SwingTestSupport.find` and `flush` are in `src/test/java/catan/framework/ui/swing`.
+- Swing tests drive the real components without showing a window. Shared helpers such as `SwingTestSupport.find` and `flush` are in `src/test/java`.
 - To see test coverage, run:
 
   ```

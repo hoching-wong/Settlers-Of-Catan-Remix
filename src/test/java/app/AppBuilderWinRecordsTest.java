@@ -1,0 +1,305 @@
+package app;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+
+import dataaccess.persistence.InMemoryGameRepository;
+import dataaccess.persistence.JsonFileWinRecordRepository;
+import entity.Board;
+import entity.Game;
+import entity.GamePhase;
+import entity.Player;
+import entity.Settlement;
+import entity.Vertex;
+import interfaceadapter.viewmodel.BoardPoint;
+import interfaceadapter.viewmodel.BoardState;
+import java.awt.Component;
+import java.awt.Container;
+import java.lang.reflect.InvocationTargetException;
+import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Random;
+import javax.swing.JButton;
+import javax.swing.JComboBox;
+import javax.swing.JLabel;
+import javax.swing.JTable;
+import javax.swing.JTextField;
+import javax.swing.SwingUtilities;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.io.TempDir;
+import usecase.TestGames;
+import usecase.port.FakeWinRecordRepository;
+import usecase.port.WinRecord;
+import usecase.port.WinRecordRepository;
+import usecase.port.WinRecordStorageException;
+import view.BoardPanel;
+import view.BuildMenuPanel;
+import view.GameSetupPanel;
+import view.LeaderboardPanel;
+import view.ScreenSwitcher;
+import view.SwingTestSupport;
+
+/**
+ * UC9 through the whole application: a win is recorded, kept in a file and shown on the
+ * leaderboard.
+ */
+class AppBuilderWinRecordsTest {
+
+  @TempDir Path dir;
+
+  private final InMemoryGameRepository games = new InMemoryGameRepository();
+  private final List<LeaderboardPanel> openedPanels = new ArrayList<>();
+  private AppBuilder builder;
+  private ScreenSwitcher app;
+
+  /** The game setup form, handed over by the Play button instead of opening in a window. */
+  private GameSetupPanel setup;
+
+  /** The Build menu, handed over by the Build button instead of opening in a window. */
+  private BuildMenuPanel buildMenu;
+
+  private Path statsFile() {
+    return dir.resolve("data").resolve("game_stats.json");
+  }
+
+  /** Builds the application the way Main does, except that the leaderboard dialog is not opened. */
+  private void build(WinRecordRepository winRecords) {
+    builder = new AppBuilder(new Random(5), city -> 0, games, winRecords, Runnable::run);
+    builder.setLeaderboardOpener((window, panel) -> openedPanels.add(panel));
+    builder.setGameSetupOpener((window, panel) -> setup = panel);
+    builder.setBuildMenuOpener((window, panel) -> buildMenu = panel);
+    app = builder.buildScreens();
+  }
+
+  private void click(String name) {
+    find(app, name, JButton.class).doClick();
+    flush();
+  }
+
+  private JTable pressLeaderboardAndGetTable() {
+    click("leaderboard");
+    return find(openedPanels.get(openedPanels.size() - 1), "leaderboardTable", JTable.class);
+  }
+
+  private JLabel pressLeaderboardAndGetMessage() {
+    click("leaderboard");
+    return find(openedPanels.get(openedPanels.size() - 1), "leaderboardMessage", JLabel.class);
+  }
+
+  private static String cell(JTable table, int row, int column) {
+    return String.valueOf(table.getValueAt(row, column));
+  }
+
+  private static <T extends Component> T find(Container root, String name, Class<T> type) {
+    for (Component c : root.getComponents()) {
+      if (name.equals(c.getName()) && type.isInstance(c)) {
+        return type.cast(c);
+      }
+      if (c instanceof Container inner) {
+        T found = find(inner, name, type);
+        if (found != null) {
+          return found;
+        }
+      }
+    }
+    return null;
+  }
+
+  private static void flush() {
+    try {
+      SwingUtilities.invokeAndWait(() -> {});
+    } catch (InterruptedException | InvocationTargetException e) {
+      throw new AssertionError(e);
+    }
+  }
+
+  // ---- driving a game ----
+
+  private void startGame(String... names) {
+    click("play");
+    find(setup, "playerCount", JComboBox.class).setSelectedItem(names.length);
+    for (int i = 0; i < names.length; i++) {
+      find(setup, "name" + (i + 1), JTextField.class).setText(names[i]);
+    }
+    find(setup, "city", JComboBox.class).setSelectedItem("Toronto");
+    find(setup, "start", JButton.class).doClick();
+    flush();
+  }
+
+  private void finishSetup(Game game) {
+    while (game.getPhase() == GamePhase.SETUP) {
+      Player p = game.getCurrentPlayer();
+      Vertex spot =
+          game.getBoard().getVertices().stream()
+              .filter(v -> game.getBoard().isValidSettlementLocation(v, p, true))
+              .findFirst()
+              .orElseThrow();
+      builder.getPlaceInitialController().place(spot.getId());
+      builder
+          .getPlaceInitialController()
+          .place(
+              game.getLastPlacedSettlement().getAdjacentEdges().stream()
+                  .filter(e -> !e.isOccupied())
+                  .findFirst()
+                  .orElseThrow()
+                  .getId());
+    }
+    flush();
+  }
+
+  private static BoardPanel findBoardPanel(Container root) {
+    for (Component c : root.getComponents()) {
+      if (c instanceof BoardPanel panel) {
+        return panel;
+      }
+      if (c instanceof Container inner) {
+        BoardPanel found = findBoardPanel(inner);
+        if (found != null) {
+          return found;
+        }
+      }
+    }
+    return null;
+  }
+
+  private void clickVertex(int id) {
+    BoardState state = builder.getBoardViewModel().getState();
+    BoardPoint p = state.getVertices().get(id).position();
+    BoardPanel panel = findBoardPanel(app);
+    panel.setSize(720, 640);
+    double scale = Math.min(720 / (2 * (Math.sqrt(3) * 2.5 + 0.4)), 640 / (2 * (4.0 + 0.4)));
+    int x = (int) Math.round(360 + p.x() * scale);
+    int y = (int) Math.round(320 + p.y() * scale);
+    SwingTestSupport.click(panel, x, y);
+    flush();
+  }
+
+  /** Ann (first player) wins by upgrading a settlement to a city from the build menu. */
+  private Game playUntilAnnWinsWithAnUpgrade() {
+    startGame("Ann", "Bob");
+    Game game = games.get();
+    finishSetup(game);
+    game.markRolled();
+    Player ann = game.getCurrentPlayer();
+    Board board = game.getBoard();
+    for (Vertex v : board.getVertices()) {
+      if (ann.getVictoryPoints() >= 9) {
+        break;
+      }
+      if (board.isValidSettlementLocation(v, ann, true)) {
+        board.placeBuilding(v, new Settlement(ann, v));
+      }
+    }
+    assertEquals(9, ann.getVictoryPoints());
+    TestGames.give(ann, 5);
+
+    find(app, "build", JButton.class).doClick();
+    find(buildMenu, "build-City", JButton.class).doClick();
+    flush();
+    int target = builder.getBoardViewModel().getState().getHighlightedVertexIds().iterator().next();
+    clickVertex(target);
+    return game;
+  }
+
+  // ---- the tests ----
+
+  @Test
+  void winBuiltOnTheBoardIsSavedToTheFileAndShownOnTheLeaderboard() throws Exception {
+    build(new JsonFileWinRecordRepository(statsFile()));
+
+    Game game = playUntilAnnWinsWithAnUpgrade();
+
+    assertEquals(GamePhase.GAME_OVER, game.getPhase());
+    assertEquals(
+        List.of(new WinRecord("Ann", 1)), new JsonFileWinRecordRepository(statsFile()).load());
+    JTable table = pressLeaderboardAndGetTable();
+    assertEquals(1, table.getRowCount());
+    assertEquals(
+        List.of("1", "Ann", "1"), List.of(cell(table, 0, 0), cell(table, 0, 1), cell(table, 0, 2)));
+  }
+
+  @Test
+  void theRecordsSurviveRestartOfTheApplication() {
+    build(new JsonFileWinRecordRepository(statsFile()));
+    playUntilAnnWinsWithAnUpgrade();
+
+    openedPanels.clear();
+    build(new JsonFileWinRecordRepository(statsFile())); // a new application on the same file
+    JTable table = pressLeaderboardAndGetTable();
+
+    assertEquals(1, table.getRowCount());
+    assertEquals("Ann", table.getValueAt(0, 1));
+  }
+
+  @Test
+  void handWrittenFileIsShownWithSharedRanks() throws Exception {
+    Files.createDirectories(statsFile().getParent());
+    Files.writeString(
+        statsFile(),
+        "{\"records\":[{\"name\":\"Cat\",\"wins\":1},{\"name\":\"Bob\",\"wins\":3},"
+            + "{\"name\":\"Ann\",\"wins\":3}]}",
+        StandardCharsets.UTF_8);
+    build(new JsonFileWinRecordRepository(statsFile()));
+
+    JTable table = pressLeaderboardAndGetTable();
+
+    assertEquals(3, table.getRowCount());
+    assertEquals(
+        List.of("Ann", "Bob", "Cat"),
+        List.of(cell(table, 0, 1), cell(table, 1, 1), cell(table, 2, 1)));
+    assertEquals(
+        List.of("1", "1", "3"), List.of(cell(table, 0, 0), cell(table, 1, 0), cell(table, 2, 0)));
+  }
+
+  @Test
+  void withoutFileTheLeaderboardSaysThereAreNoRecords() {
+    build(new JsonFileWinRecordRepository(statsFile()));
+
+    JLabel message = pressLeaderboardAndGetMessage();
+
+    assertTrue(message.isVisible());
+    assertEquals("No records yet.", message.getText());
+    assertFalse(Files.exists(statsFile()));
+  }
+
+  @Test
+  void corruptedFileShowsAnErrorAndIsLeftAlone() throws Exception {
+    Files.createDirectories(statsFile().getParent());
+    Files.writeString(statsFile(), "not json", StandardCharsets.UTF_8);
+    build(new JsonFileWinRecordRepository(statsFile()));
+
+    JLabel message = pressLeaderboardAndGetMessage();
+
+    assertEquals("The win records could not be loaded.", message.getText());
+    assertEquals("not json", Files.readString(statsFile(), StandardCharsets.UTF_8));
+    assertFalse(Files.exists(statsFile().resolveSibling("game_stats.json.bak")));
+  }
+
+  @Test
+  void winIsStillWinWhenTheRecordCannotBeSaved() {
+    FakeWinRecordRepository failing = new FakeWinRecordRepository();
+    failing.saveFailure = new WinRecordStorageException("disk full");
+    build(failing);
+
+    Game game = playUntilAnnWinsWithAnUpgrade();
+
+    assertEquals(GamePhase.GAME_OVER, game.getPhase());
+    assertEquals("Ann", game.getWinner().getName());
+    assertFalse(builder.getBoardViewModel().getState().isError());
+    assertTrue(failing.stored.isEmpty());
+  }
+
+  @Test
+  void theStartMenuShowsTheLeaderboardButton() {
+    build(new FakeWinRecordRepository());
+
+    JButton button = find(app, "leaderboard", JButton.class);
+
+    assertTrue(button.isVisible());
+    assertTrue(button.isEnabled());
+  }
+}

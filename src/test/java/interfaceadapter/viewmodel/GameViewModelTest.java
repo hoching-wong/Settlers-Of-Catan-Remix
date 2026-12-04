@@ -1,0 +1,188 @@
+package interfaceadapter.viewmodel;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+
+import java.util.ArrayList;
+import java.util.List;
+import org.junit.jupiter.api.Test;
+
+class GameViewModelTest {
+  private final GameViewModel viewModel = new GameViewModel();
+  private final List<String> events = new ArrayList<>();
+
+  GameViewModelTest() {
+    viewModel.addPropertyChangeListener(e -> events.add(e.getPropertyName()));
+  }
+
+  @Test
+  void startsEmpty() {
+    assertEquals("", viewModel.getCurrentPlayerName());
+    assertEquals("", viewModel.getInstruction());
+    assertEquals("", viewModel.getMessage());
+    assertEquals("", viewModel.getErrorMessage());
+  }
+
+  @Test
+  void startGameSetsTheFirstTurn() {
+    viewModel.startGame("Ann", "Place a settlement");
+
+    assertEquals("Ann", viewModel.getCurrentPlayerName());
+    assertEquals("Place a settlement", viewModel.getInstruction());
+    assertEquals(List.of(GameViewModel.PREVIOUS_ACTION, GameViewModel.TURN), events);
+  }
+
+  @Test
+  void startGameClearsOldMessages() {
+    viewModel.setMessage("old");
+    viewModel.setError("old error");
+    viewModel.startGame("Ann", "Roll the dice");
+    assertEquals("", viewModel.getMessage());
+    assertEquals("", viewModel.getErrorMessage());
+  }
+
+  @Test
+  void settingTheTurnClearsTheErrorButKeepsTheMessage() {
+    viewModel.setMessage("note");
+    viewModel.setError("bad");
+    events.clear();
+    viewModel.setTurn("Bob", "Roll the dice");
+
+    assertEquals("Bob", viewModel.getCurrentPlayerName());
+    assertEquals("Roll the dice", viewModel.getInstruction());
+    assertEquals("", viewModel.getErrorMessage());
+    assertEquals("note", viewModel.getMessage());
+    assertEquals(List.of(GameViewModel.TURN), events);
+  }
+
+  @Test
+  void messageAndErrorFireEachTimeAndTurnNullIntoEmpty() {
+    viewModel.setMessage("a");
+    viewModel.setMessage("a");
+    viewModel.setError("b");
+    viewModel.setError(null);
+    viewModel.setMessage(null);
+    assertEquals("", viewModel.getMessage());
+    assertEquals("", viewModel.getErrorMessage());
+    assertEquals(
+        List.of(
+            GameViewModel.MESSAGE,
+            GameViewModel.MESSAGE,
+            GameViewModel.ERROR,
+            GameViewModel.ERROR,
+            GameViewModel.MESSAGE),
+        events);
+  }
+
+  @Test
+  void resetEmptiesEverythingAndTellsTheView() {
+    viewModel.startGame("Ann", "x");
+    viewModel.setMessage("m");
+    viewModel.setError("e");
+    events.clear();
+    viewModel.reset();
+
+    assertEquals("", viewModel.getCurrentPlayerName());
+    assertEquals("", viewModel.getInstruction());
+    assertEquals("", viewModel.getMessage());
+    assertEquals("", viewModel.getErrorMessage());
+    assertEquals(
+        List.of(
+            GameViewModel.TURN,
+            GameViewModel.MESSAGE,
+            GameViewModel.ERROR,
+            GameViewModel.PREVIOUS_ACTION),
+        events);
+  }
+
+  @Test
+  void thePreviousActionIsKeptAndTheViewIsTold() {
+    List<ActionPart> parts =
+        List.of(ActionPart.words("Ann traded "), ActionPart.resource("4 Ore", "ORE"));
+
+    viewModel.setPreviousAction(parts);
+
+    assertEquals(parts, viewModel.getPreviousAction());
+    assertEquals(List.of(GameViewModel.PREVIOUS_ACTION), events);
+  }
+
+  @Test
+  void thePreviousActionCannotBeChangedFromOutside() {
+    List<ActionPart> parts = new ArrayList<>(List.of(ActionPart.words("Ann ended their turn.")));
+    viewModel.setPreviousAction(parts);
+    parts.clear();
+
+    assertEquals(1, viewModel.getPreviousAction().size());
+    assertThrows(
+        UnsupportedOperationException.class,
+        () -> viewModel.getPreviousAction().add(ActionPart.words("x")));
+  }
+
+  @Test
+  void newGameAndResetForgetThePreviousAction() {
+    viewModel.setPreviousAction(List.of(ActionPart.words("Ann ended their turn.")));
+    viewModel.startGame("Bob", "Place your settlement");
+    assertEquals(List.of(), viewModel.getPreviousAction());
+
+    viewModel.setPreviousAction(List.of(ActionPart.words("Bob placed a road.")));
+    viewModel.reset();
+    assertEquals(List.of(), viewModel.getPreviousAction());
+  }
+
+  @Test
+  void removedListenersHearNothing() {
+    List<String> heard = new ArrayList<>();
+    java.beans.PropertyChangeListener listener = e -> heard.add(e.getPropertyName());
+    viewModel.addPropertyChangeListener(listener);
+    viewModel.removePropertyChangeListener(listener);
+    viewModel.setMessage("x");
+    assertTrue(heard.isEmpty());
+  }
+
+  // ---- the starting placements ----
+
+  @Test
+  void newGameStartsWithTheStartingPlacements() {
+    GameViewModel game = new GameViewModel();
+    assertFalse(game.isPlacingStartingPieces());
+
+    game.startGame("Ann", "Place a settlement");
+
+    assertTrue(game.isPlacingStartingPieces());
+  }
+
+  @Test
+  void duringStartingPlacementsButtonIsRefusedWithAnError() {
+    GameViewModel game = new GameViewModel();
+    game.startGame("Ann", "Place a settlement");
+
+    assertTrue(game.refuseDuringSetup());
+
+    assertEquals(GameViewModel.SETUP_NOT_FINISHED, game.getErrorMessage());
+    assertEquals(
+        "Finish placing the starting settlements and roads first.", game.getErrorMessage());
+  }
+
+  @Test
+  void onceTheStartingPlacementsAreFinishedNothingIsRefused() {
+    GameViewModel game = new GameViewModel();
+    game.startGame("Ann", "Place a settlement");
+
+    game.setPlacingStartingPieces(false);
+
+    assertFalse(game.refuseDuringSetup());
+    assertEquals("", game.getErrorMessage());
+  }
+
+  @Test
+  void resetEndsTheStartingPlacements() {
+    GameViewModel game = new GameViewModel();
+    game.startGame("Ann", "Place a settlement");
+
+    game.reset();
+
+    assertFalse(game.isPlacingStartingPieces());
+  }
+}

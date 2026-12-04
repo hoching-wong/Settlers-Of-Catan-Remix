@@ -34,7 +34,7 @@ catan/
     presenter/
     viewmodel/
   framework/
-    ui/swing/         views
+    ui/view/         views
     weather/          OpenMeteoWeatherGateway
     persistence/      InMemoryGameRepository
   app/                Main, AppBuilder (the only place concrete classes are wired together)
