@@ -25,6 +25,7 @@ import catan.framework.ui.swing.BuildMenuPanel;
 import catan.framework.ui.swing.GameSetupPanel;
 import catan.framework.ui.swing.RolledDicePanel;
 import catan.framework.ui.swing.ScreenSwitcher;
+import catan.framework.ui.swing.SwingTestSupport;
 import catan.interfaceadapter.viewmodel.BoardPoint;
 import catan.interfaceadapter.viewmodel.BoardState;
 import catan.interfaceadapter.viewmodel.TileView;
@@ -34,7 +35,6 @@ import catan.usecase.weather.WeatherDataAccessInterface;
 import catan.usecase.weather.WeatherUnavailableException;
 import java.awt.Component;
 import java.awt.Container;
-import java.awt.event.MouseEvent;
 import java.util.Random;
 import javax.swing.AbstractButton;
 import javax.swing.JButton;
@@ -177,20 +177,10 @@ class AppBuilderTest {
     BoardPanel panel = findType(app, BoardPanel.class);
     panel.setSize(720, 640);
     // the same scale BoardPanel uses to fit the board
-    double scale = Math.min(720 / (2 * (Math.sqrt(3) * 2.5 + 0.55)), 640 / (2 * (4.0 + 0.55)));
+    double scale = Math.min(720 / (2 * (Math.sqrt(3) * 2.5 + 0.4)), 640 / (2 * (4.0 + 0.4)));
     int x = (int) Math.round(360 + p.x() * scale);
     int y = (int) Math.round(320 + p.y() * scale);
-    panel.dispatchEvent(
-        new MouseEvent(
-            panel,
-            MouseEvent.MOUSE_CLICKED,
-            System.currentTimeMillis(),
-            0,
-            x,
-            y,
-            1,
-            false,
-            MouseEvent.BUTTON1));
+    SwingTestSupport.click(panel, x, y);
     flush();
   }
 
