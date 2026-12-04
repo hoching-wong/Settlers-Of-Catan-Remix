@@ -58,7 +58,7 @@ class UiStyleTest {
   }
 
   @Test
-  void eachPlayerHasTheirOwnColourAndALightVersionOfIt() {
+  void eachPlayerHasTheirOwnColourAndLightVersionOfIt() {
     Set<Color> colours = new HashSet<>();
     for (int player = 0; player < 4; player++) {
       Color colour = UiStyle.playerColor(player);
@@ -79,7 +79,7 @@ class UiStyleTest {
   }
 
   @Test
-  void aResourceChipHasTheResourceColourIconAndText() {
+  void resourceChipHasTheResourceColourIconAndText() {
     JPanel chip = UiStyle.createResourceChip("ORE", "3 Ore");
     JLabel label = (JLabel) chip.getComponent(0);
 

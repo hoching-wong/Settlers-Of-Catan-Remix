@@ -47,14 +47,14 @@ class BackgroundPanelTest {
   // ---- scaling ----
 
   @Test
-  void aWiderAreaScalesThePhotoToItsWidthAndCutsTheTopAndBottom() {
+  void widerAreaScalesThePhotoToItsWidthAndCutsTheTopAndBottom() {
     Rectangle bounds = BackgroundPanel.coverBounds(1920, 1080, 2400, 1000);
 
     assertEquals(new Rectangle(0, -175, 2400, 1350), bounds);
   }
 
   @Test
-  void aTallerAreaScalesThePhotoToItsHeightAndCutsTheSides() {
+  void tallerAreaScalesThePhotoToItsHeightAndCutsTheSides() {
     Rectangle bounds = BackgroundPanel.coverBounds(1920, 1080, 1200, 860);
 
     assertEquals(860, bounds.height);
@@ -64,7 +64,7 @@ class BackgroundPanelTest {
   }
 
   @Test
-  void aSmallPhotoIsEnlargedToCoverABigWindow() {
+  void smallPhotoIsEnlargedToCoverBigWindow() {
     Rectangle bounds = BackgroundPanel.coverBounds(100, 50, 1000, 800);
 
     assertTrue(bounds.width >= 1000 && bounds.height >= 800, "covers the whole window");
@@ -108,7 +108,7 @@ class BackgroundPanelTest {
   }
 
   @Test
-  void withoutAPhotoThePanelIsPlain() {
+  void withoutPhotoThePanelIsPlain() {
     BackgroundPanel panel = new BackgroundPanel(viewManager, Screen.START_MENU, null);
 
     assertFalse(panel.isShowingImage());
@@ -124,7 +124,7 @@ class BackgroundPanelTest {
   }
 
   @Test
-  void usesABorderLayout() {
+  void usesBorderLayout() {
     BackgroundPanel panel = new BackgroundPanel(viewManager, Screen.START_MENU, null);
 
     assertTrue(panel.getLayout() instanceof BorderLayout);
@@ -142,7 +142,7 @@ class BackgroundPanelTest {
   }
 
   @Test
-  void aMissingImageLoadsAsNull() {
+  void missingImageLoadsAsNull() {
     assertNull(BackgroundPanel.loadImage("/images/no-such-image.png"));
   }
 

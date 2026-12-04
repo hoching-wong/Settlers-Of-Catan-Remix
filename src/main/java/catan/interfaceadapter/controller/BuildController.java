@@ -16,7 +16,7 @@ public class BuildController {
   /**
    * Asks the interactor to build a structure at the clicked spot.
    *
-   * @param structure  "ROAD", "SETTLEMENT" or "CITY"
+   * @param structure "ROAD", "SETTLEMENT" or "CITY"
    * @param locationId the clicked vertex id (settlement, city) or edge id (road)
    */
   public void execute(String structure, int locationId) {

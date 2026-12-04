@@ -37,6 +37,7 @@ class ResourceShopIntegrationTest {
 
   private ScreenSwitcher app;
   private ResourceShopPanel shopPanel;
+
   /** The game setup form, handed over by the Play button instead of opening in a window. */
   private GameSetupPanel setup;
 

@@ -41,12 +41,11 @@ class BuildMenuDialogTest {
 
   @AfterEach
   void close() throws Exception {
-    onSwing(
-        () -> {
-          if (dialog != null) {
-            dialog.dispose();
-          }
-        });
+    onSwing(() -> {
+      if (dialog != null) {
+        dialog.dispose();
+      }
+    });
   }
 
   /** Runs window work on the Swing thread, where Swing expects it, and waits for it. */
@@ -62,103 +61,89 @@ class BuildMenuDialogTest {
 
   /** Makes the menu's window ready, as opening it would, without showing it. */
   private void openWithoutShowing() throws Exception {
-    onSwing(
-        () -> {
-          dialog = new BuildMenuDialog(null, panel);
-          dialog.pack();
-        });
+    onSwing(() -> {
+      dialog = new BuildMenuDialog(null, panel);
+      dialog.pack();
+    });
   }
 
   @Test
-  void isATitledBuildWindowThatCannotBeResizedAndDoesNotBlockTheGame() throws Exception {
-    onSwing(
-        () -> {
-          dialog = new BuildMenuDialog(null, panel);
+  void isTitledBuildWindowThatCannotBeResizedAndDoesNotBlockTheGame() throws Exception {
+    onSwing(() -> {
+      dialog = new BuildMenuDialog(null, panel);
 
-          assertEquals("Build", dialog.getTitle());
-          assertFalse(dialog.isModal(), "the board can be clicked while it is open");
-          assertFalse(dialog.isResizable());
-          assertEquals(JDialog.DISPOSE_ON_CLOSE, dialog.getDefaultCloseOperation());
-          assertEquals(dialog, SwingUtilities.getWindowAncestor(panel));
-        });
+      assertEquals("Build", dialog.getTitle());
+      assertFalse(dialog.isModal(), "the board can be clicked while it is open");
+      assertFalse(dialog.isResizable());
+      assertEquals(JDialog.DISPOSE_ON_CLOSE, dialog.getDefaultCloseOperation());
+      assertEquals(dialog, SwingUtilities.getWindowAncestor(panel));
+    });
   }
-
 
   @Test
   void cancelIsInTheBottomRightCorner() throws Exception {
     openWithoutShowing();
 
-    onSwing(
-        () -> {
-          JButton cancel = find(dialog.getContentPane(), "cancel", JButton.class);
-          int right =
-              SwingUtilities.convertPoint(cancel, cancel.getWidth(), 0, dialog.getContentPane()).x;
-          int top = SwingUtilities.convertPoint(cancel, 0, 0, dialog.getContentPane()).y;
+    onSwing(() -> {
+      JButton cancel = find(dialog.getContentPane(), "cancel", JButton.class);
+      int right =
+          SwingUtilities.convertPoint(cancel, cancel.getWidth(), 0, dialog.getContentPane()).x;
+      int top = SwingUtilities.convertPoint(cancel, 0, 0, dialog.getContentPane()).y;
 
-          assertTrue(dialog.getContentPane().getWidth() - right < 30, "at the right");
-          assertTrue(top > panel.getY() + panel.getHeight() - 1, "below the menu");
-        });
+      assertTrue(dialog.getContentPane().getWidth() - right < 30, "at the right");
+      assertTrue(top > panel.getY() + panel.getHeight() - 1, "below the menu");
+    });
   }
-
 
   @Test
   void cancelStopsPlacingAndKeepsTheMenuOpen() throws Exception {
     openWithoutShowing();
 
-    onSwing(
-        () -> {
-          viewModel.setBuilding("ROAD");
-          find(dialog.getContentPane(), "cancel", JButton.class).doClick();
-        });
+    onSwing(() -> {
+      viewModel.setBuilding("ROAD");
+      find(dialog.getContentPane(), "cancel", JButton.class).doClick();
+    });
     settle();
 
-    onSwing(
-        () -> {
-          assertEquals(1, cancels);
-          assertFalse(viewModel.isBuilding());
-          assertTrue(dialog.isDisplayable(), "still open");
-        });
+    onSwing(() -> {
+      assertEquals(1, cancels);
+      assertFalse(viewModel.isBuilding());
+      assertTrue(dialog.isDisplayable(), "still open");
+    });
   }
-
 
   @Test
-  void closingTheMenuWithItsXStopsPlacing() throws Exception {
+  void closingTheMenuStopsPlacing() throws Exception {
     openWithoutShowing();
 
-    onSwing(
-        () -> {
-          viewModel.setBuilding("SETTLEMENT");
-          dialog.dispatchEvent(new WindowEvent(dialog, WindowEvent.WINDOW_CLOSING));
-        });
+    onSwing(() -> {
+      viewModel.setBuilding("SETTLEMENT");
+      dialog.dispatchEvent(new WindowEvent(dialog, WindowEvent.WINDOW_CLOSING));
+    });
     settle();
 
-    onSwing(
-        () -> {
-          assertFalse(dialog.isDisplayable(), "closed");
-          assertFalse(viewModel.isBuilding());
-          assertEquals(1, cancels);
-        });
+    onSwing(() -> {
+      assertFalse(dialog.isDisplayable(), "closed");
+      assertFalse(viewModel.isBuilding());
+      assertEquals(1, cancels);
+    });
   }
-
 
   @Test
   void theBuildButtonClosesAnOpenMenuAndStopsPlacing() throws Exception {
     openWithoutShowing();
 
-    onSwing(
-        () -> {
-          viewModel.setBuilding("CITY");
-          BuildMenuDialog.toggle(null, panel);
-        });
+    onSwing(() -> {
+      viewModel.setBuilding("CITY");
+      BuildMenuDialog.toggle(null, panel);
+    });
     settle();
 
-    onSwing(
-        () -> {
-          assertFalse(dialog.isDisplayable(), "closed");
-          assertFalse(viewModel.isBuilding());
-        });
+    onSwing(() -> {
+      assertFalse(dialog.isDisplayable(), "closed");
+      assertFalse(viewModel.isBuilding());
+    });
   }
-
 
   @Test
   void closeClosesAnOpenMenu() throws Exception {
@@ -170,7 +155,6 @@ class BuildMenuDialogTest {
     onSwing(() -> assertFalse(dialog.isDisplayable()));
   }
 
-
   @Test
   void closeDoesNothingWhenTheMenuIsNotOpen() throws Exception {
     onSwing(() -> BuildMenuDialog.close(panel));
@@ -178,7 +162,6 @@ class BuildMenuDialogTest {
 
     assertEquals(0, cancels);
   }
-
 
   @Test
   void withRoomOnTheScreenItOpensBesideTheGameWindow() {
@@ -203,28 +186,26 @@ class BuildMenuDialogTest {
   }
 
   @Test
-  void anOpenMenuGrowsTallerNotWiderForALongError() throws Exception {
+  void anOpenMenuGrowsTallerNotWiderForLongError() throws Exception {
     openWithoutShowing();
     Dimension[] before = new Dimension[1];
 
-    onSwing(
-        () -> {
-          before[0] = dialog.getSize();
-          // Long enough to need more than one line on any computer, whatever its fonts.
-          viewModel.setError(
-              "You do not have enough resources to build a settlement. You need 1 Lumber,"
-                  + " 1 Brick, 1 Grain and 1 Wool, so trade at the shop or wait for your next"
-                  + " roll. Roads only need 1 Lumber and 1 Brick, and a city needs 2 Grain and"
-                  + " 3 Ore on top of a settlement you already have.");
-        });
+    onSwing(() -> {
+      before[0] = dialog.getSize();
+      // Long enough to need more than one line on any computer, whatever its fonts.
+      viewModel.setError(
+          "You do not have enough resources to build a settlement. You need 1 Lumber,"
+              + " 1 Brick, 1 Grain and 1 Wool, so trade at the shop or wait for your next"
+              + " roll. Roads only need 1 Lumber and 1 Brick, and a city needs 2 Grain and"
+              + " 3 Ore on top of a settlement you already have.");
+    });
     settle();
 
-    onSwing(
-        () -> {
-          String message = find(panel, "buildMessage", JLabel.class).getText();
-          assertTrue(message.startsWith("<html>"), "the error wraps onto more lines");
-          assertEquals(before[0].width, dialog.getWidth(), "no wider");
-          assertTrue(dialog.getHeight() > before[0].height, "taller");
-        });
+    onSwing(() -> {
+      String message = find(panel, "buildMessage", JLabel.class).getText();
+      assertTrue(message.startsWith("<html>"), "the error wraps onto more lines");
+      assertEquals(before[0].width, dialog.getWidth(), "no wider");
+      assertTrue(dialog.getHeight() > before[0].height, "taller");
+    });
   }
 }

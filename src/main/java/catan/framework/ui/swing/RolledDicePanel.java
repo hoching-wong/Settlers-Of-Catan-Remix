@@ -221,8 +221,7 @@ public class RolledDicePanel extends JPanel implements PropertyChangeListener {
         chips.add(Box.createHorizontalStrut(CHIP_GAP));
       }
       chips.add(
-          UiStyle.createResourceChip(
-              resource, count + " " + RulesContent.displayName(resource)));
+          UiStyle.createResourceChip(resource, count + " " + RulesContent.displayName(resource)));
     }
     // Keeps an empty row as tall as a row with chips.
     chips.setPreferredSize(null);

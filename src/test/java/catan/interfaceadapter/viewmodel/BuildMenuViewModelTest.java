@@ -25,7 +25,7 @@ class BuildMenuViewModelTest {
   }
 
   @Test
-  void placingAStructureSaysWhereToPlaceIt() {
+  void placingStructureSaysWhereToPlaceIt() {
     viewModel.setBuilding("ROAD");
 
     assertTrue(viewModel.isBuilding());
@@ -36,7 +36,7 @@ class BuildMenuViewModelTest {
   }
 
   @Test
-  void anotherActionWhilePlacingIsRefusedWithAReminder() {
+  void anotherActionWhilePlacingIsRefusedWithReminder() {
     viewModel.setBuilding("SETTLEMENT");
 
     viewModel.showActionRefused();
@@ -90,7 +90,7 @@ class BuildMenuViewModelTest {
   }
 
   @Test
-  void aMissingMessageIsEmpty() {
+  void missingMessageIsEmpty() {
     viewModel.setError(null);
 
     assertEquals("", viewModel.getMessage());

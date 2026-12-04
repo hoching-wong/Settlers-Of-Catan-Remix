@@ -45,6 +45,7 @@ import javax.swing.SwingUtilities;
  */
 public class GameView extends JPanel implements PropertyChangeListener {
   private static final float TURN_SIZE = 22f;
+
   /** The size of the next and previous action lines, small so the board gets more room. */
   static final float LINE_SIZE = 13f;
 
@@ -114,39 +115,36 @@ public class GameView extends JPanel implements PropertyChangeListener {
     errorLabel.setForeground(new Color(0xB00020));
 
     rollDiceButton.setName("rollDice");
-    rollDiceButton.addActionListener(
-        e -> {
-          if (viewModel.refuseDuringSetup()) {
-            return;
-          }
-          if (rollDiceController != null && actionGuard.getAsBoolean()) {
-            rollDiceController.rollDice();
-            if (rolledDiceOpener != null) {
-              rolledDiceOpener.accept(SwingUtilities.getWindowAncestor(this));
-            }
-          }
-        });
+    rollDiceButton.addActionListener(e -> {
+      if (viewModel.refuseDuringSetup()) {
+        return;
+      }
+      if (rollDiceController != null && actionGuard.getAsBoolean()) {
+        rollDiceController.rollDice();
+        if (rolledDiceOpener != null) {
+          rolledDiceOpener.accept(SwingUtilities.getWindowAncestor(this));
+        }
+      }
+    });
 
     buildButton.setName("build");
     buildButton.setEnabled(false);
-    buildButton.addActionListener(
-        event -> {
-          if (!viewModel.refuseDuringSetup()) {
-            openBuildMenu();
-          }
-        });
+    buildButton.addActionListener(event -> {
+      if (!viewModel.refuseDuringSetup()) {
+        openBuildMenu();
+      }
+    });
 
     shopButton.setName("resourceShop");
     shopButton.setEnabled(false);
     shopButton.addActionListener(event -> openResourceShop());
 
     endTurnButton.setName("endTurn");
-    endTurnButton.addActionListener(
-        e -> {
-          if (!viewModel.refuseDuringSetup() && actionGuard.getAsBoolean()) {
-            endTurnController.endTurn();
-          }
-        });
+    endTurnButton.addActionListener(e -> {
+      if (!viewModel.refuseDuringSetup() && actionGuard.getAsBoolean()) {
+        endTurnController.endTurn();
+      }
+    });
 
     addShortcut(rollDiceButton, KeyEvent.VK_R, "Roll the dice");
     addShortcut(buildButton, KeyEvent.VK_B, "Open or close the Build menu");
@@ -493,8 +491,8 @@ public class GameView extends JPanel implements PropertyChangeListener {
   }
 
   /**
-   * Turns the pieces of an action into labels: one per word, and one per amount with its
-   * resource's symbol.
+   * Turns the pieces of an action into labels: one per word, and one per amount with its resource's
+   * symbol.
    *
    * @param parts the pieces
    * @param rowStarts filled with the labels that come right after a line break

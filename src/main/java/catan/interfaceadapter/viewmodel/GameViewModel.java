@@ -65,9 +65,8 @@ public class GameViewModel extends ViewModel {
 
   /**
    * A new game has begun: clears the old message, error and previous action, and shows the first
-   * turn.
-   * Returns true while the players are placing their starting settlements and roads. The buttons
-   * under the board do nothing until they are finished.
+   * turn. Returns true while the players are placing their starting settlements and roads. The
+   * buttons under the board do nothing until they are finished.
    */
   public boolean isPlacingStartingPieces() {
     return placingStartingPieces;

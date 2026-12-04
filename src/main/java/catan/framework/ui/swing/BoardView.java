@@ -83,7 +83,8 @@ public class BoardView extends JPanel implements PropertyChangeListener, BoardCl
 
   private void build(String clickedKind, int id) {
     BoardState state = viewModel.getState();
-    if (buildController == null || state.getSelectedStructure() == null
+    if (buildController == null
+        || state.getSelectedStructure() == null
         || !clickedKind.equals(state.getTargetKind())) {
       return;
     }

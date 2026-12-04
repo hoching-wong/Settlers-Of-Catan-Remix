@@ -9,8 +9,9 @@ import org.junit.jupiter.api.Test;
 class BoardLayoutTest {
   @Test
   void assignTokensSkipsTheDesert() {
-    BoardLayout layout = BoardLayout.assignTokens(
-        List.of(TerrainType.FOREST, TerrainType.DESERT, TerrainType.HILLS), List.of(5, 9));
+    BoardLayout layout =
+        BoardLayout.assignTokens(
+            List.of(TerrainType.FOREST, TerrainType.DESERT, TerrainType.HILLS), List.of(5, 9));
     assertEquals(List.of(5, Tile.NO_TOKEN, 9), layout.getNumberTokens());
     assertEquals(TerrainType.DESERT, layout.terrainAt(1));
     assertEquals(9, layout.numberTokenAt(2));
@@ -19,19 +20,24 @@ class BoardLayoutTest {
 
   @Test
   void wrongNumberOfTokensThrows() {
-    assertThrows(IllegalArgumentException.class, () -> BoardLayout.assignTokens(
-        List.of(TerrainType.FOREST, TerrainType.HILLS), List.of(5)));
-    assertThrows(IllegalArgumentException.class, () -> BoardLayout.assignTokens(
-        List.of(TerrainType.FOREST), List.of(5, 6)));
-    assertThrows(IllegalArgumentException.class, () -> new BoardLayout(
-        List.of(TerrainType.FOREST), List.of(5, 6)));
+    assertThrows(
+        IllegalArgumentException.class,
+        () -> BoardLayout.assignTokens(List.of(TerrainType.FOREST, TerrainType.HILLS), List.of(5)));
+    assertThrows(
+        IllegalArgumentException.class,
+        () -> BoardLayout.assignTokens(List.of(TerrainType.FOREST), List.of(5, 6)));
+    assertThrows(
+        IllegalArgumentException.class,
+        () -> new BoardLayout(List.of(TerrainType.FOREST), List.of(5, 6)));
   }
 
   @Test
   void onlyTheDesertMayHaveNoToken() {
-    assertThrows(IllegalArgumentException.class,
+    assertThrows(
+        IllegalArgumentException.class,
         () -> new BoardLayout(List.of(TerrainType.FOREST), List.of(Tile.NO_TOKEN)));
-    assertThrows(IllegalArgumentException.class,
+    assertThrows(
+        IllegalArgumentException.class,
         () -> new BoardLayout(List.of(TerrainType.DESERT), List.of(6)));
   }
 

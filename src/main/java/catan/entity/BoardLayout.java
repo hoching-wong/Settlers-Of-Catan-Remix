@@ -5,8 +5,8 @@ import java.util.List;
 import java.util.Objects;
 
 /**
- * What goes on each tile of a new board: its terrain and its number token, in tile-id order.
- * A layout is only data. {@link BoardLayoutStrategy} decides it and {@link BoardFactory} turns it
+ * What goes on each tile of a new board: its terrain and its number token, in tile-id order. A
+ * layout is only data. {@link BoardLayoutStrategy} decides it and {@link BoardFactory} turns it
  * into a {@link Board}.
  */
 public final class BoardLayout {
@@ -16,15 +16,19 @@ public final class BoardLayout {
   /**
    * Creates a layout from one terrain and one number token per tile.
    *
-   * @param terrains     one terrain per tile, in tile-id order
+   * @param terrains one terrain per tile, in tile-id order
    * @param numberTokens one token per tile, in the same order; {@link Tile#NO_TOKEN} for the desert
    */
   public BoardLayout(List<TerrainType> terrains, List<Integer> numberTokens) {
     Objects.requireNonNull(terrains, "terrains");
     Objects.requireNonNull(numberTokens, "numberTokens");
     if (terrains.size() != numberTokens.size()) {
-      throw new IllegalArgumentException("Need one number token per terrain: "
-          + terrains.size() + " terrains, " + numberTokens.size() + " tokens");
+      throw new IllegalArgumentException(
+          "Need one number token per terrain: "
+              + terrains.size()
+              + " terrains, "
+              + numberTokens.size()
+              + " tokens");
     }
     for (int i = 0; i < terrains.size(); i++) {
       boolean desert = terrains.get(i) == TerrainType.DESERT;
@@ -38,11 +42,11 @@ public final class BoardLayout {
   }
 
   /**
-   * Builds a layout by giving the tokens, in order, to every tile that is not the desert.
-   * This is the usual way a strategy combines a terrain order with a token order.
+   * Builds a layout by giving the tokens, in order, to every tile that is not the desert. This is
+   * the usual way a strategy combines a terrain order with a token order.
    */
-  public static BoardLayout assignTokens(List<TerrainType> terrains,
-      List<Integer> tokensForResourceTiles) {
+  public static BoardLayout assignTokens(
+      List<TerrainType> terrains, List<Integer> tokensForResourceTiles) {
     List<Integer> perTile = new ArrayList<>();
     int next = 0;
     for (TerrainType terrain : terrains) {

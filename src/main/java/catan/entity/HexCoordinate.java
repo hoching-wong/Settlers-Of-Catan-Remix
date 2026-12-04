@@ -8,9 +8,9 @@ import java.util.List;
  *
  * <p>The standard board is every hex within distance 2 of the centre (0, 0), which gives 19 tiles.
  * {@link #standardBoard()} lists them row by row (r = -2 to 2, then q from left to right). This
- * order is the tile-id order: tile 0 is {@code standardBoard().get(0)}, tile 9 is the centre,
- * and so on. {@link BoardFactory} builds tiles in this order and the UI uses it to know where to
- * draw each tile.
+ * order is the tile-id order: tile 0 is {@code standardBoard().get(0)}, tile 9 is the centre, and
+ * so on. {@link BoardFactory} builds tiles in this order and the UI uses it to know where to draw
+ * each tile.
  */
 public record HexCoordinate(int q, int r) {
   /** How far the outer ring is from the centre. */

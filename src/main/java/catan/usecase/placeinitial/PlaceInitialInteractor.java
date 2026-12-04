@@ -74,7 +74,7 @@ public class PlaceInitialInteractor implements PlaceInitialInputBoundary {
     }
 
     board.placeBuilding(vertex, new Settlement(player, vertex));
-    Map<ResourceType, Integer> gained =
+    final Map<ResourceType, Integer> gained =
         isSecondSettlement(game) ? giveStartingResources(board, vertex, player) : Map.of();
     game.setLastPlacedSettlement(vertex);
     game.advanceSetup();

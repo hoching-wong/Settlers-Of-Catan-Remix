@@ -26,11 +26,15 @@ class BuildRuleChainTest {
   void firstFailingRuleWins() {
     Game game = TestGames.playingGame(2, "Ann", "Bob");
     // not rolled AND no resources: the dice message comes first
-    assertEquals(Optional.of("Roll the dice before building."),
+    assertEquals(
+        Optional.of("Roll the dice before building."),
         BuildRules.beforeChoosingLocation().check(road(game)));
     game.markRolled();
-    assertTrue(BuildRules.beforeChoosingLocation().check(road(game)).orElseThrow()
-        .startsWith("Not enough resources"));
+    assertTrue(
+        BuildRules.beforeChoosingLocation()
+            .check(road(game))
+            .orElseThrow()
+            .startsWith("Not enough resources"));
     TestGames.give(game.getCurrentPlayer(), 1);
     assertEquals(Optional.empty(), BuildRules.beforeChoosingLocation().check(road(game)));
   }
@@ -38,8 +42,8 @@ class BuildRuleChainTest {
   @Test
   void setupPhaseIsRejected() {
     Game game = TestGames.setupGame(2, "Ann", "Bob");
-    assertTrue(BuildRules.forPlacing().check(road(game)).orElseThrow()
-        .contains("starting settlements"));
+    assertTrue(
+        BuildRules.forPlacing().check(road(game)).orElseThrow().contains("starting settlements"));
   }
 
   @Test
@@ -47,7 +51,8 @@ class BuildRuleChainTest {
     Game game = TestGames.playingGame(2, "Ann", "Bob");
     game.markRolled();
     BuildRequest city = new BuildRequest(game, placements.get(StructureType.CITY), 0);
-    assertEquals(Optional.of("Not enough resources. A city costs 2 grain, 3 ore."),
+    assertEquals(
+        Optional.of("Not enough resources. A city costs 2 grain, 3 ore."),
         BuildRules.forPlacing().check(city));
   }
 

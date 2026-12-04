@@ -74,15 +74,15 @@ class BuildInteractorTest {
   /**
    * What a failed build must not change: the whole hand, the roads, the buildings and the points.
    */
-  private record PlayerState(Map<ResourceType, Integer> hand, int roads, int buildings,
-      int victoryPoints) {
+  private record PlayerState(
+      Map<ResourceType, Integer> hand, int roads, int buildings, int victoryPoints) {
     static PlayerState of(Player p) {
       Map<ResourceType, Integer> hand = new EnumMap<>(ResourceType.class);
       for (ResourceType type : ResourceType.values()) {
         hand.put(type, p.getResources().getResourceCount(type));
       }
-      return new PlayerState(hand, p.getRoads().size(), p.getBuildings().size(),
-          p.getVictoryPoints());
+      return new PlayerState(
+          hand, p.getRoads().size(), p.getBuildings().size(), p.getVictoryPoints());
     }
   }
 
@@ -164,7 +164,8 @@ class BuildInteractorTest {
     repo.game = game;
     PlayerState before = PlayerState.of(game.getCurrentPlayer());
     interactor.execute(new BuildInputData(StructureType.SETTLEMENT, 0));
-    assertEquals("Not enough resources. A settlement costs 1 lumber, 1 brick, 1 grain, 1 wool.",
+    assertEquals(
+        "Not enough resources. A settlement costs 1 lumber, 1 brick, 1 grain, 1 wool.",
         presenter.error);
     assertUnchanged(before, game.getCurrentPlayer());
   }
@@ -174,8 +175,10 @@ class BuildInteractorTest {
     Game game = readyGame();
     Player ann = game.getCurrentPlayer();
     // build roads until a settlement spot opens up
-    while (placements.get(StructureType.SETTLEMENT)
-        .validLocations(game.getBoard(), ann).isEmpty()) {
+    while (placements
+        .get(StructureType.SETTLEMENT)
+        .validLocations(game.getBoard(), ann)
+        .isEmpty()) {
       interactor.execute(
           new BuildInputData(StructureType.ROAD, firstValid(game, StructureType.ROAD)));
       assertNull(presenter.error);
@@ -186,8 +189,8 @@ class BuildInteractorTest {
     assertNull(presenter.error);
     assertTrue(game.getBoard().getVertex(vertex).getBuilding() instanceof Settlement);
     assertEquals(pointsBefore + 1, presenter.success.victoryPoints());
-    assertEquals(BoardSnapshot.SETTLEMENT,
-        presenter.success.board().vertices().get(vertex).building());
+    assertEquals(
+        BoardSnapshot.SETTLEMENT, presenter.success.board().vertices().get(vertex).building());
   }
 
   @Test
@@ -201,8 +204,8 @@ class BuildInteractorTest {
     assertEquals(3, ann.getVictoryPoints());
     assertEquals(3, ann.getResources().getResourceCount(ResourceType.GRAIN));
     assertEquals(2, ann.getResources().getResourceCount(ResourceType.ORE));
-    assertEquals(BoardSnapshot.CITY,
-        presenter.success.board().vertices().get(own.getId()).building());
+    assertEquals(
+        BoardSnapshot.CITY, presenter.success.board().vertices().get(own.getId()).building());
   }
 
   @Test
@@ -214,8 +217,8 @@ class BuildInteractorTest {
     final PlayerState bobBefore = PlayerState.of(bob);
     int bobs = bob.getBuildings().get(0).getLocation().getId();
     interactor.execute(new BuildInputData(StructureType.CITY, bobs));
-    assertEquals("A city can only be built by upgrading one of your own settlements.",
-        presenter.error);
+    assertEquals(
+        "A city can only be built by upgrading one of your own settlements.", presenter.error);
     int empty = 0;
     while (game.getBoard().getVertex(empty).isOccupied()) {
       empty++;
@@ -259,8 +262,8 @@ class BuildInteractorTest {
 
     interactor.execute(new BuildInputData(StructureType.ROAD, 0));
     assertEquals("The game is over.", presenter.error);
-    assertEquals(List.of("Ann"), recordedWinners,
-        "a build after the game is over must not record again");
+    assertEquals(
+        List.of("Ann"), recordedWinners, "a build after the game is over must not record again");
   }
 
   @Test
@@ -332,10 +335,14 @@ class BuildInteractorTest {
   void theWinIsRecordedAfterTheGameIsSavedAndBeforeTheResultIsPresented() {
     Game game = gameOneUpgradeFromWinning();
     List<String> seen = new ArrayList<>();
-    BuildInteractor checking = new BuildInteractor(repo, presenter, new LongestRoadInteractor(),
-        data -> {
-          seen.add("saves=" + repo.gameSaves + ",presented=" + (presenter.success != null));
-        });
+    BuildInteractor checking =
+        new BuildInteractor(
+            repo,
+            presenter,
+            new LongestRoadInteractor(),
+            data -> {
+              seen.add("saves=" + repo.gameSaves + ",presented=" + (presenter.success != null));
+            });
 
     checking.execute(winningUpgrade(game));
 
@@ -377,17 +384,21 @@ class BuildInteractorTest {
   private static Edge firstRoadEdgeOf(Player player, Board board) {
     return board.getEdges().stream()
         .filter(e -> e.isOccupied() && e.getRoad().getOwner() == player)
-        .findFirst().orElseThrow();
+        .findFirst()
+        .orElseThrow();
   }
 
   /** A road Ann may build that starts at the given vertex. */
   private Edge roadEdgeNextTo(Game game, Vertex vertex) {
     Board board = game.getBoard();
-    return placements.get(StructureType.ROAD).validLocations(board, game.getCurrentPlayer())
+    return placements
+        .get(StructureType.ROAD)
+        .validLocations(board, game.getCurrentPlayer())
         .stream()
         .map(board::getEdge)
         .filter(e -> e.getVertex1() == vertex || e.getVertex2() == vertex)
-        .findFirst().orElseThrow();
+        .findFirst()
+        .orElseThrow();
   }
 
   @Test
@@ -434,16 +445,19 @@ class BuildInteractorTest {
     Game game = readyGame();
     int edge = firstValid(game, StructureType.ROAD);
     List<Game> receivedGames = new ArrayList<>();
-    LongestRoadInteractor longestRoadInteractor =
-        new LongestRoadInteractor();
+    LongestRoadInteractor longestRoadInteractor = new LongestRoadInteractor();
 
-    BuildInteractor buildInteractor = new BuildInteractor(
-        repo, presenter, inputData -> {
-      receivedGames.add(inputData.game());
-      assertTrue(game.getBoard().getEdge(edge).isOccupied());
-      assertEquals(0, repo.gameSaves);
-      return longestRoadInteractor.execute(inputData);
-    }, recordWin);
+    BuildInteractor buildInteractor =
+        new BuildInteractor(
+            repo,
+            presenter,
+            inputData -> {
+              receivedGames.add(inputData.game());
+              assertTrue(game.getBoard().getEdge(edge).isOccupied());
+              assertEquals(0, repo.gameSaves);
+              return longestRoadInteractor.execute(inputData);
+            },
+            recordWin);
 
     buildInteractor.execute(new BuildInputData(StructureType.ROAD, -1));
 

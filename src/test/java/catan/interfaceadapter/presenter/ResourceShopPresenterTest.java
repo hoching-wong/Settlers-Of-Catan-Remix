@@ -96,7 +96,7 @@ class ResourceShopPresenterTest {
   }
 
   @Test
-  void aFailedTradeLeavesThePreviousActionAlone() {
+  void failedTradeLeavesThePreviousActionAlone() {
     GameViewModel game = new GameViewModel();
     ResourceShopPresenter withGame =
         new ResourceShopPresenter(viewModel, refreshCount::incrementAndGet, game);

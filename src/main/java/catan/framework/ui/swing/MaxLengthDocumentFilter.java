@@ -8,8 +8,8 @@ import javax.swing.text.DocumentFilter;
 import javax.swing.text.JTextComponent;
 
 /**
- * Stops a text field from holding more than a set number of characters. Spaces count like any
- * other character. Typed or pasted text that would go past the limit is cut to the part that fits.
+ * Stops a text field from holding more than a set number of characters. Spaces count like any other
+ * character. Typed or pasted text that would go past the limit is cut to the part that fits.
  */
 final class MaxLengthDocumentFilter extends DocumentFilter {
 
@@ -33,8 +33,8 @@ final class MaxLengthDocumentFilter extends DocumentFilter {
    *
    * @param field the text field to limit
    * @param maxLength the most characters the field may hold
-   * @throws IllegalArgumentException if the field's document does not support filters, or
-   *     maxLength is negative
+   * @throws IllegalArgumentException if the field's document does not support filters, or maxLength
+   *     is negative
    */
   static void apply(JTextComponent field, int maxLength) {
     Document document = field.getDocument();

@@ -141,12 +141,11 @@ class GameFlowTest {
   @Test
   void theWholeGameFromStartMenuToVictoryAndBack() {
     final List<Object> endTurnQuestions = new ArrayList<>();
-    gameView.addPropertyChangeListener(
-        event -> {
-          if (GameViewModel.END_TURN_QUESTION.equals(event.getPropertyName())) {
-            endTurnQuestions.add(event.getNewValue());
-          }
-        });
+    gameView.addPropertyChangeListener(event -> {
+      if (GameViewModel.END_TURN_QUESTION.equals(event.getPropertyName())) {
+        endTurnQuestions.add(event.getNewValue());
+      }
+    });
 
     // --- start menu ---
     assertEquals(Screen.START_MENU, viewManager.getActiveScreen());

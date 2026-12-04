@@ -41,22 +41,16 @@ class LongestRoadInteractorTest {
       }
 
       for (int i = 0; i < 10; i++) {
-        edges.add(new Edge(
-                i, vertices.get(i), vertices.get(i + 1)));
+        edges.add(new Edge(i, vertices.get(i), vertices.get(i + 1)));
       }
 
       for (int i = 11; i < 20; i++) {
-        edges.add(new Edge(
-                i, vertices.get(i), vertices.get(i + 1)));
+        edges.add(new Edge(i, vertices.get(i), vertices.get(i + 1)));
       }
 
       board = new Board(List.of(), vertices, edges);
 
-      game = new Game(
-              board,
-              List.of(alice, bob),
-              WeatherData.none(),
-              new Dice(new Random(1)));
+      game = new Game(board, List.of(alice, bob), WeatherData.none(), new Dice(new Random(1)));
     }
 
     private void addRoads(Player player, int start, int count) {
@@ -71,11 +65,9 @@ class LongestRoadInteractorTest {
   void noRoadsReturnsNoHolder() {
     TestGame data = new TestGame();
 
-    LongestRoadInteractor interactor =
-            new LongestRoadInteractor();
+    LongestRoadInteractor interactor = new LongestRoadInteractor();
 
-    LongestRoadOutputData outputData =
-            interactor.execute(new LongestRoadInputData(data.game));
+    LongestRoadOutputData outputData = interactor.execute(new LongestRoadInputData(data.game));
 
     assertNull(outputData.holderName());
     assertEquals(0, outputData.roadLength());
@@ -88,11 +80,9 @@ class LongestRoadInteractorTest {
 
     data.addRoads(data.alice, 0, 5);
 
-    LongestRoadInteractor interactor =
-            new LongestRoadInteractor();
+    LongestRoadInteractor interactor = new LongestRoadInteractor();
 
-    LongestRoadOutputData outputData =
-            interactor.execute(new LongestRoadInputData(data.game));
+    LongestRoadOutputData outputData = interactor.execute(new LongestRoadInputData(data.game));
 
     assertEquals("Alice", outputData.holderName());
     assertEquals(5, outputData.roadLength());
@@ -107,11 +97,9 @@ class LongestRoadInteractorTest {
 
     data.addRoads(data.alice, 0, 4);
 
-    LongestRoadInteractor interactor =
-            new LongestRoadInteractor();
+    LongestRoadInteractor interactor = new LongestRoadInteractor();
 
-    LongestRoadOutputData outputData =
-            interactor.execute(new LongestRoadInputData(data.game));
+    LongestRoadOutputData outputData = interactor.execute(new LongestRoadInputData(data.game));
 
     assertNull(outputData.holderName());
     assertEquals(0, outputData.roadLength());
@@ -122,13 +110,11 @@ class LongestRoadInteractorTest {
   void longerRoadTransfersHolderAndBonus() {
     TestGame data = new TestGame();
 
-    LongestRoadInteractor interactor =
-            new LongestRoadInteractor();
+    LongestRoadInteractor interactor = new LongestRoadInteractor();
 
     data.addRoads(data.alice, 0, 5);
 
-    LongestRoadOutputData firstOutput =
-            interactor.execute(new LongestRoadInputData(data.game));
+    LongestRoadOutputData firstOutput = interactor.execute(new LongestRoadInputData(data.game));
 
     assertEquals("Alice", firstOutput.holderName());
     assertEquals(5, firstOutput.roadLength());
@@ -136,8 +122,7 @@ class LongestRoadInteractorTest {
 
     data.addRoads(data.bob, 11, 6);
 
-    LongestRoadOutputData outputData =
-            interactor.execute(new LongestRoadInputData(data.game));
+    LongestRoadOutputData outputData = interactor.execute(new LongestRoadInputData(data.game));
 
     assertEquals("Bob", outputData.holderName());
     assertEquals(6, outputData.roadLength());
@@ -152,16 +137,14 @@ class LongestRoadInteractorTest {
   void tieKeepsCurrentHolder() {
     TestGame data = new TestGame();
 
-    LongestRoadInteractor interactor =
-            new LongestRoadInteractor();
+    LongestRoadInteractor interactor = new LongestRoadInteractor();
 
     data.addRoads(data.alice, 0, 5);
     interactor.execute(new LongestRoadInputData(data.game));
 
     data.addRoads(data.bob, 11, 5);
 
-    LongestRoadOutputData outputData =
-            interactor.execute(new LongestRoadInputData(data.game));
+    LongestRoadOutputData outputData = interactor.execute(new LongestRoadInputData(data.game));
 
     assertSame(data.alice, data.game.getLongestRoadHolder());
     assertEquals("Alice", outputData.holderName());
@@ -174,15 +157,13 @@ class LongestRoadInteractorTest {
   void repeatedExecutionDoesNotDuplicateBonus() {
     TestGame data = new TestGame();
 
-    LongestRoadInteractor interactor =
-            new LongestRoadInteractor();
+    LongestRoadInteractor interactor = new LongestRoadInteractor();
 
     data.addRoads(data.alice, 0, 5);
 
     interactor.execute(new LongestRoadInputData(data.game));
 
-    LongestRoadOutputData outputData =
-            interactor.execute(new LongestRoadInputData(data.game));
+    LongestRoadOutputData outputData = interactor.execute(new LongestRoadInputData(data.game));
 
     assertSame(data.alice, data.game.getLongestRoadHolder());
     assertEquals("Alice", outputData.holderName());
@@ -193,21 +174,16 @@ class LongestRoadInteractorTest {
 
   @Test
   void rejectsNullInputData() {
-    LongestRoadInteractor interactor =
-            new LongestRoadInteractor();
+    LongestRoadInteractor interactor = new LongestRoadInteractor();
 
-    assertThrows(
-            NullPointerException.class,
-            () -> interactor.execute(null));
+    assertThrows(NullPointerException.class, () -> interactor.execute(null));
   }
 
   @Test
   void noCurrentGameReturnsNoHolder() {
-    LongestRoadInteractor interactor =
-            new LongestRoadInteractor();
+    LongestRoadInteractor interactor = new LongestRoadInteractor();
 
-    LongestRoadOutputData outputData =
-            interactor.execute(new LongestRoadInputData(null));
+    LongestRoadOutputData outputData = interactor.execute(new LongestRoadInputData(null));
 
     assertNull(outputData.holderName());
     assertEquals(0, outputData.roadLength());
@@ -218,20 +194,17 @@ class LongestRoadInteractorTest {
     TestGame first = new TestGame();
     TestGame second = new TestGame();
 
-    LongestRoadInteractor interactor =
-            new LongestRoadInteractor();
+    LongestRoadInteractor interactor = new LongestRoadInteractor();
 
     first.addRoads(first.alice, 0, 5);
 
-    LongestRoadOutputData firstOutput =
-            interactor.execute(new LongestRoadInputData(first.game));
+    LongestRoadOutputData firstOutput = interactor.execute(new LongestRoadInputData(first.game));
 
     assertEquals("Alice", firstOutput.holderName());
 
     second.addRoads(second.bob, 11, 6);
 
-    LongestRoadOutputData secondOutput =
-            interactor.execute(new LongestRoadInputData(second.game));
+    LongestRoadOutputData secondOutput = interactor.execute(new LongestRoadInputData(second.game));
 
     assertEquals("Bob", secondOutput.holderName());
     assertEquals(6, secondOutput.roadLength());
@@ -242,13 +215,11 @@ class LongestRoadInteractorTest {
   void blockedRoadRemovesHolderAndBonus() {
     TestGame data = new TestGame();
 
-    LongestRoadInteractor interactor =
-            new LongestRoadInteractor();
+    LongestRoadInteractor interactor = new LongestRoadInteractor();
 
     data.addRoads(data.alice, 0, 6);
 
-    LongestRoadOutputData firstOutput =
-            interactor.execute(new LongestRoadInputData(data.game));
+    LongestRoadOutputData firstOutput = interactor.execute(new LongestRoadInputData(data.game));
 
     assertEquals("Alice", firstOutput.holderName());
     assertEquals(6, firstOutput.roadLength());
@@ -258,12 +229,9 @@ class LongestRoadInteractorTest {
 
     Vertex blockingVertex = data.board.getVertex(3);
 
-    data.board.placeBuilding(
-            blockingVertex,
-            new Settlement(data.bob, blockingVertex));
+    data.board.placeBuilding(blockingVertex, new Settlement(data.bob, blockingVertex));
 
-    LongestRoadOutputData outputData =
-            interactor.execute(new LongestRoadInputData(data.game));
+    LongestRoadOutputData outputData = interactor.execute(new LongestRoadInputData(data.game));
 
     assertNull(outputData.holderName());
     assertEquals(0, outputData.roadLength());
@@ -281,11 +249,9 @@ class LongestRoadInteractorTest {
     data.addRoads(data.alice, 0, 5);
     data.addRoads(data.bob, 11, 5);
 
-    LongestRoadInteractor interactor =
-            new LongestRoadInteractor();
+    LongestRoadInteractor interactor = new LongestRoadInteractor();
 
-    LongestRoadOutputData outputData =
-            interactor.execute(new LongestRoadInputData(data.game));
+    LongestRoadOutputData outputData = interactor.execute(new LongestRoadInputData(data.game));
 
     assertNull(outputData.holderName());
     assertEquals(0, outputData.roadLength());

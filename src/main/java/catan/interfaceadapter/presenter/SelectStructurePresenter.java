@@ -9,8 +9,8 @@ import java.util.HashSet;
 import java.util.Locale;
 
 /**
- * Highlights where the chosen structure can go. With a Build menu, the menu says where to place
- * it, or shows why it cannot be built, instead of the board.
+ * Highlights where the chosen structure can go. With a Build menu, the menu says where to place it,
+ * or shows why it cannot be built, instead of the board.
  */
 public class SelectStructurePresenter implements SelectStructureOutputBoundary {
   private final BoardViewModel viewModel;
@@ -35,13 +35,16 @@ public class SelectStructurePresenter implements SelectStructureOutputBoundary {
   @Override
   public void prepareSuccessView(SelectStructureOutputData outputData) {
     BoardState state = viewModel.getState();
-    state.select(outputData.structure(), outputData.locationKind(),
+    state.select(
+        outputData.structure(),
+        outputData.locationKind(),
         new HashSet<>(outputData.validLocationIds()));
     if (buildMenu == null) {
       String what = outputData.structure().toLowerCase(Locale.ROOT);
       String where = BoardState.EDGE.equals(outputData.locationKind()) ? "edge" : "corner";
-      state.setMessage(outputData.playerName() + ": click a highlighted " + where
-          + " to build a " + what + ".", false);
+      state.setMessage(
+          outputData.playerName() + ": click a highlighted " + where + " to build a " + what + ".",
+          false);
     } else {
       // The Build menu says where to place it.
       state.setMessage("", false);

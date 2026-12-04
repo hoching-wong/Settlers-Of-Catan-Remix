@@ -261,8 +261,7 @@ public class AppBuilder {
         new ResourceShopController(
             new ResourceShopInteractor(
                 gameRepository,
-                new ResourceShopPresenter(
-                    resourceShopViewModel, statusController::execute, game)));
+                new ResourceShopPresenter(resourceShopViewModel, statusController::execute, game)));
     final ResourceShopPanel resourceShopPanel =
         new ResourceShopPanel(resourceShopController, resourceShopViewModel, statusViewModel);
 
@@ -301,8 +300,7 @@ public class AppBuilder {
     final SelectStructureController selectStructure =
         new SelectStructureController(
             new SelectStructureInteractor(
-                gameRepository,
-                new SelectStructurePresenter(boardViewModel, buildMenuViewModel)));
+                gameRepository, new SelectStructurePresenter(boardViewModel, buildMenuViewModel)));
 
     LongestRoadInputBoundary longestRoadInteractor = new LongestRoadInteractor();
 
@@ -384,14 +382,13 @@ public class AppBuilder {
     gameView.setActionGuard(buildMenuPanel::allowOtherAction);
     // The Build and Rolled Dice menus do not block the game window, so they are closed when the
     // game ends, and the roll is cleared for the next game.
-    viewManager.addPropertyChangeListener(
-        event -> {
-          if (viewManager.getActiveScreen() != Screen.GAME) {
-            BuildMenuDialog.close(buildMenuPanel);
-            RolledDiceDialog.close(rolledDicePanel);
-            rolledDiceViewModel.clear();
-          }
-        });
+    viewManager.addPropertyChangeListener(event -> {
+      if (viewManager.getActiveScreen() != Screen.GAME) {
+        BuildMenuDialog.close(buildMenuPanel);
+        RolledDiceDialog.close(rolledDicePanel);
+        rolledDiceViewModel.clear();
+      }
+    });
     gameView.setResourceShopOpener(window -> resourceShopOpener.accept(window, resourceShopPanel));
 
     GameOverView gameOverView = new GameOverView(gameOver, restartGame);
@@ -418,7 +415,7 @@ public class AppBuilder {
    * @return the window's content
    */
   JComponent buildContent(Runnable quit) {
-    ScreenSwitcher screens = buildScreens();
+    final ScreenSwitcher screens = buildScreens();
     quitBar =
         quitConfirm == null
             ? new QuitBar(viewManager, quit)
@@ -463,11 +460,10 @@ public class AppBuilder {
     // The X button goes through the same check as the Quit button, so it must not close by itself.
     frame.setDefaultCloseOperation(WindowConstants.DO_NOTHING_ON_CLOSE);
     frame.setContentPane(
-        buildContent(
-            () -> {
-              frame.dispose();
-              exit.run();
-            }));
+        buildContent(() -> {
+          frame.dispose();
+          exit.run();
+        }));
     frame.addWindowListener(quitBar.closeButtonListener());
     frame.setMinimumSize(new Dimension(720, 680));
     // Wide enough for the board next to a side panel that has grown for 20-character names.
@@ -525,11 +521,10 @@ public class AppBuilder {
    * @return the executor service
    */
   private static ExecutorService daemonExecutor() {
-    return Executors.newSingleThreadExecutor(
-        task -> {
-          Thread thread = new Thread(task, "start-game");
-          thread.setDaemon(true);
-          return thread;
-        });
+    return Executors.newSingleThreadExecutor(task -> {
+      Thread thread = new Thread(task, "start-game");
+      thread.setDaemon(true);
+      return thread;
+    });
   }
 }

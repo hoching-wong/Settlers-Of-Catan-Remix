@@ -58,11 +58,10 @@ class AppBuilderQuitTest {
   private GameSetupPanel setup;
 
   {
-    builder.setQuitConfirm(
-        window -> {
-          questions++;
-          return answerYes;
-        });
+    builder.setQuitConfirm(window -> {
+      questions++;
+      return answerYes;
+    });
     builder.setGameSetupOpener((window, panel) -> setup = panel);
   }
 

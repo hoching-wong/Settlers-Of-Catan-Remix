@@ -360,7 +360,7 @@ class EndTurnInteractorTest {
   }
 
   @Test
-  void aRefusedEndTurnSavesNothing() {
+  void refusedEndTurnSavesNothing() {
     playingGame(2);
     int before = repository.saves;
 

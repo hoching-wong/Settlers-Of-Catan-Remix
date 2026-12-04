@@ -9,9 +9,7 @@ import catan.usecase.longestroad.LongestRoadOutputData;
 import java.util.concurrent.atomic.AtomicInteger;
 import org.junit.jupiter.api.Test;
 
-/**
- * Tests for LongestRoadPresenter.
- */
+/** Tests for LongestRoadPresenter. */
 class LongestRoadPresenterTest {
 
   @Test
@@ -55,8 +53,7 @@ class LongestRoadPresenterTest {
     LongestRoadPresenter presenter = new LongestRoadPresenter(viewModel);
     AtomicInteger notificationCount = new AtomicInteger();
 
-    viewModel.addPropertyChangeListener(
-            event -> notificationCount.incrementAndGet());
+    viewModel.addPropertyChangeListener(event -> notificationCount.incrementAndGet());
 
     presenter.present(new LongestRoadOutputData("Alice", 6));
 
@@ -65,9 +62,7 @@ class LongestRoadPresenterTest {
 
   @Test
   void presenterRejectsNullViewModel() {
-    assertThrows(
-            NullPointerException.class,
-            () -> new LongestRoadPresenter(null));
+    assertThrows(NullPointerException.class, () -> new LongestRoadPresenter(null));
   }
 
   @Test
@@ -75,8 +70,6 @@ class LongestRoadPresenterTest {
     LongestRoadViewModel viewModel = new LongestRoadViewModel();
     LongestRoadPresenter presenter = new LongestRoadPresenter(viewModel);
 
-    assertThrows(
-            NullPointerException.class,
-            () -> presenter.present(null));
+    assertThrows(NullPointerException.class, () -> presenter.present(null));
   }
 }

@@ -6,14 +6,13 @@ import java.util.List;
 import java.util.Random;
 
 /**
- * The pieces in the box for a standard board: 19 terrain hexes and 18 number tokens.
- * Each call returns a new list, so callers can shuffle it.
+ * The pieces in the box for a standard board: 19 terrain hexes and 18 number tokens. Each call
+ * returns a new list, so callers can shuffle it.
  */
 public final class StandardPieces {
   private static final int[] TOKENS = {2, 3, 3, 4, 4, 5, 5, 6, 6, 8, 8, 9, 9, 10, 10, 11, 11, 12};
 
-  private StandardPieces() {
-  }
+  private StandardPieces() {}
 
   /** 4 forest, 3 hills, 4 fields, 4 pasture, 3 mountains, 1 desert. */
   public static List<TerrainType> terrainPool() {
@@ -35,8 +34,8 @@ public final class StandardPieces {
   }
 
   /**
-   * All 19 terrains in tile-id order: the 18 resource hexes shuffled, and the desert always on
-   * the centre tile ({@link HexCoordinate#CENTRE_TILE_ID}).
+   * All 19 terrains in tile-id order: the 18 resource hexes shuffled, and the desert always on the
+   * centre tile ({@link HexCoordinate#CENTRE_TILE_ID}).
    */
   public static List<TerrainType> shuffledTerrainsWithDesertInCentre(Random random) {
     List<TerrainType> terrains = resourceTerrainPool();

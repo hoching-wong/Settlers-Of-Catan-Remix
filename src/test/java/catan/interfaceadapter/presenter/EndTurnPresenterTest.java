@@ -57,7 +57,7 @@ class EndTurnPresenterTest {
   }
 
   @Test
-  void aRefusedEndOfTurnKeepsTheRoll() {
+  void refusedEndOfTurnKeepsTheRoll() {
     RolledDiceViewModel menu = new RolledDiceViewModel();
     menu.setRoll(3, 3, 6, java.util.Map.of());
 
@@ -70,11 +70,10 @@ class EndTurnPresenterTest {
   void asksThePlayerWhenTheyCanStillBuildAndKeepsTheTurn() {
     game.setTurn("Ann", "Build, Trade, End Turn");
     List<Object> questions = new ArrayList<>();
-    game.addPropertyChangeListener(
-        event -> {
-          assertEquals(GameViewModel.END_TURN_QUESTION, event.getPropertyName());
-          questions.add(event.getNewValue());
-        });
+    game.addPropertyChangeListener(event -> {
+      assertEquals(GameViewModel.END_TURN_QUESTION, event.getPropertyName());
+      questions.add(event.getNewValue());
+    });
 
     presenter.presentCanStillBuild();
 

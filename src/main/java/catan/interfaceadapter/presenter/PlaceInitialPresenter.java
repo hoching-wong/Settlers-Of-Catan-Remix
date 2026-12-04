@@ -78,8 +78,8 @@ public class PlaceInitialPresenter implements PlaceInitialOutputBoundary {
   }
 
   /**
-   * "Ann placed a road." or "Ann placed a settlement." The second settlement also says what it
-   * brought in on the line under it, such as "Ann got 1 Lumber 2 Grain."
+   * Describes the most recent initial placement.
+   * The second settlement also shows the resources gained on a separate line.
    */
   private static List<ActionPart> previousAction(PlaceInitialOutputData out) {
     String placed = out.placed() == SetupStep.ROAD ? "road" : "settlement";

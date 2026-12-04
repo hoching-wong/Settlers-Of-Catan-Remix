@@ -37,11 +37,10 @@ class AppBuilderEndTurnTest {
   @BeforeEach
   void playUntilAnnHasRolled() {
     builder.setGameSetupOpener((window, panel) -> setup = panel);
-    builder.setEndTurnConfirm(
-        (window, question) -> {
-          questions.add(question);
-          return answerYes;
-        });
+    builder.setEndTurnConfirm((window, question) -> {
+      questions.add(question);
+      return answerYes;
+    });
     app = builder.buildScreens();
 
     find(app, "play", JButton.class).doClick();

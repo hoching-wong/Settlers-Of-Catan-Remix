@@ -55,8 +55,10 @@ class AppBuilderWinRecordsTest {
   private final List<LeaderboardPanel> openedPanels = new ArrayList<>();
   private AppBuilder builder;
   private ScreenSwitcher app;
+
   /** The game setup form, handed over by the Play button instead of opening in a window. */
   private GameSetupPanel setup;
+
   /** The Build menu, handed over by the Build button instead of opening in a window. */
   private BuildMenuPanel buildMenu;
 

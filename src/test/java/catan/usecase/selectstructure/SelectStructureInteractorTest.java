@@ -56,8 +56,9 @@ class SelectStructureInteractorTest {
     assertEquals(expected, presenter.success.validLocationIds());
     assertFalse(expected.isEmpty());
     for (int id : presenter.success.validLocationIds()) {
-      assertTrue(game.getBoard().isValidRoadLocation(game.getBoard().getEdge(id),
-          game.getCurrentPlayer(), null));
+      assertTrue(
+          game.getBoard()
+              .isValidRoadLocation(game.getBoard().getEdge(id), game.getCurrentPlayer(), null));
     }
   }
 
@@ -67,8 +68,12 @@ class SelectStructureInteractorTest {
     Player ann = game.getCurrentPlayer();
     interactor.execute(new SelectStructureInputData(StructureType.CITY));
     assertEquals("VERTEX", presenter.success.locationKind());
-    List<Integer> own = ann.getBuildings().stream().map(Building::getLocation)
-        .map(v -> v.getId()).sorted().toList();
+    List<Integer> own =
+        ann.getBuildings().stream()
+            .map(Building::getLocation)
+            .map(v -> v.getId())
+            .sorted()
+            .toList();
     assertEquals(own, presenter.success.validLocationIds());
   }
 

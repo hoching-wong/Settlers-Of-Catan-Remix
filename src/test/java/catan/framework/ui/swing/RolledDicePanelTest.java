@@ -182,7 +182,7 @@ class RolledDicePanelTest {
   }
 
   @Test
-  void keepsTheSameWidthWhenAFewResourcesAreReceived() {
+  void keepsTheSameWidthWhenFewResourcesAreReceived() {
     players("Ann", "Bob");
     int blank = panel.getPreferredSize().width;
 
@@ -192,7 +192,7 @@ class RolledDicePanelTest {
   }
 
   @Test
-  void hasARollOnlyOnceTheDiceAreRolled() {
+  void hasRollOnlyOnceTheDiceAreRolled() {
     assertFalse(panel.hasRoll());
 
     roll(1, 1, Map.of());
@@ -201,7 +201,7 @@ class RolledDicePanelTest {
   }
 
   @Test
-  void aDieIsDrawnForEveryValue() {
+  void dieIsDrawnForEveryValue() {
     RolledDicePanel.DieFaceIcon face = new RolledDicePanel.DieFaceIcon();
     for (int value = 0; value <= 6; value++) {
       face.setValue(value);

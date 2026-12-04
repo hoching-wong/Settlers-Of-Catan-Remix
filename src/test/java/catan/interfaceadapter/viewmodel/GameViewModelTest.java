@@ -121,7 +121,7 @@ class GameViewModelTest {
   }
 
   @Test
-  void aNewGameAndAResetForgetThePreviousAction() {
+  void newGameAndResetForgetThePreviousAction() {
     viewModel.setPreviousAction(List.of(ActionPart.words("Ann ended their turn.")));
     viewModel.startGame("Bob", "Place your settlement");
     assertEquals(List.of(), viewModel.getPreviousAction());
@@ -144,7 +144,7 @@ class GameViewModelTest {
   // ---- the starting placements ----
 
   @Test
-  void aNewGameStartsWithTheStartingPlacements() {
+  void newGameStartsWithTheStartingPlacements() {
     GameViewModel game = new GameViewModel();
     assertFalse(game.isPlacingStartingPieces());
 
@@ -154,7 +154,7 @@ class GameViewModelTest {
   }
 
   @Test
-  void duringTheStartingPlacementsAButtonIsRefusedWithAnError() {
+  void duringStartingPlacementsButtonIsRefusedWithAnError() {
     GameViewModel game = new GameViewModel();
     game.startGame("Ann", "Place a settlement");
 

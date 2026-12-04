@@ -7,8 +7,8 @@ import catan.entity.StructureType;
 import catan.entity.Vertex;
 
 /**
- * A settlement goes on an empty corner that touches one of the player's roads and is at least
- * 2 edges from every other settlement or city.
+ * A settlement goes on an empty corner that touches one of the player's roads and is at least 2
+ * edges from every other settlement or city.
  */
 public class SettlementPlacement implements PlacementStrategy {
   @Override

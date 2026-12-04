@@ -281,7 +281,7 @@ public class LongestRoadPanel extends JPanel implements PropertyChangeListener {
     drawing.setColor(BORDER_COLOR);
 
     drawing.draw(
-            new RoundRectangle2D.Double(0.5, 0.5, getWidth() - 1.0, getHeight() - 1.0, 12, 12));
+        new RoundRectangle2D.Double(0.5, 0.5, getWidth() - 1.0, getHeight() - 1.0, 12, 12));
 
     drawing.dispose();
   }

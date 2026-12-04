@@ -239,11 +239,10 @@ class RulesDialogTest {
     JScrollPane scroll = find(dialog.getContentPane(), "rulesScroll", JScrollPane.class);
 
     try {
-      SwingUtilities.invokeAndWait(
-          () -> {
-            dialog.setModalityType(Dialog.ModalityType.MODELESS);
-            dialog.setVisible(true);
-          });
+      SwingUtilities.invokeAndWait(() -> {
+        dialog.setModalityType(Dialog.ModalityType.MODELESS);
+        dialog.setVisible(true);
+      });
       // The window takes a moment to appear on screen, which is when it used to scroll down.
       for (int i = 0; i < 20; i++) {
         Thread.sleep(50);

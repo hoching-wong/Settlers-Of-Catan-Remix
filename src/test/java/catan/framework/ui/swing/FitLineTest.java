@@ -47,7 +47,7 @@ class FitLineTest {
   }
 
   @Test
-  void aOneRowLineShrinksInsteadOfWrapping() {
+  void oneRowLineShrinksInsteadOfWrapping() {
     JLabel first = add(oneRow, "Current turn: ");
     JLabel second = add(oneRow, "WWWWWWWWWWWWWWWWWWWW");
     int natural = first.getPreferredSize().width + second.getPreferredSize().width;
@@ -73,7 +73,7 @@ class FitLineTest {
   }
 
   @Test
-  void aTwoRowLineWrapsAtFullSizeBeforeItShrinks() {
+  void twoRowLineWrapsAtFullSizeBeforeItShrinks() {
     JLabel first = add(twoRows, "Ann rolled an 8. ");
     JLabel second = add(twoRows, "Bob got 2 Lumber.");
 
@@ -117,10 +117,10 @@ class FitLineTest {
   }
 
   @Test
-  void aOneRowLineKeepsItsHeightWhenItsWordsShrink() {
+  void oneRowLineKeepsItsHeightWhenItsWordsShrink() {
     add(oneRow, "Current turn: Ann");
     layOut(oneRow, 1000);
-    int height = oneRow.getPreferredSize().height;
+    final int height = oneRow.getPreferredSize().height;
 
     oneRow.removePartsFrom(0);
     add(oneRow, "Current turn: WWWWWWWWWWWWWWWWWWWW");
@@ -131,7 +131,7 @@ class FitLineTest {
   }
 
   @Test
-  void aReservedRowHeightKeepsRoomForAnIconThatIsNotThereYet() {
+  void reservedRowHeightKeepsRoomForAnIconThatIsNotThereYet() {
     JLabel heading = add(oneRow, "Previous action: ");
     oneRow.reserveRowHeight(heading.getPreferredSize().height + 10);
 
@@ -139,8 +139,8 @@ class FitLineTest {
   }
 
   @Test
-  void aNewRowCanBeStartedEvenWhenThereIsRoom() {
-    JLabel roll = add(twoRows, "Ann rolled an 8.");
+  void newRowCanBeStartedEvenWhenThereIsRoom() {
+    final JLabel roll = add(twoRows, "Ann rolled an 8.");
     twoRows.startNewRow();
     JLabel gains = add(twoRows, "Bob got 2 Lumber.");
 
@@ -153,7 +153,7 @@ class FitLineTest {
 
   @Test
   void removingPartsKeepsTheOnesBeforeAndForgetsTheirNewRow() {
-    JLabel heading = add(twoRows, "Previous action: ");
+    final JLabel heading = add(twoRows, "Previous action: ");
     twoRows.startNewRow();
     add(twoRows, "Bob got 2 Lumber.");
 

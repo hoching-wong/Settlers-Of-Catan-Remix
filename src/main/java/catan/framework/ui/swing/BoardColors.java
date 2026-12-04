@@ -35,8 +35,7 @@ public final class BoardColors {
           "PASTURE", "WOOL",
           "MOUNTAINS", "ORE");
 
-  private BoardColors() {
-  }
+  private BoardColors() {}
 
   /**
    * Returns the resource a terrain produces.

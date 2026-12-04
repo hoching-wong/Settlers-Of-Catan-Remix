@@ -13,11 +13,11 @@ import java.util.Objects;
 import java.util.Random;
 
 /**
- * Generates a random board for the next game and stores it in the {@link BoardRepository}.
- * It refuses while a {@link Game} is still being played.
+ * Generates a random board for the next game and stores it in the {@link BoardRepository}. It
+ * refuses while a {@link Game} is still being played.
  *
- * <p>The layout rule is a {@link BoardLayoutStrategy} given to the constructor (Strategy
- * pattern), so the interactor does not change when the team picks a different rule.
+ * <p>The layout rule is a {@link BoardLayoutStrategy} given to the constructor (Strategy pattern),
+ * so the interactor does not change when the team picks a different rule.
  */
 public class GenerateBoardInteractor implements GenerateBoardInputBoundary {
   private final GameRepository gameRepository;
@@ -26,8 +26,11 @@ public class GenerateBoardInteractor implements GenerateBoardInputBoundary {
   private final BoardLayoutStrategy layoutStrategy;
 
   /** Creates the interactor with the layout rule used for every new board. */
-  public GenerateBoardInteractor(GameRepository gameRepository, BoardRepository boardRepository,
-                   GenerateBoardOutputBoundary presenter, BoardLayoutStrategy layoutStrategy) {
+  public GenerateBoardInteractor(
+      GameRepository gameRepository,
+      BoardRepository boardRepository,
+      GenerateBoardOutputBoundary presenter,
+      BoardLayoutStrategy layoutStrategy) {
     this.gameRepository = Objects.requireNonNull(gameRepository, "gameRepository");
     this.boardRepository = Objects.requireNonNull(boardRepository, "boardRepository");
     this.presenter = Objects.requireNonNull(presenter, "presenter");

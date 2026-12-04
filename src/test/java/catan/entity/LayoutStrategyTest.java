@@ -54,8 +54,9 @@ class LayoutStrategyTest {
   void plainRandomSometimesDoesPutThemTogether() {
     boolean found = false;
     for (long seed = 0; seed < 300 && !found; seed++) {
-      found = BalancedLayoutStrategy.hasAdjacentRedNumbers(
-          new RandomLayoutStrategy().createLayout(new Random(seed)));
+      found =
+          BalancedLayoutStrategy.hasAdjacentRedNumbers(
+              new RandomLayoutStrategy().createLayout(new Random(seed)));
     }
     assertTrue(found, "the balanced rule should be doing something");
   }
@@ -63,10 +64,11 @@ class LayoutStrategyTest {
   @Test
   void sameSeedSameLayoutDifferentSeedsDiffer() {
     BoardLayoutStrategy s = new BalancedLayoutStrategy();
-    assertEquals(s.createLayout(new Random(5)).getNumberTokens(),
+    assertEquals(
+        s.createLayout(new Random(5)).getNumberTokens(),
         s.createLayout(new Random(5)).getNumberTokens());
-    assertEquals(s.createLayout(new Random(5)).getTerrains(),
-        s.createLayout(new Random(5)).getTerrains());
+    assertEquals(
+        s.createLayout(new Random(5)).getTerrains(), s.createLayout(new Random(5)).getTerrains());
     Set<List<TerrainType>> seen = new HashSet<>();
     for (long seed = 0; seed < 10; seed++) {
       seen.add(s.createLayout(new Random(seed)).getTerrains());
@@ -80,8 +82,8 @@ class LayoutStrategyTest {
     List<Integer> tokens =
         new ArrayList<>(List.of(6, 8, 2, 3, 3, 4, 4, 5, 5, 6, 8, 9, 9, 10, 10, 11, 11, 12));
     // tiles 0 and 1 are neighbours on the top row
-    assertTrue(BalancedLayoutStrategy.hasAdjacentRedNumbers(
-        BoardLayout.assignTokens(terrains, tokens)));
+    assertTrue(
+        BalancedLayoutStrategy.hasAdjacentRedNumbers(BoardLayout.assignTokens(terrains, tokens)));
     assertTrue(BalancedLayoutStrategy.isRed(6));
     assertTrue(BalancedLayoutStrategy.isRed(8));
     assertFalse(BalancedLayoutStrategy.isRed(5));
@@ -101,8 +103,8 @@ class LayoutStrategyTest {
   void desertIsAlwaysTheCentreTile() {
     assertEquals(9, HexCoordinate.CENTRE_TILE_ID);
     for (long seed = 0; seed < 100; seed++) {
-      for (BoardLayoutStrategy s
-          : List.of(new RandomLayoutStrategy(), new BalancedLayoutStrategy())) {
+      for (BoardLayoutStrategy s :
+          List.of(new RandomLayoutStrategy(), new BalancedLayoutStrategy())) {
         BoardLayout layout = s.createLayout(new Random(seed));
         assertEquals(TerrainType.DESERT, layout.terrainAt(HexCoordinate.CENTRE_TILE_ID));
         assertEquals(Tile.NO_TOKEN, layout.numberTokenAt(HexCoordinate.CENTRE_TILE_ID));

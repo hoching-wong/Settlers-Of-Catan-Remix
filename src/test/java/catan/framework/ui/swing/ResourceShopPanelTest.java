@@ -381,7 +381,8 @@ class ResourceShopPanelTest {
   }
 
   private static JLabel findLabelContaining(Component component, String text) {
-    if (component instanceof JLabel label && label.getText() != null
+    if (component instanceof JLabel label
+        && label.getText() != null
         && label.getText().contains(text)) {
       return label;
     }

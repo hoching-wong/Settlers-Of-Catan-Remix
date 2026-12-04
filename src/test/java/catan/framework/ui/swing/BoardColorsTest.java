@@ -25,10 +25,9 @@ class BoardColorsTest {
   }
 
   @Test
-  void aTileIsTheSameColourAsItsResourceChips() {
-    TERRAINS.forEach(
-        (terrain, resource) ->
-            assertEquals(UiStyle.resourceColor(resource), BoardColors.terrain(terrain), terrain));
+  void tileIsTheSameColourAsItsResourceChips() {
+    TERRAINS.forEach((terrain, resource) ->
+        assertEquals(UiStyle.resourceColor(resource), BoardColors.terrain(terrain), terrain));
   }
 
   @Test
@@ -58,8 +57,9 @@ class BoardColorsTest {
     assertEquals(new Color(0x568C65), BoardColors.player(3), "green");
   }
 
+
   @Test
-  void aPieceWithNoPlayerIsGrey() {
+  void pieceWithNoPlayerIsGrey() {
     assertEquals(Color.GRAY, BoardColors.player(-1));
   }
 }

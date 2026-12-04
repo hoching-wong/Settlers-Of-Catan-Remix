@@ -623,7 +623,7 @@ class PlaceInitialInteractorTest {
   }
 
   @Test
-  void aRefusedPlacementSavesNothing() {
+  void refusedPlacementSavesNothing() {
     newGame(2);
     int before = repository.saves;
 

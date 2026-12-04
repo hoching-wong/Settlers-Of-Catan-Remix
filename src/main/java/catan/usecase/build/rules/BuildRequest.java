@@ -8,8 +8,8 @@ import catan.usecase.build.placement.PlacementStrategy;
 /**
  * What a rule needs to decide whether a build is allowed.
  *
- * @param locationId the vertex or edge id, or {@link #NO_LOCATION} when only the structure has
- *                   been chosen (no location clicked yet)
+ * @param locationId the vertex or edge id, or {@link #NO_LOCATION} when only the structure has been
+ *     chosen (no location clicked yet)
  */
 public record BuildRequest(Game game, PlacementStrategy placement, int locationId) {
   public static final int NO_LOCATION = -1;

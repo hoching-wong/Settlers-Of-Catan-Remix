@@ -68,8 +68,8 @@ public class BuildMenuDialog extends JDialog {
   }
 
   /**
-   * Clears any old error, then shows the menu beside the game window if the screen has room, so
-   * the whole board stays in view. Otherwise it opens in the game window's top right corner.
+   * Clears any old error, then shows the menu beside the game window if the screen has room, so the
+   * whole board stays in view. Otherwise it opens in the game window's top right corner.
    */
   public void open() {
     panel.prepareForDisplay();
@@ -122,13 +122,12 @@ public class BuildMenuDialog extends JDialog {
    * @param panel the Build menu
    */
   public static void close(BuildMenuPanel panel) {
-    SwingThread.run(
-        () -> {
-          BuildMenuDialog dialog = openDialog(panel);
-          if (dialog != null) {
-            dialog.dispose();
-          }
-        });
+    SwingThread.run(() -> {
+      BuildMenuDialog dialog = openDialog(panel);
+      if (dialog != null) {
+        dialog.dispose();
+      }
+    });
   }
 
   /**

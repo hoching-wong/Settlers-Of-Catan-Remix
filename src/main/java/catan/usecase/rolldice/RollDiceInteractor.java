@@ -57,16 +57,14 @@ public class RollDiceInteractor implements RollDiceInputBoundary {
     Map<Player, Map<ResourceType, Integer>> produced =
         ProductionCalculator.distribute(game.getBoard(), dice.getTotal(), game.getWeather());
     Map<String, Map<String, Integer>> gains = new LinkedHashMap<>();
-    produced.forEach(
-        (player, resources) -> {
-          Map<String, Integer> byName = new LinkedHashMap<>();
-          resources.forEach(
-              (type, amount) -> {
-                player.getResources().addResource(type, amount);
-                byName.put(type.name(), amount);
-              });
-          gains.put(player.getName(), byName);
-        });
+    produced.forEach((player, resources) -> {
+      Map<String, Integer> byName = new LinkedHashMap<>();
+      resources.forEach((type, amount) -> {
+        player.getResources().addResource(type, amount);
+        byName.put(type.name(), amount);
+      });
+      gains.put(player.getName(), byName);
+    });
     game.markRolled();
     gameRepository.save(game);
 

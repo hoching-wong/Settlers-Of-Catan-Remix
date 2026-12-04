@@ -133,7 +133,7 @@ class StartMenuViewTest {
   }
 
   @Test
-  void theTitleIsAYellowThatStandsOutOnTheRedSky() {
+  void yellowTitleStandsOutOnTheRedSky() {
     Color colour = title().getForeground();
 
     assertEquals(StartMenuView.TITLE_COLOR, colour);

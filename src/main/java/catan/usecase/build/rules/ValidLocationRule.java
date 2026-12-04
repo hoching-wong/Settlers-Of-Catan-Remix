@@ -6,8 +6,10 @@ import java.util.Optional;
 public class ValidLocationRule extends BuildRule {
   @Override
   protected Optional<String> checkThis(BuildRequest request) {
-    boolean valid = request.placement().isValidLocation(
-        request.game().getBoard(), request.player(), request.locationId());
+    boolean valid =
+        request
+            .placement()
+            .isValidLocation(request.game().getBoard(), request.player(), request.locationId());
     return valid ? Optional.empty() : Optional.of(request.placement().invalidLocationMessage());
   }
 }

@@ -47,8 +47,8 @@ class BoardSnapshotTest {
 
     BoardSnapshot snap = BoardSnapshot.of(board, List.of(ann, bob));
     assertEquals(new BoardSnapshot.VertexData(0, BoardSnapshot.CITY, 1), snap.vertices().get(0));
-    assertEquals(new BoardSnapshot.VertexData(20, BoardSnapshot.SETTLEMENT, 0),
-        snap.vertices().get(20));
+    assertEquals(
+        new BoardSnapshot.VertexData(20, BoardSnapshot.SETTLEMENT, 0), snap.vertices().get(20));
     assertEquals(BoardSnapshot.NONE, snap.vertices().get(1).building());
     assertEquals(0, snap.edges().get(5).ownerIndex());
     assertEquals(BoardSnapshot.NO_OWNER, snap.edges().get(6).ownerIndex());

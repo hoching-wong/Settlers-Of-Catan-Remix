@@ -246,7 +246,7 @@ class GameStatusPanelTest {
   }
 
   @Test
-  void aTwentyCharacterLongestRoadHolderNeedsNoMoreRoomThanThePlayerCards() throws Exception {
+  void twentyCharacterLongestRoadHolderNeedsNoMoreRoomThanThePlayerCards() throws Exception {
     SwingUtilities.invokeAndWait(() -> {
       status.setStatus(List.of(alice, longName), "Alice", "", "");
       final int cardsOnly = panel.getPreferredSize().width;

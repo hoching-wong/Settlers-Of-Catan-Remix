@@ -265,10 +265,9 @@ class GameSetupPanelTest {
   @Test
   void theButtonComesBackEvenIfStartingFails() {
     StartGameController failing =
-        new StartGameController(
-            data -> {
-              throw new IllegalStateException("boom");
-            });
+        new StartGameController(data -> {
+          throw new IllegalStateException("boom");
+        });
     GameSetupPanel broken =
         new GameSetupPanel(
             viewModel,
@@ -296,11 +295,10 @@ class GameSetupPanelTest {
         new GameSetupPanel(
             viewModel, new StartGameController(data -> calls.add("start")), Runnable::run);
     withBoard.setGenerateBoardController(
-        new GenerateBoardController(
-            data -> {
-              assertNull(data.seed(), "a different board every game");
-              calls.add("generate");
-            }));
+        new GenerateBoardController(data -> {
+          assertNull(data.seed(), "a different board every game");
+          calls.add("generate");
+        }));
     find(withBoard, "city", JComboBox.class).setSelectedItem("Toronto");
     find(withBoard, "start", JButton.class).doClick();
     assertEquals(List.of("generate", "start"), calls);

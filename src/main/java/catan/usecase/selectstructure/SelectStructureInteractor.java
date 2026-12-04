@@ -12,8 +12,8 @@ import java.util.Objects;
 import java.util.Optional;
 
 /**
- * Checks that the player may build the chosen structure at all (same rule chain as the build,
- * minus the location), then lists every place it could go. Nothing on the board changes.
+ * Checks that the player may build the chosen structure at all (same rule chain as the build, minus
+ * the location), then lists every place it could go. Nothing on the board changes.
  */
 public class SelectStructureInteractor implements SelectStructureInputBoundary {
   private final GameRepository repository;
@@ -22,15 +22,18 @@ public class SelectStructureInteractor implements SelectStructureInputBoundary {
   private final BuildRule rules;
 
   /** Uses the normal road, settlement and city rules. */
-  public SelectStructureInteractor(GameRepository repository,
-      SelectStructureOutputBoundary presenter) {
-    this(repository, presenter, PlacementStrategies.standard(),
-        BuildRules.beforeChoosingLocation());
+  public SelectStructureInteractor(
+      GameRepository repository, SelectStructureOutputBoundary presenter) {
+    this(
+        repository, presenter, PlacementStrategies.standard(), BuildRules.beforeChoosingLocation());
   }
 
   /** Uses the given placement and build rules, for example in tests. */
-  public SelectStructureInteractor(GameRepository repository,
-      SelectStructureOutputBoundary presenter, PlacementStrategies placements, BuildRule rules) {
+  public SelectStructureInteractor(
+      GameRepository repository,
+      SelectStructureOutputBoundary presenter,
+      PlacementStrategies placements,
+      BuildRule rules) {
     this.repository = Objects.requireNonNull(repository, "repository");
     this.presenter = Objects.requireNonNull(presenter, "presenter");
     this.placements = Objects.requireNonNull(placements, "placements");
@@ -53,12 +56,17 @@ public class SelectStructureInteractor implements SelectStructureInputBoundary {
     }
     List<Integer> valid = placement.validLocations(game.getBoard(), game.getCurrentPlayer());
     if (valid.isEmpty()) {
-      presenter.prepareFailView("There is nowhere you can build a "
-          + inputData.structure().name().toLowerCase(java.util.Locale.ROOT) + " right now.");
+      presenter.prepareFailView(
+          "There is nowhere you can build a "
+              + inputData.structure().name().toLowerCase(java.util.Locale.ROOT)
+              + " right now.");
       return;
     }
-    presenter.prepareSuccessView(new SelectStructureOutputData(
-        inputData.structure().name(), placement.locationKind().name(), valid,
-        game.getCurrentPlayer().getName()));
+    presenter.prepareSuccessView(
+        new SelectStructureOutputData(
+            inputData.structure().name(),
+            placement.locationKind().name(),
+            valid,
+            game.getCurrentPlayer().getName()));
   }
 }

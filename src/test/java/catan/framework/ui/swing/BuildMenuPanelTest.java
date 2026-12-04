@@ -78,7 +78,7 @@ class BuildMenuPanelTest {
   }
 
   @Test
-  void eachRowHasTheBuildingThenItsCostThenABuildButton() {
+  void eachRowHasTheBuildingThenItsCostThenBuildButton() {
     layOutPanel();
 
     for (String building : BuildMenuPanel.BUILDINGS) {
@@ -193,10 +193,10 @@ class BuildMenuPanelTest {
   }
 
   @Test
-  void aLongErrorWrapsInsteadOfWideningTheMenu() {
+  void longErrorWrapsInsteadOfWideningTheMenu() {
     layOutPanel();
-    int width = panel.getPreferredSize().width;
-    int height = panel.getPreferredSize().height;
+    final int width = panel.getPreferredSize().width;
+    final int height = panel.getPreferredSize().height;
 
     viewModel.setError(
         "You do not have enough resources to build a settlement. You need 1 Lumber, 1 Brick,"
@@ -236,11 +236,8 @@ class BuildMenuPanelTest {
   @Test
   void rejectsNulls() {
     SelectStructureController controller = new SelectStructureController(data -> {});
-    assertThrows(
-        NullPointerException.class, () -> new BuildMenuPanel(null, viewModel, () -> {}));
-    assertThrows(
-        NullPointerException.class, () -> new BuildMenuPanel(controller, null, () -> {}));
-    assertThrows(
-        NullPointerException.class, () -> new BuildMenuPanel(controller, viewModel, null));
+    assertThrows(NullPointerException.class, () -> new BuildMenuPanel(null, viewModel, () -> {}));
+    assertThrows(NullPointerException.class, () -> new BuildMenuPanel(controller, null, () -> {}));
+    assertThrows(NullPointerException.class, () -> new BuildMenuPanel(controller, viewModel, null));
   }
 }

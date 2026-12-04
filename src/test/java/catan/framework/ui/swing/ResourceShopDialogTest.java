@@ -74,24 +74,21 @@ class ResourceShopDialogTest {
     ResourceShopDialog dialog = new ResourceShopDialog(null, panel);
 
     try {
-      SwingUtilities.invokeAndWait(
-          () -> {
-            dialog.setModalityType(Dialog.ModalityType.MODELESS);
-            dialog.pack();
-            dialog.setVisible(true);
-          });
+      SwingUtilities.invokeAndWait(() -> {
+        dialog.setModalityType(Dialog.ModalityType.MODELESS);
+        dialog.pack();
+        dialog.setVisible(true);
+      });
       final Dimension before = dialog.getSize();
 
-      SwingUtilities.invokeAndWait(
-          () ->
-              viewModel.setError(
-                  "You do not have enough resources for this exchange. Collect more first."));
+      SwingUtilities.invokeAndWait(() ->
+          viewModel.setError(
+              "You do not have enough resources for this exchange. Collect more first."));
 
-      SwingUtilities.invokeAndWait(
-          () -> {
-            assertEquals(before.width, dialog.getWidth());
-            assertTrue(dialog.getHeight() > before.height);
-          });
+      SwingUtilities.invokeAndWait(() -> {
+        assertEquals(before.width, dialog.getWidth());
+        assertTrue(dialog.getHeight() > before.height);
+      });
     } finally {
       SwingUtilities.invokeAndWait(dialog::dispose);
     }

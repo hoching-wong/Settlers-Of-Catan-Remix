@@ -81,7 +81,7 @@ class CornerOverlayLayoutTest {
   }
 
   @Test
-  void removingAComponentForgetsIt() {
+  void removingComponentForgetsIt() {
     container.remove(quit);
 
     assertNull(layout.getLayoutComponent(CornerOverlayLayout.CORNER));

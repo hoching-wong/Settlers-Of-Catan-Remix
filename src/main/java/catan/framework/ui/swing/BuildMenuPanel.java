@@ -69,9 +69,7 @@ public class BuildMenuPanel extends JPanel implements PropertyChangeListener {
    * @param cancelBuilding clears the highlights on the board, for Cancel
    */
   public BuildMenuPanel(
-      SelectStructureController controller,
-      BuildMenuViewModel viewModel,
-      Runnable cancelBuilding) {
+      SelectStructureController controller, BuildMenuViewModel viewModel, Runnable cancelBuilding) {
     this.controller = Objects.requireNonNull(controller, "controller");
     this.viewModel = Objects.requireNonNull(viewModel, "viewModel");
     this.cancelBuilding = Objects.requireNonNull(cancelBuilding, "cancelBuilding");

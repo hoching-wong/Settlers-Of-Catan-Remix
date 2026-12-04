@@ -78,7 +78,7 @@ class BoardPresentersTest {
   }
 
   @Test
-  void aNewBoardClearsTheMessageInsteadOfAnnouncingIt() {
+  void newBoardClearsTheMessageInsteadOfAnnouncingIt() {
     vm.getState().setMessage("Not enough resources.", true);
 
     new GenerateBoardPresenter(vm).prepareSuccessView(new GenerateBoardOutputData(snapshot));
@@ -114,7 +114,7 @@ class BoardPresentersTest {
   }
 
   @Test
-  void withABuildMenuAChosenStructureIsPlacedFromTheMenu() {
+  void chosenStructureIsPlacedFromTheBuildMenu() {
     BuildMenuViewModel menu = new BuildMenuViewModel();
 
     new SelectStructurePresenter(vm, menu)
@@ -128,7 +128,7 @@ class BoardPresentersTest {
   }
 
   @Test
-  void withABuildMenuTheErrorShowsInTheMenuNotOnTheBoard() {
+  void buildErrorShowsInTheMenuNotOnTheBoard() {
     BuildMenuViewModel menu = new BuildMenuViewModel();
     vm.getState().select("ROAD", BoardState.EDGE, java.util.Set.of(3));
     vm.getState().setMessage("Ann: click a highlighted edge to build a road.", false);
@@ -154,8 +154,8 @@ class BoardPresentersTest {
     p.prepareFailView("nope");
     assertTrue(menu.isBuilding(), "still placing after a rejected spot");
 
-    p.prepareSuccessView(new BuildOutputData(
-        "SETTLEMENT", 1, "Ann", 3, Map.of("ORE", 0), "", 0, null, snapshot));
+    p.prepareSuccessView(
+        new BuildOutputData("SETTLEMENT", 1, "Ann", 3, Map.of("ORE", 0), "", 0, null, snapshot));
     assertFalse(menu.isBuilding());
     assertEquals("", menu.getMessage());
   }
@@ -163,18 +163,23 @@ class BoardPresentersTest {
   @Test
   void buildPresenterKeepsSelectionOnFailAndClearsOnSuccess() {
     vm.getState().select("SETTLEMENT", BoardState.VERTEX, java.util.Set.of(1));
-    BuildPresenter p = new BuildPresenter(
-        vm, new LongestRoadPresenter(longestRoadViewModel));
+    BuildPresenter p = new BuildPresenter(vm, new LongestRoadPresenter(longestRoadViewModel));
 
     p.prepareFailView("nope");
     assertEquals("SETTLEMENT", vm.getState().getSelectedStructure());
     assertTrue(vm.getState().isError());
 
-    p.prepareSuccessView(new BuildOutputData(
-        "SETTLEMENT", 1, "Ann", 10,
-        Map.of("ORE", 0), "Ann", 5,
-        new GameResult("Ann", List.of(new PlayerScore("Ann", 10), new PlayerScore("Bob", 2))),
-        snapshot));
+    p.prepareSuccessView(
+        new BuildOutputData(
+            "SETTLEMENT",
+            1,
+            "Ann",
+            10,
+            Map.of("ORE", 0),
+            "Ann",
+            5,
+            new GameResult("Ann", List.of(new PlayerScore("Ann", 10), new PlayerScore("Bob", 2))),
+            snapshot));
 
     assertNull(vm.getState().getSelectedStructure());
     assertFalse(vm.getState().isError());
@@ -186,7 +191,7 @@ class BoardPresentersTest {
   }
 
   @Test
-  void aWinningBuildShowsTheVictoryScreen() {
+  void winningBuildShowsTheVictoryScreen() {
     GameOverViewModel gameOver = new GameOverViewModel();
     ViewManagerModel viewManager = new ViewManagerModel();
     viewManager.setActiveScreen(Screen.GAME);
@@ -218,7 +223,7 @@ class BoardPresentersTest {
   }
 
   @Test
-  void aBuildThatDoesNotWinStaysOnTheGameScreen() {
+  void nonWinningBuildStaysOnTheGameScreen() {
     GameOverViewModel gameOver = new GameOverViewModel();
     ViewManagerModel viewManager = new ViewManagerModel();
     viewManager.setActiveScreen(Screen.GAME);
@@ -232,29 +237,26 @@ class BoardPresentersTest {
             new GameOverPresenter(gameOver, viewManager));
 
     p.prepareSuccessView(
-        new BuildOutputData(
-            "ROAD", 1, "Ann", 2, Map.of("BRICK", 0), null, 0, null, snapshot));
+        new BuildOutputData("ROAD", 1, "Ann", 2, Map.of("BRICK", 0), null, 0, null, snapshot));
 
     assertEquals(Screen.GAME, viewManager.getActiveScreen());
     assertEquals("", gameOver.getWinnerName());
   }
 
   @Test
-  void aBuildBecomesThePreviousAction() {
+  void buildBecomesThePreviousAction() {
     GameViewModel game = new GameViewModel();
     BuildPresenter p =
         new BuildPresenter(vm, new LongestRoadPresenter(longestRoadViewModel), () -> {}, game);
 
-    p.prepareSuccessView(new BuildOutputData(
-        "CITY", 1, "Ann", 10,
-        Map.of("ORE", 0), "Ann", 5,
-        null, snapshot));
+    p.prepareSuccessView(
+        new BuildOutputData("CITY", 1, "Ann", 10, Map.of("ORE", 0), "Ann", 5, null, snapshot));
 
     assertEquals(List.of(ActionPart.words("Ann built a city.")), game.getPreviousAction());
   }
 
   @Test
-  void aRefusedBuildLeavesThePreviousActionAlone() {
+  void refusedBuildLeavesThePreviousActionAlone() {
     GameViewModel game = new GameViewModel();
     game.setPreviousAction(List.of(ActionPart.words("Ann rolled a 6.")));
     BuildPresenter p =

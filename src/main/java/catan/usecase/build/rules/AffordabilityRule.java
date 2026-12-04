@@ -14,8 +14,8 @@ public class AffordabilityRule extends BuildRule {
     if (request.player().getResources().canAfford(cost)) {
       return Optional.empty();
     }
-    return Optional.of("Not enough resources. A " + name(request) + " costs "
-        + describe(cost) + ".");
+    return Optional.of(
+        "Not enough resources. A " + name(request) + " costs " + describe(cost) + ".");
   }
 
   private static String name(BuildRequest request) {

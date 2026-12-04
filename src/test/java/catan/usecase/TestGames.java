@@ -18,8 +18,7 @@ import java.util.Random;
 
 /** Builds games in a known state for use case tests. */
 public final class TestGames {
-  private TestGames() {
-  }
+  private TestGames() {}
 
   /** A game still in setup (nobody has placed anything). */
   public static Game setupGame(long seed, String... names) {
@@ -27,8 +26,12 @@ public final class TestGames {
     for (String n : names) {
       players.add(new Player(n));
     }
-    Game game = new Game(BoardFactory.createStandardBoard(new Random(seed)), players,
-        WeatherData.none(), new Dice(new Random(seed)));
+    Game game =
+        new Game(
+            BoardFactory.createStandardBoard(new Random(seed)),
+            players,
+            WeatherData.none(),
+            new Dice(new Random(seed)));
     game.startGame();
     return game;
   }
@@ -39,14 +42,19 @@ public final class TestGames {
     Board board = game.getBoard();
     while (game.getPhase() == GamePhase.SETUP) {
       Player p = game.getCurrentPlayer();
-      Vertex v = board.getVertices().stream()
-          .filter(x -> board.isValidSettlementLocation(x, p, true)).findFirst().orElseThrow();
+      Vertex v =
+          board.getVertices().stream()
+              .filter(x -> board.isValidSettlementLocation(x, p, true))
+              .findFirst()
+              .orElseThrow();
       board.placeBuilding(v, new Settlement(p, v));
       game.setLastPlacedSettlement(v);
       game.advanceSetup();
-      Edge e = board.getEdges().stream()
-          .filter(x -> board.isValidRoadLocation(x, p, game.getLastPlacedSettlement()))
-          .findFirst().orElseThrow();
+      Edge e =
+          board.getEdges().stream()
+              .filter(x -> board.isValidRoadLocation(x, p, game.getLastPlacedSettlement()))
+              .findFirst()
+              .orElseThrow();
       board.placeRoad(e, new Road(p, e));
       game.advanceSetup();
     }

@@ -4,8 +4,8 @@ import java.util.Locale;
 
 /**
  * What the Build menu shows. While a structure is being placed, the menu says where to place it,
- * and every other game action is refused until it is placed or the building is cancelled. The
- * menu also shows why a structure cannot be built.
+ * and every other game action is refused until it is placed or the building is cancelled. The menu
+ * also shows why a structure cannot be built.
  */
 public class BuildMenuViewModel extends ViewModel {
 

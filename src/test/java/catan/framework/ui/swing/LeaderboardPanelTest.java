@@ -173,7 +173,7 @@ class LeaderboardPanelTest {
     viewModel.showRows(rows);
     flush();
 
-    JScrollPane scroll =
+    final JScrollPane scroll =
         (JScrollPane) SwingUtilities.getAncestorOfClass(JScrollPane.class, table());
     panel.setSize(panel.getPreferredSize());
     layOut(panel);

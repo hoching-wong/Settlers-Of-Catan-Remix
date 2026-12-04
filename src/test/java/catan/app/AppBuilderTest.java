@@ -52,14 +52,19 @@ class AppBuilderTest {
   private final FakeWinRecordRepository winRecords = new FakeWinRecordRepository();
   private final AppBuilder builder =
       new AppBuilder(new Random(5), sunny, repository, winRecords, Runnable::run);
+
   /** The game setup form, handed over by the Play button instead of opening in a window. */
   private GameSetupPanel setup;
+
   /** The Build menu, handed over by the Build button instead of opening in a window. */
   private BuildMenuPanel buildMenu;
+
   /** The Rolled Dice menu, handed over after a roll instead of opening in a window. */
   private RolledDicePanel rolledDice;
+
   /** How many times the shop was opened; it is counted instead of opening a window. */
   private int shopsOpened;
+
   private final ScreenSwitcher app = buildWithoutSetupWindow(builder);
 
   // ---- helpers ----
@@ -461,7 +466,7 @@ class AppBuilderTest {
   }
 
   @Test
-  void aBuildThatWinsShowsTheVictoryScreenAndTheMenuIsReachableAgain() {
+  void winningBuildShowsVictoryScreenAndMenuIsReachableAgain() {
     startNewGame("London", "Ann", "Bob");
     Game game = repository.get();
     finishSetup(game);
@@ -498,10 +503,10 @@ class AppBuilderTest {
   }
 
   @Test
-  void aSecondGameAfterAVictoryStartsCleanAndCanBeWonAgain() {
+  void secondGameAfterVictoryStartsCleanAndCanBeWonAgain() {
     startNewGame("London", "Ann", "Bob");
     Game first = repository.get();
-    java.util.List<String> freshScreen = gameScreenTexts();
+    final java.util.List<String> freshScreen = gameScreenTexts();
     finishSetup(first);
     winByUpgradingFromTheBuildMenu(first);
     click("backToMenu");
@@ -535,7 +540,7 @@ class AppBuilderTest {
   }
 
   @Test
-  void aBuildThatDoesNotWinStaysOnTheGameScreen() {
+  void nonWinningBuildStaysOnTheGameScreen() {
     startNewGame("London", "Ann", "Bob");
     Game game = repository.get();
     finishSetup(game);
@@ -701,7 +706,7 @@ class AppBuilderTest {
   }
 
   /** Starts a game, finishes the setup and rolls, so the first player can build a road. */
-  private Player readyToBuildARoad() {
+  private Player readyToBuildRoad() {
     startNewGame("Toronto", "Ann", "Bob");
     Game game = repository.get();
     finishSetup(game);
@@ -773,13 +778,12 @@ class AppBuilderTest {
 
     assertEquals(" ", find(rolledDice, "dieOneValue", JLabel.class).getText());
     assertEquals(" ", find(rolledDice, "dieTwoValue", JLabel.class).getText());
-    assertEquals(
-        "Total value rolled: ", find(rolledDice, "totalValue", JLabel.class).getText());
+    assertEquals("Total value rolled: ", find(rolledDice, "totalValue", JLabel.class).getText());
   }
 
   @Test
-  void choosingARoadSaysWhereToPlaceItInTheBuildMenu() {
-    readyToBuildARoad();
+  void choosingRoadShowsWhereToPlaceItInTheBuildMenu() {
+    readyToBuildRoad();
 
     build("Road");
 
@@ -789,7 +793,7 @@ class AppBuilderTest {
 
   @Test
   void whilePlacingRollDiceShopAndEndTurnAreRefused() {
-    Player ann = readyToBuildARoad();
+    Player ann = readyToBuildRoad();
     build("Road");
     final String refused =
         "Can not perform such action. Place the road on the valid highlighted locations.";
@@ -808,7 +812,7 @@ class AppBuilderTest {
 
   @Test
   void cancelGoesBackToNormalWithTheMenuStillThere() {
-    Player ann = readyToBuildARoad();
+    final Player ann = readyToBuildRoad();
     build("Road");
 
     buildMenu.cancelBuilding();
@@ -823,7 +827,7 @@ class AppBuilderTest {
 
   @Test
   void placingTheRoadGoesBackToNormal() {
-    readyToBuildARoad();
+    readyToBuildRoad();
     build("Road");
 
     clickEdge(board().getHighlightedEdgeIds().iterator().next());

@@ -16,7 +16,7 @@ final class RulesContent {
    */
   record Chip(String resource, String text) {
 
-    /** Checks that neither part is null. */
+    // Checks that neither part is null.
     Chip {
       Objects.requireNonNull(resource, "resource");
       Objects.requireNonNull(text, "text");
@@ -64,7 +64,7 @@ final class RulesContent {
    */
   record Rule(String label, List<Chip> chips, String text) {
 
-    /** Copies the chips and checks that the text is not null. */
+    // Copies the chips and checks that the text is not null.
     Rule {
       chips = List.copyOf(chips);
       Objects.requireNonNull(text, "text");
@@ -122,7 +122,7 @@ final class RulesContent {
    */
   record Section(String title, boolean numbered, List<Rule> rules) {
 
-    /** Copies the rules and checks that the title is not null. */
+    // Copies the rules and checks that the title is not null.
     Section {
       Objects.requireNonNull(title, "title");
       rules = List.copyOf(rules);

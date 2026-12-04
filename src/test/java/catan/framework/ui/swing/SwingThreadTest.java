@@ -15,11 +15,10 @@ class SwingThreadTest {
   @Test
   void onTheSwingThreadTheTaskRunsRightAway() throws Exception {
     List<String> order = new ArrayList<>();
-    SwingUtilities.invokeAndWait(
-        () -> {
-          SwingThread.run(() -> order.add("task"));
-          order.add("after");
-        });
+    SwingUtilities.invokeAndWait(() -> {
+      SwingThread.run(() -> order.add("task"));
+      order.add("after");
+    });
     assertEquals(List.of("task", "after"), order);
   }
 

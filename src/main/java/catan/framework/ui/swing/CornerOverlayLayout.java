@@ -8,9 +8,9 @@ import java.awt.LayoutManager2;
 
 /**
  * Lays out two components on top of each other: one that fills the container, and a small one in
- * the top right corner over it, such as the Quit button over the screens. The corner component
- * must be added first, so it is drawn on top and gets the clicks. The container should return
- * false from {@code isOptimizedDrawingEnabled()}, because its children overlap.
+ * the top right corner over it, such as the Quit button over the screens. The corner component must
+ * be added first, so it is drawn on top and gets the clicks. The container should return false from
+ * {@code isOptimizedDrawingEnabled()}, because its children overlap.
  */
 public class CornerOverlayLayout implements LayoutManager2 {
   /** The constraint for the component that fills the container. */
@@ -94,8 +94,7 @@ public class CornerOverlayLayout implements LayoutManager2 {
       }
     }
     Insets insets = parent.getInsets();
-    return new Dimension(
-        width + insets.left + insets.right, height + insets.top + insets.bottom);
+    return new Dimension(width + insets.left + insets.right, height + insets.top + insets.bottom);
   }
 
   @Override
@@ -111,8 +110,7 @@ public class CornerOverlayLayout implements LayoutManager2 {
       Dimension size = corner.getPreferredSize();
       int cornerWidth = Math.min(size.width, width);
       int cornerHeight = Math.min(size.height, height);
-      corner.setBounds(
-          insets.left + width - cornerWidth, insets.top, cornerWidth, cornerHeight);
+      corner.setBounds(insets.left + width - cornerWidth, insets.top, cornerWidth, cornerHeight);
     }
   }
 

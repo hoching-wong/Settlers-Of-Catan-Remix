@@ -57,13 +57,12 @@ class GameSetupDialogTest {
   @Test
   void closesOnceGameStarts() throws Exception {
     AtomicReference<GameSetupDialog> created = new AtomicReference<>();
-    SwingUtilities.invokeAndWait(
-        () -> {
-          GameSetupDialog dialog = new GameSetupDialog(null, panel);
-          dialog.setModalityType(Dialog.ModalityType.MODELESS);
-          dialog.setVisible(true);
-          created.set(dialog);
-        });
+    SwingUtilities.invokeAndWait(() -> {
+      GameSetupDialog dialog = new GameSetupDialog(null, panel);
+      dialog.setModalityType(Dialog.ModalityType.MODELESS);
+      dialog.setVisible(true);
+      created.set(dialog);
+    });
 
     try {
       SwingUtilities.invokeAndWait(
@@ -79,13 +78,12 @@ class GameSetupDialogTest {
   @Test
   void anErrorKeepsTheWindowOpen() throws Exception {
     AtomicReference<GameSetupDialog> created = new AtomicReference<>();
-    SwingUtilities.invokeAndWait(
-        () -> {
-          GameSetupDialog dialog = new GameSetupDialog(null, panel);
-          dialog.setModalityType(Dialog.ModalityType.MODELESS);
-          dialog.setVisible(true);
-          created.set(dialog);
-        });
+    SwingUtilities.invokeAndWait(() -> {
+      GameSetupDialog dialog = new GameSetupDialog(null, panel);
+      dialog.setModalityType(Dialog.ModalityType.MODELESS);
+      dialog.setVisible(true);
+      created.set(dialog);
+    });
 
     try {
       SwingUtilities.invokeAndWait(() -> viewModel.setError("Player 2 needs a name."));
@@ -106,16 +104,15 @@ class GameSetupDialogTest {
     try {
       AtomicInteger twoPlayers = new AtomicInteger();
       AtomicInteger fourPlayers = new AtomicInteger();
-      SwingUtilities.invokeAndWait(
-          () -> {
-            twoPlayers.set(dialog.getHeight());
-            find(panel, "playerCount", JComboBox.class).setSelectedItem(4);
-            fourPlayers.set(dialog.getHeight());
-            assertTrue(find(panel, "name4", JTextField.class).isVisible());
-            assertStartButtonIsInside(dialog);
+      SwingUtilities.invokeAndWait(() -> {
+        twoPlayers.set(dialog.getHeight());
+        find(panel, "playerCount", JComboBox.class).setSelectedItem(4);
+        fourPlayers.set(dialog.getHeight());
+        assertTrue(find(panel, "name4", JTextField.class).isVisible());
+        assertStartButtonIsInside(dialog);
 
-            find(panel, "playerCount", JComboBox.class).setSelectedItem(2);
-          });
+        find(panel, "playerCount", JComboBox.class).setSelectedItem(2);
+      });
 
       assertTrue(fourPlayers.get() > twoPlayers.get(), "the window grew for 4 name fields");
       SwingUtilities.invokeAndWait(() -> assertEquals(twoPlayers.get(), dialog.getHeight()));
@@ -134,15 +131,13 @@ class GameSetupDialogTest {
       AtomicInteger before = new AtomicInteger();
       SwingUtilities.invokeAndWait(() -> before.set(dialog.getHeight()));
 
-      SwingUtilities.invokeAndWait(
-          () ->
-              viewModel.setError(
-                  "Player names must be different: \"WWWWWWWWWWWWWWWWWWWW\" is used twice."));
-      SwingUtilities.invokeAndWait(
-          () -> {
-            assertTrue(dialog.getHeight() > before.get(), "the window grew for the error");
-            assertStartButtonIsInside(dialog);
-          });
+      SwingUtilities.invokeAndWait(() ->
+          viewModel.setError(
+              "Player names must be different: \"WWWWWWWWWWWWWWWWWWWW\" is used twice."));
+      SwingUtilities.invokeAndWait(() -> {
+        assertTrue(dialog.getHeight() > before.get(), "the window grew for the error");
+        assertStartButtonIsInside(dialog);
+      });
     } finally {
       SwingUtilities.invokeAndWait(dialog::dispose);
     }
@@ -164,13 +159,12 @@ class GameSetupDialogTest {
     SwingUtilities.invokeAndWait(() -> created.set(new GameSetupDialog(null, panel)));
     GameSetupDialog closed = created.get();
 
-    SwingUtilities.invokeAndWait(
-        () -> {
-          closed.dispose();
-          // A changed size used to pack the closed window, which brought it back to life.
-          find(panel, "playerCount", JComboBox.class).setSelectedItem(4);
-          viewModel.setError("Player 2 needs a name.");
-        });
+    SwingUtilities.invokeAndWait(() -> {
+      closed.dispose();
+      // A changed size used to pack the closed window, which brought it back to life.
+      find(panel, "playerCount", JComboBox.class).setSelectedItem(4);
+      viewModel.setError("Player 2 needs a name.");
+    });
     SwingUtilities.invokeAndWait(() -> {});
 
     assertFalse(closed.isDisplayable(), "the closed window stays closed");
@@ -180,15 +174,14 @@ class GameSetupDialogTest {
   void closingAnOldWindowAgainKeepsTheNewWindowConnected() throws Exception {
     AtomicReference<GameSetupDialog> first = new AtomicReference<>();
     AtomicReference<GameSetupDialog> second = new AtomicReference<>();
-    SwingUtilities.invokeAndWait(
-        () -> {
-          first.set(new GameSetupDialog(null, panel));
-          first.get().dispose();
-          second.set(new GameSetupDialog(null, panel));
-          second.get().setModalityType(Dialog.ModalityType.MODELESS);
-          second.get().setVisible(true);
-          first.get().dispose();
-        });
+    SwingUtilities.invokeAndWait(() -> {
+      first.set(new GameSetupDialog(null, panel));
+      first.get().dispose();
+      second.set(new GameSetupDialog(null, panel));
+      second.get().setModalityType(Dialog.ModalityType.MODELESS);
+      second.get().setVisible(true);
+      first.get().dispose();
+    });
 
     try {
       SwingUtilities.invokeAndWait(

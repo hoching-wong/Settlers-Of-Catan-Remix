@@ -19,11 +19,10 @@ class ViewManagerModelTest {
   @Test
   void changingTheScreenTellsTheListeners() {
     List<Object> seen = new ArrayList<>();
-    viewModel.addPropertyChangeListener(
-        e -> {
-          assertEquals(ViewManagerModel.SCREEN, e.getPropertyName());
-          seen.add(e.getNewValue());
-        });
+    viewModel.addPropertyChangeListener(e -> {
+      assertEquals(ViewManagerModel.SCREEN, e.getPropertyName());
+      seen.add(e.getNewValue());
+    });
     viewModel.setActiveScreen(Screen.GAME);
     viewModel.setActiveScreen(Screen.GAME_OVER);
     viewModel.setActiveScreen(Screen.GAME_OVER);

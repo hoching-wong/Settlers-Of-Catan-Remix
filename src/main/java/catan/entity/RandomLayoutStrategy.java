@@ -7,8 +7,8 @@ import java.util.Random;
 
 /**
  * Puts the desert in the centre, shuffles the other terrain hexes around it, shuffles the number
- * tokens and deals them out to the non-desert tiles. Nothing else is checked, so 6 and 8 may end
- * up side by side.
+ * tokens and deals them out to the non-desert tiles. Nothing else is checked, so 6 and 8 may end up
+ * side by side.
  */
 public class RandomLayoutStrategy implements BoardLayoutStrategy {
   @Override

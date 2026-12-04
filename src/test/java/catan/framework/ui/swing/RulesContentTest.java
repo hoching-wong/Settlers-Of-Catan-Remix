@@ -149,7 +149,6 @@ class RulesContentTest {
   @Test
   void buildingCostRejectsSomethingWithNoCost() {
     assertThrows(IllegalArgumentException.class, () -> RulesContent.buildingCost("Castle"));
-    assertThrows(
-        IllegalArgumentException.class, () -> RulesContent.buildingCost("Distance Rule"));
+    assertThrows(IllegalArgumentException.class, () -> RulesContent.buildingCost("Distance Rule"));
   }
 }

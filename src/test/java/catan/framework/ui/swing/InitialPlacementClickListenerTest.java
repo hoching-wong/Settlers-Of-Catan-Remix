@@ -68,9 +68,9 @@ class InitialPlacementClickListenerTest {
 
   @Test
   void rejectsNulls() {
-    assertThrows(NullPointerException.class,
-        () -> new InitialPlacementClickListener(null, controller));
-    assertThrows(NullPointerException.class,
-        () -> new InitialPlacementClickListener(viewModel, null));
+    assertThrows(
+        NullPointerException.class, () -> new InitialPlacementClickListener(null, controller));
+    assertThrows(
+        NullPointerException.class, () -> new InitialPlacementClickListener(viewModel, null));
   }
 }

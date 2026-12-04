@@ -24,10 +24,10 @@ import javax.swing.SwingConstants;
 import javax.swing.SwingUtilities;
 
 /**
- * The first screen: the game's title in large gold letters near the top, where the photo behind
- * the menu is red sky, and three buttons stacked in the middle. Play opens the game setup form,
- * Rules opens the rules and Leaderboard opens the leaderboard, each in its own window. It never
- * touches the use cases or entities.
+ * The first screen: the game's title in large gold letters near the top, where the photo behind the
+ * menu is red sky, and three buttons stacked in the middle. Play opens the game setup form, Rules
+ * opens the rules and Leaderboard opens the leaderboard, each in its own window. It never touches
+ * the use cases or entities.
  */
 public class StartMenuView extends JPanel {
 

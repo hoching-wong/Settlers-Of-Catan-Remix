@@ -28,8 +28,7 @@ import javax.swing.SwingUtilities;
 /**
  * Draws the board from the {@link BoardViewModel} and turns mouse clicks into "vertex 12 was
  * clicked" or "edge 40 was clicked". Every piece shows its owner's number as well as their colour.
- * It holds no game logic: what a click means is up to the
- * {@link BoardClickListener}s.
+ * It holds no game logic: what a click means is up to the {@link BoardClickListener}s.
  */
 public class BoardPanel extends JPanel {
   /** A city is 4.4 of these wide, in board units. */
@@ -40,10 +39,12 @@ public class BoardPanel extends JPanel {
    * highlighted corner on the outside of the board.
    */
   private static final double HALF_WIDTH = Math.sqrt(3) * 2.5 + 0.4;
+
   private static final double HALF_HEIGHT = 4.0 + 0.4;
+
   /**
-   * How close (in board units) the mouse must be to a corner, or to the middle of an edge, to
-   * pick it. Edges are 1 long, so this is nearly half way to the next corner, with a small gap in
+   * How close (in board units) the mouse must be to a corner, or to the middle of an edge, to pick
+   * it. Edges are 1 long, so this is nearly half way to the next corner, with a small gap in
    * between so a click there does not place a piece by accident.
    */
   private static final double PICK_RADIUS = 0.45;
@@ -65,41 +66,42 @@ public class BoardPanel extends JPanel {
     setOpaque(false);
     viewModel.addPropertyChangeListener(evt -> repaint());
 
-    MouseAdapter mouse = new MouseAdapter() {
-      @Override
-      public void mouseMoved(MouseEvent e) {
-        updateHover(e.getX(), e.getY());
-      }
+    MouseAdapter mouse =
+        new MouseAdapter() {
+          @Override
+          public void mouseMoved(MouseEvent e) {
+            updateHover(e.getX(), e.getY());
+          }
 
-      @Override
-      public void mouseExited(MouseEvent e) {
-        hoverVertex = -1;
-        hoverEdge = -1;
-        repaint();
-      }
+          @Override
+          public void mouseExited(MouseEvent e) {
+            hoverVertex = -1;
+            hoverEdge = -1;
+            repaint();
+          }
 
-      // Not mouseClicked: Java skips that if the mouse moves at all while the button is down.
-      @Override
-      public void mousePressed(MouseEvent e) {
-        if (SwingUtilities.isLeftMouseButton(e)) {
-          BoardPoint p = toBoard(e.getX(), e.getY());
-          pressedVertex = vertexAt(p);
-          pressedEdge = edgeAt(p);
-        }
-      }
+          // Not mouseClicked: Java skips that if the mouse moves at all while the button is down.
+          @Override
+          public void mousePressed(MouseEvent e) {
+            if (SwingUtilities.isLeftMouseButton(e)) {
+              BoardPoint p = toBoard(e.getX(), e.getY());
+              pressedVertex = vertexAt(p);
+              pressedEdge = edgeAt(p);
+            }
+          }
 
-      @Override
-      public void mouseDragged(MouseEvent e) {
-        updateHover(e.getX(), e.getY());
-      }
+          @Override
+          public void mouseDragged(MouseEvent e) {
+            updateHover(e.getX(), e.getY());
+          }
 
-      @Override
-      public void mouseReleased(MouseEvent e) {
-        if (SwingUtilities.isLeftMouseButton(e)) {
-          handleRelease(toBoard(e.getX(), e.getY()));
-        }
-      }
-    };
+          @Override
+          public void mouseReleased(MouseEvent e) {
+            if (SwingUtilities.isLeftMouseButton(e)) {
+              handleRelease(toBoard(e.getX(), e.getY()));
+            }
+          }
+        };
     addMouseListener(mouse);
     addMouseMotionListener(mouse);
   }
@@ -206,8 +208,8 @@ public class BoardPanel extends JPanel {
     super.paintComponent(graphics);
     Graphics2D g = (Graphics2D) graphics.create();
     g.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
-    g.setRenderingHint(RenderingHints.KEY_TEXT_ANTIALIASING,
-        RenderingHints.VALUE_TEXT_ANTIALIAS_ON);
+    g.setRenderingHint(
+        RenderingHints.KEY_TEXT_ANTIALIASING, RenderingHints.VALUE_TEXT_ANTIALIAS_ON);
     BoardState state = viewModel.getState();
     double s = scale();
 
@@ -323,8 +325,7 @@ public class BoardPanel extends JPanel {
     g.setStroke(new BasicStroke((float) (s * 0.13), BasicStroke.CAP_ROUND, BasicStroke.JOIN_ROUND));
     g.setColor(BoardColors.player(edge.ownerIndex()));
     g.draw(new Line2D.Double(a, b));
-    PlayerBadge.paintCircle(
-        g, edge.ownerIndex(), (a.x + b.x) / 2, (a.y + b.y) / 2, s * 0.14);
+    PlayerBadge.paintCircle(g, edge.ownerIndex(), (a.x + b.x) / 2, (a.y + b.y) / 2, s * 0.14);
   }
 
   /** Pulls an edge's end in a little so roads don't cover the corner pieces. */
@@ -338,8 +339,8 @@ public class BoardPanel extends JPanel {
     Point2D.Double b = toScreen(shrink(edge.to(), edge.from()));
     float width = (float) (s * (hover ? 0.17 : 0.11));
     g.setColor(BoardColors.OUTLINE);
-    g.setStroke(new BasicStroke(width + (float) (s * 0.05), BasicStroke.CAP_ROUND,
-        BasicStroke.JOIN_ROUND));
+    g.setStroke(
+        new BasicStroke(width + (float) (s * 0.05), BasicStroke.CAP_ROUND, BasicStroke.JOIN_ROUND));
     g.draw(new Line2D.Double(a, b));
     g.setColor(hover ? BoardColors.HIGHLIGHT_HOVER : BoardColors.HIGHLIGHT);
     g.setStroke(new BasicStroke(width, BasicStroke.CAP_ROUND, BasicStroke.JOIN_ROUND));
@@ -357,8 +358,8 @@ public class BoardPanel extends JPanel {
     g.draw(ring);
   }
 
-  private void drawBuilding(Graphics2D g, VertexView vertex, double s, boolean highlighted,
-      boolean hover) {
+  private void drawBuilding(
+      Graphics2D g, VertexView vertex, double s, boolean highlighted, boolean hover) {
     Point2D.Double p = toScreen(vertex.position());
     boolean city = "CITY".equals(vertex.building());
     if (highlighted) {
@@ -371,8 +372,9 @@ public class BoardPanel extends JPanel {
     g.setColor(BoardColors.player(vertex.ownerIndex()));
     g.fill(shape);
     g.setColor(BoardColors.OUTLINE);
-    g.setStroke(new BasicStroke((float) Math.max(1.2, s * 0.035), BasicStroke.CAP_ROUND,
-        BasicStroke.JOIN_ROUND));
+    g.setStroke(
+        new BasicStroke(
+            (float) Math.max(1.2, s * 0.035), BasicStroke.CAP_ROUND, BasicStroke.JOIN_ROUND));
     g.draw(shape);
     // A city has the most room in its tower, which is on the left.
     double numberX = city ? p.x - 1.1 * CITY_UNIT * s : p.x;
@@ -408,8 +410,8 @@ public class BoardPanel extends JPanel {
     return city;
   }
 
-  private static void drawCentredText(Graphics2D g, String text, double cx, double cy,
-      Color color, int offset) {
+  private static void drawCentredText(
+      Graphics2D g, String text, double cx, double cy, Color color, int offset) {
     FontMetrics fm = g.getFontMetrics();
     int x = (int) Math.round(cx - fm.stringWidth(text) / 2.0) + offset;
     int y = (int) Math.round(cy + (fm.getAscent() - fm.getDescent()) / 2.0) + offset;

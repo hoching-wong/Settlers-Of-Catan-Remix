@@ -3,14 +3,13 @@ package catan.interfaceadapter.presenter;
 import catan.interfaceadapter.viewmodel.BoardPoint;
 
 /**
- * Where things are on a pointy-top hex board, in board units (hex corner radius = 1).
- * Uses the same formulas as {@code BoardFactory}, so corner i here is corner i of the tile.
+ * Where things are on a pointy-top hex board, in board units (hex corner radius = 1). Uses the same
+ * formulas as {@code BoardFactory}, so corner i here is corner i of the tile.
  */
 public final class BoardGeometry {
   private static final double SQRT3 = Math.sqrt(3);
 
-  private BoardGeometry() {
-  }
+  private BoardGeometry() {}
 
   /** Centre of the hex at axial (q, r). */
   public static BoardPoint centre(int q, int r) {

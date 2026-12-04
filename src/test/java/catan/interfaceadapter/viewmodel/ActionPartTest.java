@@ -29,7 +29,7 @@ class ActionPartTest {
   }
 
   @Test
-  void aLineBreakIsNeitherWordsNorAnAmount() {
+  void lineBreakIsNeitherWordsNorAnAmount() {
     ActionPart part = ActionPart.lineBreak();
 
     assertTrue(part.isLineBreak());

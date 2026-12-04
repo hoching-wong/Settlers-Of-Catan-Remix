@@ -12,16 +12,16 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * A read-only copy of everything on the board, in plain data, for output data objects.
- * Presenters get this instead of the {@link Board} entity, so nothing outside the use case
- * layer can change the board by accident.
+ * A read-only copy of everything on the board, in plain data, for output data objects. Presenters
+ * get this instead of the {@link Board} entity, so nothing outside the use case layer can change
+ * the board by accident.
  *
- * <p>Any use case that changes the board (build, initial placement, ...) can put a fresh
- * snapshot in its output data so the board view is redrawn.
+ * <p>Any use case that changes the board (build, initial placement, ...) can put a fresh snapshot
+ * in its output data so the board view is redrawn.
  *
- * @param tiles    the 19 tiles in id order
+ * @param tiles the 19 tiles in id order
  * @param vertices every vertex in id order
- * @param edges    every edge in id order
+ * @param edges every edge in id order
  */
 public record BoardSnapshot(List<TileData> tiles, List<VertexData> vertices, List<EdgeData> edges) {
 
@@ -30,21 +30,28 @@ public record BoardSnapshot(List<TileData> tiles, List<VertexData> vertices, Lis
 
   /** Building names used in {@link VertexData#building()}. */
   public static final String NONE = "NONE";
+
   public static final String SETTLEMENT = "SETTLEMENT";
   public static final String CITY = "CITY";
 
   /**
    * One tile of the board.
    *
-   * @param q               axial column of the tile ({@link HexCoordinate})
-   * @param r               axial row of the tile
-   * @param terrain         terrain name, for example "FOREST"
-   * @param resource        resource name, or null for the desert
-   * @param numberToken     2-12, or 0 for the desert
+   * @param q axial column of the tile ({@link HexCoordinate})
+   * @param r axial row of the tile
+   * @param terrain terrain name, for example "FOREST"
+   * @param resource resource name, or null for the desert
+   * @param numberToken 2-12, or 0 for the desert
    * @param cornerVertexIds the 6 corner vertex ids in the tile's corner order
    */
-  public record TileData(int id, int q, int r, String terrain, String resource, int numberToken,
-               List<Integer> cornerVertexIds) {}
+  public record TileData(
+      int id,
+      int q,
+      int r,
+      String terrain,
+      String resource,
+      int numberToken,
+      List<Integer> cornerVertexIds) {}
 
   /**
    * One vertex of the board and the building on it.
@@ -68,8 +75,8 @@ public record BoardSnapshot(List<TileData> tiles, List<VertexData> vertices, Lis
   }
 
   /**
-   * Copies the board. {@code players} is the game's player list, used to turn owners into
-   * indexes (so the view can colour them); pass an empty list before the game exists.
+   * Copies the board. {@code players} is the game's player list, used to turn owners into indexes
+   * (so the view can colour them); pass an empty list before the game exists.
    */
   public static BoardSnapshot of(Board board, List<Player> players) {
     List<TileData> tiles = new ArrayList<>();
@@ -80,8 +87,15 @@ public record BoardSnapshot(List<TileData> tiles, List<VertexData> vertices, Lis
         corners.add(v.getId());
       }
       String resource = t.getResourceType() == null ? null : t.getResourceType().name();
-      tiles.add(new TileData(t.getId(), c.q(), c.r(), t.getTerrain().name(), resource,
-          t.getNumberToken(), corners));
+      tiles.add(
+          new TileData(
+              t.getId(),
+              c.q(),
+              c.r(),
+              t.getTerrain().name(),
+              resource,
+              t.getNumberToken(),
+              corners));
     }
 
     List<VertexData> vertices = new ArrayList<>();

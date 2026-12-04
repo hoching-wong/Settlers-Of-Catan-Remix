@@ -21,9 +21,8 @@ public record RollDiceOutputData(
     // Keeps the order of the given map, so the presenter lists players and resources the same way
     // every time.
     Map<String, Map<String, Integer>> copy = new LinkedHashMap<>();
-    gains.forEach(
-        (name, resources) ->
-            copy.put(name, Collections.unmodifiableMap(new LinkedHashMap<>(resources))));
+    gains.forEach((name, resources) ->
+        copy.put(name, Collections.unmodifiableMap(new LinkedHashMap<>(resources))));
     gains = Collections.unmodifiableMap(copy);
   }
 }

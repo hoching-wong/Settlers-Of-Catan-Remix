@@ -38,8 +38,8 @@ public class RolledDiceDialog extends JDialog {
   }
 
   /**
-   * Shows the menu beside the game window's left side if the screen has room, so the board stays
-   * in view, or otherwise just inside its top left corner.
+   * Shows the menu beside the game window's left side if the screen has room, so the board stays in
+   * view, or otherwise just inside its top left corner.
    */
   public void open() {
     pack();
@@ -96,13 +96,12 @@ public class RolledDiceDialog extends JDialog {
    * @param panel the Rolled Dice menu
    */
   public static void close(RolledDicePanel panel) {
-    SwingThread.run(
-        () -> {
-          RolledDiceDialog dialog = openDialog(panel);
-          if (dialog != null) {
-            dialog.dispose();
-          }
-        });
+    SwingThread.run(() -> {
+      RolledDiceDialog dialog = openDialog(panel);
+      if (dialog != null) {
+        dialog.dispose();
+      }
+    });
   }
 
   /**

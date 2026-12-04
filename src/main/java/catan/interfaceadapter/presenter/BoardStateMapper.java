@@ -17,8 +17,7 @@ import java.util.Map;
  * positions. Shared by every presenter that redraws the board.
  */
 public final class BoardStateMapper {
-  private BoardStateMapper() {
-  }
+  private BoardStateMapper() {}
 
   /** Replaces the tiles, vertices and edges in the state with the snapshot's. */
   public static void applySnapshot(BoardState state, BoardSnapshot snapshot) {
@@ -31,21 +30,32 @@ public final class BoardStateMapper {
         corners.add(p);
         vertexPositions.putIfAbsent(t.cornerVertexIds().get(i), p);
       }
-      tiles.add(new TileView(t.id(), BoardGeometry.centre(t.q(), t.r()), corners, t.terrain(),
-          label(t), t.numberToken(), BoardGeometry.pips(t.numberToken()),
-          t.numberToken() == 6 || t.numberToken() == 8));
+      tiles.add(
+          new TileView(
+              t.id(),
+              BoardGeometry.centre(t.q(), t.r()),
+              corners,
+              t.terrain(),
+              label(t),
+              t.numberToken(),
+              BoardGeometry.pips(t.numberToken()),
+              t.numberToken() == 6 || t.numberToken() == 8));
     }
 
     List<VertexView> vertices = new ArrayList<>();
     for (BoardSnapshot.VertexData v : snapshot.vertices()) {
-      vertices.add(new VertexView(
-          v.id(), vertexPositions.get(v.id()), v.building(), v.ownerIndex()));
+      vertices.add(
+          new VertexView(v.id(), vertexPositions.get(v.id()), v.building(), v.ownerIndex()));
     }
 
     List<EdgeView> edges = new ArrayList<>();
     for (BoardSnapshot.EdgeData e : snapshot.edges()) {
-      edges.add(new EdgeView(e.id(), vertexPositions.get(e.vertex1Id()),
-          vertexPositions.get(e.vertex2Id()), e.ownerIndex()));
+      edges.add(
+          new EdgeView(
+              e.id(),
+              vertexPositions.get(e.vertex1Id()),
+              vertexPositions.get(e.vertex2Id()),
+              e.ownerIndex()));
     }
 
     state.setTiles(tiles);

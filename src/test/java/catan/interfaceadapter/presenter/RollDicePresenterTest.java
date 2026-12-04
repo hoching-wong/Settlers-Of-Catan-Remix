@@ -208,7 +208,7 @@ class RollDicePresenterTest {
   }
 
   @Test
-  void aRefusedRollLeavesTheRolledDiceMenuAlone() {
+  void refusedRollLeavesTheRolledDiceMenuAlone() {
     RolledDiceViewModel menu = new RolledDiceViewModel();
 
     new RollDicePresenter(game, () -> {}, menu).presentError("You have already rolled.");

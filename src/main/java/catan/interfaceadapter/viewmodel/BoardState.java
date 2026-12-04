@@ -9,6 +9,7 @@ import java.util.Set;
 public class BoardState {
   /** {@link #getTargetKind()} values. */
   public static final String VERTEX = "VERTEX";
+
   public static final String EDGE = "EDGE";
 
   private List<TileView> tiles = new ArrayList<>();
@@ -85,8 +86,8 @@ public class BoardState {
   }
 
   /**
-   * What a click places during initial placement: "VERTEX" while a settlement is expected,
-   * "EDGE" while a road is expected, or null outside the setup phase.
+   * What a click places during initial placement: "VERTEX" while a settlement is expected, "EDGE"
+   * while a road is expected, or null outside the setup phase.
    */
   public String getSetupTarget() {
     return setupTarget;

@@ -11,17 +11,17 @@ import java.util.Random;
  * Factory pattern: builds a ready-to-play {@link Board}: 19 tiles, 54 vertices and 72 edges with
  * all adjacency wired up.
  *
- * <p>This class only does the geometry. What goes on each tile is decided by a
- * {@link BoardLayoutStrategy} (or given directly as a {@link BoardLayout}), so the two jobs can
- * change independently.
+ * <p>This class only does the geometry. What goes on each tile is decided by a {@link
+ * BoardLayoutStrategy} (or given directly as a {@link BoardLayout}), so the two jobs can change
+ * independently.
  */
 public class BoardFactory {
 
   private record Point(long x, long y) {}
 
   /**
-   * A random board: desert in the centre, other terrain and tokens shuffled, no other rule.
-   * Same signature as before, so existing callers do not change.
+   * A random board: desert in the centre, other terrain and tokens shuffled, no other rule. Same
+   * signature as before, so existing callers do not change.
    */
   public static Board createStandardBoard(Random random) {
     return createBoard(new RandomLayoutStrategy(), random);
@@ -38,8 +38,8 @@ public class BoardFactory {
     Objects.requireNonNull(layout, "layout");
     List<HexCoordinate> coords = HexCoordinate.standardBoard();
     if (layout.size() != coords.size()) {
-      throw new IllegalArgumentException("A standard board needs " + coords.size()
-          + " tiles, the layout has " + layout.size());
+      throw new IllegalArgumentException(
+          "A standard board needs " + coords.size() + " tiles, the layout has " + layout.size());
     }
 
     List<Tile> tiles = new ArrayList<>();
@@ -70,8 +70,8 @@ public class BoardFactory {
     double cx = Math.sqrt(3) * (c.q() + c.r() / 2.0);
     double cy = 1.5 * c.r();
     double angle = Math.toRadians(60 * i - 30);
-    return new Point(Math.round((cx + Math.cos(angle)) * 1000),
-        Math.round((cy + Math.sin(angle)) * 1000));
+    return new Point(
+        Math.round((cx + Math.cos(angle)) * 1000), Math.round((cy + Math.sin(angle)) * 1000));
   }
 
   private static Vertex vertexAt(Point p, Map<Point, Vertex> byPoint, List<Vertex> vertices) {

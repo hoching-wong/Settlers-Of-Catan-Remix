@@ -37,7 +37,7 @@ class BoardViewTest {
   }
 
   @Test
-  void aNewBoardShowsNoMessage() {
+  void newBoardShowsNoMessage() {
     new GenerateBoardPresenter(viewModel)
         .prepareSuccessView(
             new GenerateBoardOutputData(

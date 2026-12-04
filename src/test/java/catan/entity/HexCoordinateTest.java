@@ -52,8 +52,9 @@ class HexCoordinateTest {
           continue;
         }
         boolean shareEdge = a.getEdges().stream().anyMatch(b.getEdges()::contains);
-        boolean adjacent = HexCoordinate.ofStandardTile(a.getId())
-            .isAdjacentTo(HexCoordinate.ofStandardTile(b.getId()));
+        boolean adjacent =
+            HexCoordinate.ofStandardTile(a.getId())
+                .isAdjacentTo(HexCoordinate.ofStandardTile(b.getId()));
         assertEquals(adjacent, shareEdge, "tiles " + a.getId() + " and " + b.getId());
       }
     }

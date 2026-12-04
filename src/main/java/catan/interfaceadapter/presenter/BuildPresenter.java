@@ -33,21 +33,20 @@ public class BuildPresenter implements BuildOutputBoundary {
   }
 
   /** Creates a presenter that also refreshes the game status after each build. */
-  public BuildPresenter(BoardViewModel viewModel,
-              Runnable refreshGameStatus) {
+  public BuildPresenter(BoardViewModel viewModel, Runnable refreshGameStatus) {
     this(viewModel, outputData -> {}, refreshGameStatus);
   }
 
   /** Creates a presenter that also passes Longest Road results to this presenter. */
-  public BuildPresenter(BoardViewModel viewModel,
-              LongestRoadOutputBoundary longestRoadPresenter) {
+  public BuildPresenter(BoardViewModel viewModel, LongestRoadOutputBoundary longestRoadPresenter) {
     this(viewModel, longestRoadPresenter, () -> {});
   }
 
   /** Creates a presenter that passes on Longest Road results and refreshes the game status. */
-  public BuildPresenter(BoardViewModel viewModel,
-              LongestRoadOutputBoundary longestRoadPresenter,
-              Runnable refreshGameStatus) {
+  public BuildPresenter(
+      BoardViewModel viewModel,
+      LongestRoadOutputBoundary longestRoadPresenter,
+      Runnable refreshGameStatus) {
     this(viewModel, longestRoadPresenter, refreshGameStatus, null, null);
   }
 
@@ -60,10 +59,11 @@ public class BuildPresenter implements BuildOutputBoundary {
    * @param refreshGameStatus refreshes the game status after each build
    * @param game the game screen, or null for none
    */
-  public BuildPresenter(BoardViewModel viewModel,
-              LongestRoadOutputBoundary longestRoadPresenter,
-              Runnable refreshGameStatus,
-              GameViewModel game) {
+  public BuildPresenter(
+      BoardViewModel viewModel,
+      LongestRoadOutputBoundary longestRoadPresenter,
+      Runnable refreshGameStatus,
+      GameViewModel game) {
     this(viewModel, longestRoadPresenter, refreshGameStatus, game, null);
   }
 
@@ -76,10 +76,11 @@ public class BuildPresenter implements BuildOutputBoundary {
    * @param refreshGameStatus refreshes the game status after each build
    * @param buildMenu the Build menu, or null for none
    */
-  public BuildPresenter(BoardViewModel viewModel,
-              LongestRoadOutputBoundary longestRoadPresenter,
-              Runnable refreshGameStatus,
-              BuildMenuViewModel buildMenu) {
+  public BuildPresenter(
+      BoardViewModel viewModel,
+      LongestRoadOutputBoundary longestRoadPresenter,
+      Runnable refreshGameStatus,
+      BuildMenuViewModel buildMenu) {
     this(viewModel, longestRoadPresenter, refreshGameStatus, null, buildMenu);
   }
 
@@ -94,11 +95,12 @@ public class BuildPresenter implements BuildOutputBoundary {
    * @param game the game screen, or null for none
    * @param buildMenu the Build menu, or null for none
    */
-  public BuildPresenter(BoardViewModel viewModel,
-              LongestRoadOutputBoundary longestRoadPresenter,
-              Runnable refreshGameStatus,
-              GameViewModel game,
-              BuildMenuViewModel buildMenu) {
+  public BuildPresenter(
+      BoardViewModel viewModel,
+      LongestRoadOutputBoundary longestRoadPresenter,
+      Runnable refreshGameStatus,
+      GameViewModel game,
+      BuildMenuViewModel buildMenu) {
     this(
         viewModel,
         longestRoadPresenter,
@@ -109,21 +111,20 @@ public class BuildPresenter implements BuildOutputBoundary {
   }
 
   /** Creates the presenter used by the app: it also shows the victory screen when a build wins. */
-  public BuildPresenter(BoardViewModel viewModel,
-              LongestRoadOutputBoundary longestRoadPresenter,
-              Runnable refreshGameStatus,
-              GameViewModel game,
-              BuildMenuViewModel buildMenu,
-              GameOverPresenter gameOverPresenter) {
+  public BuildPresenter(
+      BoardViewModel viewModel,
+      LongestRoadOutputBoundary longestRoadPresenter,
+      Runnable refreshGameStatus,
+      GameViewModel game,
+      BuildMenuViewModel buildMenu,
+      GameOverPresenter gameOverPresenter) {
     this.game = game;
     this.buildMenu = buildMenu;
     this.viewModel = viewModel;
-    this.gameOverPresenter =
-        Objects.requireNonNull(gameOverPresenter, "gameOverPresenter");
+    this.gameOverPresenter = Objects.requireNonNull(gameOverPresenter, "gameOverPresenter");
     this.longestRoadPresenter =
         Objects.requireNonNull(longestRoadPresenter, "longestRoadPresenter");
-    this.refreshGameStatus =
-        Objects.requireNonNull(refreshGameStatus, "refreshGameStatus");
+    this.refreshGameStatus = Objects.requireNonNull(refreshGameStatus, "refreshGameStatus");
   }
 
   @Override
@@ -131,10 +132,14 @@ public class BuildPresenter implements BuildOutputBoundary {
     BoardState state = viewModel.getState();
     BoardStateMapper.applySnapshot(state, outputData.board());
     state.clearSelection();
-    StringBuilder message = new StringBuilder()
-        .append(outputData.playerName()).append(" built a ")
-        .append(outputData.structure().toLowerCase(Locale.ROOT))
-        .append(" and has ").append(outputData.victoryPoints()).append(" points.");
+    StringBuilder message =
+        new StringBuilder()
+            .append(outputData.playerName())
+            .append(" built a ")
+            .append(outputData.structure().toLowerCase(Locale.ROOT))
+            .append(" and has ")
+            .append(outputData.victoryPoints())
+            .append(" points.");
     if (outputData.playerName().equals(outputData.longestRoadHolder())) {
       message.append(" They hold the Longest Road.");
     }
@@ -143,9 +148,8 @@ public class BuildPresenter implements BuildOutputBoundary {
     }
     state.setMessage(message.toString(), false);
 
-    longestRoadPresenter.present(new LongestRoadOutputData(
-        outputData.longestRoadHolder(),
-        outputData.longestRoadLength()));
+    longestRoadPresenter.present(
+        new LongestRoadOutputData(outputData.longestRoadHolder(), outputData.longestRoadLength()));
 
     viewModel.firePropertyChanged();
     if (game != null) {

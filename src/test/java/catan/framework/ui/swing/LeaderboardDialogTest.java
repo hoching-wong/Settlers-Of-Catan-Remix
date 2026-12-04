@@ -44,20 +44,19 @@ class LeaderboardDialogTest {
     AtomicBoolean wasShowing = new AtomicBoolean();
     // open() blocks until the dialog is closed, so another thread closes it once it is on screen.
     Thread closer =
-        new Thread(
-            () -> {
-              long giveUp = System.currentTimeMillis() + 10_000;
-              while (!dialog.isShowing() && System.currentTimeMillis() < giveUp) {
-                try {
-                  Thread.sleep(10);
-                } catch (InterruptedException e) {
-                  Thread.currentThread().interrupt();
-                  break;
-                }
-              }
-              wasShowing.set(dialog.isShowing());
-              SwingUtilities.invokeLater(dialog::dispose);
-            });
+        new Thread(() -> {
+          long giveUp = System.currentTimeMillis() + 10_000;
+          while (!dialog.isShowing() && System.currentTimeMillis() < giveUp) {
+            try {
+              Thread.sleep(10);
+            } catch (InterruptedException e) {
+              Thread.currentThread().interrupt();
+              break;
+            }
+          }
+          wasShowing.set(dialog.isShowing());
+          SwingUtilities.invokeLater(dialog::dispose);
+        });
     closer.start();
 
     dialog.open();

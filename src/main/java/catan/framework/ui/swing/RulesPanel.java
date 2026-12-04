@@ -23,8 +23,8 @@ import javax.swing.text.DefaultCaret;
 
 /**
  * Shows the game rules as a column of cards, in the same style as the game overview: one white card
- * per section with a bold heading, plain sentences, numbered steps, and bulleted lists of
- * coloured resource chips.
+ * per section with a bold heading, plain sentences, numbered steps, and bulleted lists of coloured
+ * resource chips.
  */
 final class RulesPanel extends JPanel {
 
@@ -101,8 +101,7 @@ final class RulesPanel extends JPanel {
     card.setName("rules-section-" + section.title());
     card.setBackground(Color.WHITE);
     card.setLayout(new BoxLayout(card, BoxLayout.Y_AXIS));
-    card.setBorder(
-        BorderFactory.createEmptyBorder(10, CARD_PADDING, CARD_PADDING, CARD_PADDING));
+    card.setBorder(BorderFactory.createEmptyBorder(10, CARD_PADDING, CARD_PADDING, CARD_PADDING));
 
     JLabel title = new JLabel(section.title());
     UiStyle.styleLabel(title, TITLE_COLOR, Font.BOLD, 16f);
@@ -149,8 +148,8 @@ final class RulesPanel extends JPanel {
    *
    * @param marker the bullet or number
    * @param content the rule
-   * @param firstLineHeight the height of the rule's first line, to centre the marker on it, or 0
-   *     to line it up with the top
+   * @param firstLineHeight the height of the rule's first line, to centre the marker on it, or 0 to
+   *     line it up with the top
    */
   private static JPanel withMarker(String marker, JComponent content, int firstLineHeight) {
     final JPanel row = new JPanel(new BorderLayout(MARKER_GAP, 0));

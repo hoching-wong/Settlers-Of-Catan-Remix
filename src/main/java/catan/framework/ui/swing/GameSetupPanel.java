@@ -24,8 +24,8 @@ import javax.swing.SwingConstants;
 import javax.swing.SwingUtilities;
 
 /**
- * The game setup form that the Play button opens: number of players, their names, the city, and
- * the Start Game button at the bottom. It reads {@link StartMenuViewModel} and calls {@link
+ * The game setup form that the Play button opens: number of players, their names, the city, and the
+ * Start Game button at the bottom. It reads {@link StartMenuViewModel} and calls {@link
  * StartGameController}. It never touches the use cases or entities.
  */
 public class GameSetupPanel extends JPanel implements PropertyChangeListener {
@@ -35,8 +35,10 @@ public class GameSetupPanel extends JPanel implements PropertyChangeListener {
 
   static final int MIN_PLAYERS = 2;
   static final int MAX_PLAYERS = 4;
+
   /** The most characters a name field takes, spaces included. Matches the start game use case. */
   static final int MAX_NAME_LENGTH = 20;
+
   static final String START_TEXT = "Start Game";
   static final String STARTING_TEXT = "Starting...";
 
@@ -261,18 +263,16 @@ public class GameSetupPanel extends JPanel implements PropertyChangeListener {
     startButton.setEnabled(false);
     startButton.setText(STARTING_TEXT);
 
-    backgroundExecutor.execute(
-        () -> {
-          try {
-            controller.startGame(names, city);
-          } finally {
-            SwingUtilities.invokeLater(
-                () -> {
-                  startButton.setEnabled(true);
-                  startButton.setText(START_TEXT);
-                });
-          }
+    backgroundExecutor.execute(() -> {
+      try {
+        controller.startGame(names, city);
+      } finally {
+        SwingUtilities.invokeLater(() -> {
+          startButton.setEnabled(true);
+          startButton.setText(START_TEXT);
         });
+      }
+    });
   }
 
   /**

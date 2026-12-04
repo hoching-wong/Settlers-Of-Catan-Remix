@@ -24,7 +24,7 @@ class BoardPanelTest {
   private final BoardViewModel viewModel = new BoardViewModel();
   private final BoardPanel panel = new BoardPanel(viewModel);
 
-  private void showABoard() {
+  private void showBoard() {
     new GenerateBoardPresenter(viewModel)
         .prepareSuccessView(
             new GenerateBoardOutputData(
@@ -63,7 +63,7 @@ class BoardPanelTest {
 
   @Test
   void thereIsNoSeaOrBackgroundAroundTheTiles() {
-    showABoard();
+    showBoard();
     BufferedImage picture = paint();
 
     // The corners of the panel are outside the tiles, where the sea used to be.
@@ -77,7 +77,7 @@ class BoardPanelTest {
 
   @Test
   void theTilesAreDrawnInTheMiddle() {
-    showABoard();
+    showBoard();
     BufferedImage picture = paint();
 
     assertFalse(isClear(picture, WIDTH / 2, HEIGHT / 2));
@@ -85,7 +85,7 @@ class BoardPanelTest {
 
   @Test
   void theTilesNearlyFillTheHeight() {
-    showABoard();
+    showBoard();
     BufferedImage picture = paint();
 
     int top = 0;
@@ -118,7 +118,7 @@ class BoardPanelTest {
 
   @Test
   void theTilesAreDrawnInTheirResourcesChipColours() {
-    showABoard();
+    showBoard();
     BufferedImage picture = paint();
 
     for (String resource : List.of("LUMBER", "BRICK", "GRAIN", "WOOL", "ORE")) {
@@ -128,8 +128,8 @@ class BoardPanelTest {
   }
 
   @Test
-  void everyTileHasASandBorder() {
-    showABoard();
+  void everyTileHasSandBorder() {
+    showBoard();
     BufferedImage picture = paint();
 
     // The standard board has 4 forest tiles, so a quarter of the light green is about one tile.
@@ -142,7 +142,7 @@ class BoardPanelTest {
 
   @Test
   void theOldBrightTerrainColoursAreGone() {
-    showABoard();
+    showBoard();
     BufferedImage picture = paint();
 
     assertEquals(0, count(picture, new Color(0x2E7D32)), "old forest green");

@@ -117,7 +117,7 @@ class GameViewTest {
   }
 
   @Test
-  void theMessageLineIsHalfALineBelowTheButtons() {
+  void messageLineIsHalfLineBelowTheButtons() {
     viewModel.setMessage("Setup complete.");
     flush();
     layOut(view);
@@ -200,9 +200,9 @@ class GameViewTest {
     view.setSize(1100, 760);
     layOut(view);
 
-    Container turn = find(view, "turnLine", Container.class);
-    Container next = find(view, "nextActions", Container.class);
-    Container previous = find(view, "previousAction", Container.class);
+    final Container turn = find(view, "turnLine", Container.class);
+    final Container next = find(view, "nextActions", Container.class);
+    final Container previous = find(view, "previousAction", Container.class);
 
     assertEquals("Current turn: Ann", text("turn"));
     assertEquals("Next possible actions: ", ((JLabel) next.getComponent(0)).getText());
@@ -257,7 +257,7 @@ class GameViewTest {
   }
 
   @Test
-  void aTwentyLetterNameShrinksTheHeaderInsteadOfReachingTheGameOverview() {
+  void twentyLetterNameShrinksTheHeaderInsteadOfReachingTheGameOverview() {
     GameView gameView =
         new GameView(
             viewModel, new EndTurnController(endTurnClicks::add), new LongestRoadViewModel());
@@ -293,7 +293,7 @@ class GameViewTest {
   }
 
   @Test
-  void aLongPreviousActionWrapsBetweenWordsAtFullSize() {
+  void longPreviousActionWrapsBetweenWordsAtFullSize() {
     GameView gameView =
         new GameView(
             viewModel, new EndTurnController(endTurnClicks::add), new LongestRoadViewModel());
@@ -355,8 +355,7 @@ class GameViewTest {
   @Test
   void theNextAndPreviousActionsAreSmallerThanTheTurn() {
     assertTrue(GameView.LINE_SIZE < 16f);
-    assertEquals(
-        GameView.LINE_SIZE, find(view, "instruction", JLabel.class).getFont().getSize2D());
+    assertEquals(GameView.LINE_SIZE, find(view, "instruction", JLabel.class).getFont().getSize2D());
     assertEquals(22f, find(view, "turn", JLabel.class).getFont().getSize2D());
   }
 
@@ -370,7 +369,7 @@ class GameViewTest {
     viewModel.startGame("Ann", "Place your settlement");
     settle(gameView);
     JPanel board = find(gameView, "boardColumn", JPanel.class);
-    Rectangle before = board.getBounds();
+    final Rectangle before = board.getBounds();
 
     String name = "W".repeat(20);
     viewModel.setTurn(name, "Place your road");
@@ -402,7 +401,7 @@ class GameViewTest {
       String name = "m".repeat(19) + "x";
       model.startGame(name, "Roll Dice");
       settle(gameView);
-      Rectangle before = find(gameView, "boardColumn", JPanel.class).getBounds();
+      final Rectangle before = find(gameView, "boardColumn", JPanel.class).getBounds();
 
       List<ActionPart> roll = new ArrayList<>();
       roll.add(ActionPart.words(name + " rolled an 11."));
@@ -421,15 +420,14 @@ class GameViewTest {
       for (Component part : previous.getComponents()) {
         String text = ((JLabel) part).getText();
         assertEquals(GameView.LINE_SIZE, part.getFont().getSize2D(), width + ": " + text);
-        assertTrue(
-            part.getY() + part.getHeight() <= previous.getHeight(), width + ": " + text);
+        assertTrue(part.getY() + part.getHeight() <= previous.getHeight(), width + ": " + text);
       }
       assertEquals(before, find(gameView, "boardColumn", JPanel.class).getBounds(), "at " + width);
     }
   }
 
   @Test
-  void aShortNameKeepsTheFullSize() {
+  void shortNameKeepsTheFullSize() {
     GameView gameView =
         new GameView(
             viewModel, new EndTurnController(endTurnClicks::add), new LongestRoadViewModel());
@@ -468,11 +466,10 @@ class GameViewTest {
   void answeringYesToTheQuestionConfirmsTheEndOfTheTurn() {
     List<String> asked = new ArrayList<>();
     boolean[] answer = {false};
-    view.setEndTurnConfirm(
-        (window, question) -> {
-          asked.add(question);
-          return answer[0];
-        });
+    view.setEndTurnConfirm((window, question) -> {
+      asked.add(question);
+      return answer[0];
+    });
 
     viewModel.askBeforeEndTurn("Sure?");
     flush();
@@ -547,11 +544,10 @@ class GameViewTest {
     int[] asked = {0};
     view.setRollDiceController(new RollDiceController(rolls::add));
     view.setResourceShopOpener(shops::add);
-    view.setActionGuard(
-        () -> {
-          asked[0]++;
-          return false;
-        });
+    view.setActionGuard(() -> {
+      asked[0]++;
+      return false;
+    });
 
     find(view, "rollDice", JButton.class).doClick();
     find(view, "resourceShop", JButton.class).doClick();
@@ -587,7 +583,7 @@ class GameViewTest {
   }
 
   @Test
-  void aRefusedRollDoesNotShowTheRolledDiceMenu() {
+  void refusedRollDoesNotShowTheRolledDiceMenu() {
     List<Window> shown = new ArrayList<>();
     view.setRollDiceController(new RollDiceController(data -> {}));
     view.setRolledDiceOpener(shown::add);
@@ -698,8 +694,7 @@ class GameViewTest {
     viewModel.reset();
     flush();
     assertEquals("", afterHeading(find(view, "previousAction", Container.class)));
-    for (String name :
-        List.of("turn", "instruction", "message", "gameError")) {
+    for (String name : List.of("turn", "instruction", "message", "gameError")) {
       assertEquals(" ", text(name), name);
     }
   }
@@ -724,175 +719,166 @@ class GameViewTest {
 
   @Test
   void theGameStatusPanelSizesItselfForLongNames() throws Exception {
-    SwingUtilities.invokeAndWait(
-        () -> {
-          GameView gameView =
-              new GameView(
-                  viewModel, new EndTurnController(endTurnClicks::add), new LongestRoadViewModel());
-          GameStatusViewModel status = new GameStatusViewModel();
-          GameStatusPanel statusPanel =
-              new GameStatusPanel(status, new StartMenuViewModel(List.of("Toronto")));
-          gameView.setGameStatusPanel(statusPanel);
+    SwingUtilities.invokeAndWait(() -> {
+      GameView gameView =
+          new GameView(
+              viewModel, new EndTurnController(endTurnClicks::add), new LongestRoadViewModel());
+      GameStatusViewModel status = new GameStatusViewModel();
+      GameStatusPanel statusPanel =
+          new GameStatusPanel(status, new StartMenuViewModel(List.of("Toronto")));
+      gameView.setGameStatusPanel(statusPanel);
 
-          assertFalse(statusPanel.isPreferredSizeSet());
+      assertFalse(statusPanel.isPreferredSizeSet());
 
-          status.setStatus(
-              List.of(
-                  new GameStatusViewModel.PlayerStatus("WWWWWWWWWWWWWWWWWWWW", 0, Map.of()),
-                  new GameStatusViewModel.PlayerStatus("Bob", 0, Map.of())),
-              "Bob",
-              "",
-              "");
-          gameView.setSize(1200, 860);
-          gameView.doLayout();
+      status.setStatus(
+          List.of(
+              new GameStatusViewModel.PlayerStatus("WWWWWWWWWWWWWWWWWWWW", 0, Map.of()),
+              new GameStatusViewModel.PlayerStatus("Bob", 0, Map.of())),
+          "Bob",
+          "",
+          "");
+      gameView.setSize(1200, 860);
+      gameView.doLayout();
 
-          JPanel sidePanel =
-              (JPanel) ((BorderLayout) gameView.getLayout()).getLayoutComponent(BorderLayout.EAST);
-          assertTrue(sidePanel.getWidth() > GameStatusPanel.DEFAULT_WIDTH);
-          assertEquals(statusPanel.getPreferredSize().width, sidePanel.getWidth());
-        });
+      JPanel sidePanel =
+          (JPanel) ((BorderLayout) gameView.getLayout()).getLayoutComponent(BorderLayout.EAST);
+      assertTrue(sidePanel.getWidth() > GameStatusPanel.DEFAULT_WIDTH);
+      assertEquals(statusPanel.getPreferredSize().width, sidePanel.getWidth());
+    });
   }
 
   @Test
   void longestRoadAppearsAboveGameStatus() throws Exception {
-    SwingUtilities.invokeAndWait(
-        () -> {
-          GameView gameView =
-              new GameView(
-                  viewModel, new EndTurnController(endTurnClicks::add), new LongestRoadViewModel());
+    SwingUtilities.invokeAndWait(() -> {
+      GameView gameView =
+          new GameView(
+              viewModel, new EndTurnController(endTurnClicks::add), new LongestRoadViewModel());
 
-          JPanel statusPanel = new JPanel();
-          gameView.setGameStatusPanel(statusPanel);
+      JPanel statusPanel = new JPanel();
+      gameView.setGameStatusPanel(statusPanel);
 
-          gameView.setSize(1000, 860);
-          gameView.doLayout();
+      gameView.setSize(1000, 860);
+      gameView.doLayout();
 
-          BorderLayout layout = (BorderLayout) gameView.getLayout();
+      BorderLayout layout = (BorderLayout) gameView.getLayout();
 
-          JPanel sidePanel =
-              assertInstanceOf(JPanel.class, layout.getLayoutComponent(BorderLayout.EAST));
+      JPanel sidePanel =
+          assertInstanceOf(JPanel.class, layout.getLayoutComponent(BorderLayout.EAST));
 
-          sidePanel.doLayout();
+      sidePanel.doLayout();
 
-          BorderLayout sideLayout = (BorderLayout) sidePanel.getLayout();
+      BorderLayout sideLayout = (BorderLayout) sidePanel.getLayout();
 
-          LongestRoadPanel longestRoadPanel =
-              assertInstanceOf(
-                  LongestRoadPanel.class, sideLayout.getLayoutComponent(BorderLayout.NORTH));
+      LongestRoadPanel longestRoadPanel =
+          assertInstanceOf(
+              LongestRoadPanel.class, sideLayout.getLayoutComponent(BorderLayout.NORTH));
 
-          assertSame(statusPanel, sideLayout.getLayoutComponent(BorderLayout.CENTER));
+      assertSame(statusPanel, sideLayout.getLayoutComponent(BorderLayout.CENTER));
 
-          assertSame(sidePanel, longestRoadPanel.getParent());
-          assertSame(sidePanel, statusPanel.getParent());
+      assertSame(sidePanel, longestRoadPanel.getParent());
+      assertSame(sidePanel, statusPanel.getParent());
 
-          assertEquals(2, sidePanel.getComponentCount());
-          assertEquals(320, longestRoadPanel.getWidth());
-          assertEquals(150, longestRoadPanel.getHeight());
-          assertEquals(longestRoadPanel.getWidth(), statusPanel.getWidth());
+      assertEquals(2, sidePanel.getComponentCount());
+      assertEquals(320, longestRoadPanel.getWidth());
+      assertEquals(150, longestRoadPanel.getHeight());
+      assertEquals(longestRoadPanel.getWidth(), statusPanel.getWidth());
 
-          assertTrue(statusPanel.getHeight() > 0);
-          assertTrue(longestRoadPanel.getY() + longestRoadPanel.getHeight() <= statusPanel.getY());
-        });
+      assertTrue(statusPanel.getHeight() > 0);
+      assertTrue(longestRoadPanel.getY() + longestRoadPanel.getHeight() <= statusPanel.getY());
+    });
   }
 
   @Test
   void replacingGameStatusPreservesLongestRoad() throws Exception {
-    SwingUtilities.invokeAndWait(
-        () -> {
-          GameView gameView =
-              new GameView(
-                  viewModel, new EndTurnController(endTurnClicks::add), new LongestRoadViewModel());
+    SwingUtilities.invokeAndWait(() -> {
+      GameView gameView =
+          new GameView(
+              viewModel, new EndTurnController(endTurnClicks::add), new LongestRoadViewModel());
 
-          JPanel firstStatusPanel = new JPanel();
-          JPanel secondStatusPanel = new JPanel();
+      JPanel firstStatusPanel = new JPanel();
+      JPanel secondStatusPanel = new JPanel();
 
-          gameView.setGameStatusPanel(firstStatusPanel);
-          gameView.setGameStatusPanel(secondStatusPanel);
+      gameView.setGameStatusPanel(firstStatusPanel);
+      gameView.setGameStatusPanel(secondStatusPanel);
 
-          BorderLayout layout = (BorderLayout) gameView.getLayout();
+      BorderLayout layout = (BorderLayout) gameView.getLayout();
 
-          JPanel sidePanel =
-              assertInstanceOf(JPanel.class, layout.getLayoutComponent(BorderLayout.EAST));
+      JPanel sidePanel =
+          assertInstanceOf(JPanel.class, layout.getLayoutComponent(BorderLayout.EAST));
 
-          BorderLayout sideLayout = (BorderLayout) sidePanel.getLayout();
+      BorderLayout sideLayout = (BorderLayout) sidePanel.getLayout();
 
-          assertInstanceOf(
-              LongestRoadPanel.class, sideLayout.getLayoutComponent(BorderLayout.NORTH));
+      assertInstanceOf(LongestRoadPanel.class, sideLayout.getLayoutComponent(BorderLayout.NORTH));
 
-          assertSame(secondStatusPanel, sideLayout.getLayoutComponent(BorderLayout.CENTER));
+      assertSame(secondStatusPanel, sideLayout.getLayoutComponent(BorderLayout.CENTER));
 
-          assertNull(firstStatusPanel.getParent());
-          assertEquals(2, sidePanel.getComponentCount());
-        });
+      assertNull(firstStatusPanel.getParent());
+      assertEquals(2, sidePanel.getComponentCount());
+    });
   }
 
   @Test
   void longestRoadIsEmbeddedInsideGameStatus() throws Exception {
-    SwingUtilities.invokeAndWait(
-        () -> {
-          LongestRoadViewModel longestRoadViewModel = new LongestRoadViewModel();
+    SwingUtilities.invokeAndWait(() -> {
+      LongestRoadViewModel longestRoadViewModel = new LongestRoadViewModel();
 
-          GameView gameView =
-              new GameView(
-                  viewModel, new EndTurnController(endTurnClicks::add), longestRoadViewModel);
+      GameView gameView =
+          new GameView(viewModel, new EndTurnController(endTurnClicks::add), longestRoadViewModel);
 
-          LongestRoadPanel originalPanel =
-              find(gameView, "longest-road-panel", LongestRoadPanel.class);
+      LongestRoadPanel originalPanel = find(gameView, "longest-road-panel", LongestRoadPanel.class);
 
-          assertNotNull(originalPanel);
+      assertNotNull(originalPanel);
 
-          GameStatusPanel statusPanel =
-              new GameStatusPanel(
-                  new GameStatusViewModel(), new StartMenuViewModel(List.of("Toronto")));
+      GameStatusPanel statusPanel =
+          new GameStatusPanel(
+              new GameStatusViewModel(), new StartMenuViewModel(List.of("Toronto")));
 
-          gameView.setGameStatusPanel(statusPanel);
+      gameView.setGameStatusPanel(statusPanel);
 
-          BorderLayout layout = (BorderLayout) gameView.getLayout();
+      BorderLayout layout = (BorderLayout) gameView.getLayout();
 
-          JPanel sidePanel =
-              assertInstanceOf(JPanel.class, layout.getLayoutComponent(BorderLayout.EAST));
+      JPanel sidePanel =
+          assertInstanceOf(JPanel.class, layout.getLayoutComponent(BorderLayout.EAST));
 
-          BorderLayout sideLayout = (BorderLayout) sidePanel.getLayout();
+      BorderLayout sideLayout = (BorderLayout) sidePanel.getLayout();
 
-          assertSame(statusPanel, sideLayout.getLayoutComponent(BorderLayout.CENTER));
+      assertSame(statusPanel, sideLayout.getLayoutComponent(BorderLayout.CENTER));
 
-          assertNull(sideLayout.getLayoutComponent(BorderLayout.NORTH));
-          assertEquals(1, sidePanel.getComponentCount());
+      assertNull(sideLayout.getLayoutComponent(BorderLayout.NORTH));
+      assertEquals(1, sidePanel.getComponentCount());
 
-          LongestRoadPanel embeddedPanel =
-              find(statusPanel, "longest-road-panel", LongestRoadPanel.class);
+      LongestRoadPanel embeddedPanel =
+          find(statusPanel, "longest-road-panel", LongestRoadPanel.class);
 
-          assertNotNull(embeddedPanel);
-          assertSame(originalPanel, embeddedPanel);
-          assertTrue(SwingUtilities.isDescendingFrom(embeddedPanel, statusPanel));
+      assertNotNull(embeddedPanel);
+      assertSame(originalPanel, embeddedPanel);
+      assertTrue(SwingUtilities.isDescendingFrom(embeddedPanel, statusPanel));
 
-          JPanel overviewCards = assertInstanceOf(JPanel.class, embeddedPanel.getParent());
+      JPanel overviewCards = assertInstanceOf(JPanel.class, embeddedPanel.getParent());
 
-          BorderLayout cardsLayout =
-              assertInstanceOf(BorderLayout.class, overviewCards.getLayout());
+      BorderLayout cardsLayout = assertInstanceOf(BorderLayout.class, overviewCards.getLayout());
 
-          assertNotNull(cardsLayout.getLayoutComponent(BorderLayout.NORTH));
-          assertSame(embeddedPanel, cardsLayout.getLayoutComponent(BorderLayout.CENTER));
+      assertNotNull(cardsLayout.getLayoutComponent(BorderLayout.NORTH));
+      assertSame(embeddedPanel, cardsLayout.getLayoutComponent(BorderLayout.CENTER));
 
-          JPanel overviewPanel = assertInstanceOf(JPanel.class, overviewCards.getParent());
+      JPanel overviewPanel = assertInstanceOf(JPanel.class, overviewCards.getParent());
 
-          BorderLayout overviewLayout =
-              assertInstanceOf(BorderLayout.class, overviewPanel.getLayout());
+      BorderLayout overviewLayout = assertInstanceOf(BorderLayout.class, overviewPanel.getLayout());
 
-          assertSame(overviewCards, overviewLayout.getLayoutComponent(BorderLayout.CENTER));
+      assertSame(overviewCards, overviewLayout.getLayoutComponent(BorderLayout.CENTER));
 
-          JLabel playersLabel =
-              assertInstanceOf(JLabel.class, overviewLayout.getLayoutComponent(BorderLayout.SOUTH));
+      JLabel playersLabel =
+          assertInstanceOf(JLabel.class, overviewLayout.getLayoutComponent(BorderLayout.SOUTH));
 
-          assertEquals("Players", playersLabel.getText());
+      assertEquals("Players", playersLabel.getText());
 
-          longestRoadViewModel.updateState("Alice", 6);
+      longestRoadViewModel.updateState("Alice", 6);
 
-          assertEquals("Alice", find(embeddedPanel, "longest-road-holder", JLabel.class).getText());
+      assertEquals("Alice", find(embeddedPanel, "longest-road-holder", JLabel.class).getText());
 
-          assertEquals("6", find(embeddedPanel, "longest-road-length", JLabel.class).getText());
+      assertEquals("6", find(embeddedPanel, "longest-road-length", JLabel.class).getText());
 
-          assertEquals("+2 VP", find(embeddedPanel, "longest-road-bonus", JLabel.class).getText());
-        });
+      assertEquals("+2 VP", find(embeddedPanel, "longest-road-bonus", JLabel.class).getText());
+    });
   }
 }

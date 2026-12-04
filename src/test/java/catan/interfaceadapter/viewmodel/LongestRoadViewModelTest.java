@@ -76,8 +76,7 @@ class LongestRoadViewModelTest {
     LongestRoadViewModel viewModel = new LongestRoadViewModel();
     AtomicInteger notificationCount = new AtomicInteger();
 
-    viewModel.addPropertyChangeListener(
-            event -> notificationCount.incrementAndGet());
+    viewModel.addPropertyChangeListener(event -> notificationCount.incrementAndGet());
 
     viewModel.updateState("Alice", 5);
     viewModel.updateState("Bob", 7);
@@ -91,8 +90,7 @@ class LongestRoadViewModelTest {
     LongestRoadViewModel viewModel = new LongestRoadViewModel();
     AtomicInteger notificationCount = new AtomicInteger();
 
-    viewModel.addPropertyChangeListener(
-            event -> notificationCount.incrementAndGet());
+    viewModel.addPropertyChangeListener(event -> notificationCount.incrementAndGet());
 
     viewModel.updateState("Alice", 6);
     viewModel.updateState("Alice", 6);

@@ -32,9 +32,8 @@ public class RolledDiceViewModel extends ViewModel {
     this.dieTwo = dieTwo;
     this.total = total;
     Map<String, Map<String, Integer>> copy = new LinkedHashMap<>();
-    gains.forEach(
-        (name, resources) ->
-            copy.put(name, Collections.unmodifiableMap(new LinkedHashMap<>(resources))));
+    gains.forEach((name, resources) ->
+        copy.put(name, Collections.unmodifiableMap(new LinkedHashMap<>(resources))));
     this.gains = Collections.unmodifiableMap(copy);
     firePropertyChanged(ROLL, total);
   }

@@ -2,14 +2,12 @@ package catan.usecase.build.rules;
 
 /** The rule chains used by the build use cases, in the order the checks run. */
 public final class BuildRules {
-  private BuildRules() {
-  }
+  private BuildRules() {}
 
   /** Before choosing a location: game in progress, dice rolled, enough resources. */
   public static BuildRule beforeChoosingLocation() {
     BuildRule head = new GameInProgressRule();
-    head.linkWith(new DiceRolledRule())
-        .linkWith(new AffordabilityRule());
+    head.linkWith(new DiceRolledRule()).linkWith(new AffordabilityRule());
     return head;
   }
 
