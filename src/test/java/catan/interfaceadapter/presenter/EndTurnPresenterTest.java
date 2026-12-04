@@ -7,6 +7,7 @@ import catan.interfaceadapter.viewmodel.ActionPart;
 import catan.interfaceadapter.viewmodel.GameViewModel;
 import catan.interfaceadapter.viewmodel.RolledDiceViewModel;
 import catan.usecase.endturn.EndTurnOutputData;
+import java.util.ArrayList;
 import java.util.List;
 import org.junit.jupiter.api.Test;
 
@@ -63,5 +64,21 @@ class EndTurnPresenterTest {
     new EndTurnPresenter(game, () -> {}, menu).presentError("Roll the dice first.");
 
     assertEquals(6, menu.getTotal());
+  }
+
+  @Test
+  void asksThePlayerWhenTheyCanStillBuildAndKeepsTheTurn() {
+    game.setTurn("Ann", "Build, Trade, End Turn");
+    List<Object> questions = new ArrayList<>();
+    game.addPropertyChangeListener(
+        event -> {
+          assertEquals(GameViewModel.END_TURN_QUESTION, event.getPropertyName());
+          questions.add(event.getNewValue());
+        });
+
+    presenter.presentCanStillBuild();
+
+    assertEquals(List.of("You can still build. End your turn anyway?"), questions);
+    assertEquals("Ann", game.getCurrentPlayerName());
   }
 }

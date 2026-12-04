@@ -63,6 +63,17 @@ class ControllersTest {
   }
 
   @Test
+  void endTurnIsOnlyConfirmedAfterThePlayerSaysYes() {
+    List<EndTurnInputData> received = new ArrayList<>();
+    EndTurnController controller = new EndTurnController(received::add);
+
+    controller.endTurn();
+    controller.confirmEndTurn();
+
+    assertEquals(List.of(new EndTurnInputData(false), new EndTurnInputData(true)), received);
+  }
+
+  @Test
   void rollDiceControllerCallsTheUseCaseEachTimeItIsPressed() {
     List<RollDiceInputData> received = new ArrayList<>();
     RollDiceInputBoundary boundary = received::add;

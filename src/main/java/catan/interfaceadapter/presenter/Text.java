@@ -10,6 +10,8 @@ final class Text {
   static final String ROLL_DICE = "Roll Dice";
   static final String BUILD_TRADE_OR_END_TURN = "Build, Trade, End Turn";
 
+  static final String END_TURN_QUESTION = "You can still build. End your turn anyway?";
+
   private Text() {}
 
   /**

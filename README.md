@@ -46,6 +46,7 @@ Our game also incorporates real-world weather conditions to influence resource p
 - The sum of the 2 dice determines which tiles produce resources
 - After rolling the dice and collecting resources, the active player can build roads, settlements, or cities if they have sufficient resources and the selected locations are valid
 - The active player can exchange resources through the Resource Shop after rolling the dice
+- If the active player can still afford a road, settlement or city and has a valid place for it, the game asks them to confirm before ending their turn
 - Once the active player ends their turn, the game proceeds to the next player
 
 ### 3. Resource Production
@@ -249,6 +250,9 @@ Alternate path:
 6. The name field does not accept more than 20 characters, spaces included. If a longer name still reaches the system, it prompts the player to enter a name of at most 20 characters.
 6. If the system prompts for a valid name, the Game Setup window stays open so the names can be fixed.
 11. If a player attempts to perform an action during another player's turn, the system prevents the action.
+12. If the current player clicks **End Turn** while they can still afford a road, settlement or city and have a valid place for it, the system asks "You can still build. End your turn anyway?" before ending the turn.
+    - 12a. If the player chooses **Yes**, the turn ends and the system switches control to the next player.
+    - 12b. If the player chooses **No** or closes the question, nothing changes and the player continues their turn.
 
 Post-conditions:
 - A game with 2–4 players is successfully initialized
@@ -922,7 +926,7 @@ The program opens on the main menu, with **Play**, **Rules** and **Leaderboard**
 4. Build roads, settlements, or cities if you have sufficient resources: click **Build** under the board, press **Build** next to **Road**, **Settlement** or **City**, then click one of the highlighted locations. The Build menu stays open and can be moved out of the way. Until the structure is placed, Roll Dice, Shop and End Turn do nothing. To stop placing it, click **Cancel** in the Build menu or close the menu
 5. View each player's victory points, resource inventory, the current player, the selected city, weather condition, and resource production bonus in the Game Overview panel. The three lines above the board show whose turn it is, what they can do next and what the last player did. A long name makes the turn line's font smaller so it never runs into the Game Overview, and a long previous action wraps onto another line. Each player has a number, shown beside their name and on their roads, settlements and cities, so you can tell players apart without relying on colour
 6. View the current Longest Road holder, their road length, and the associated victory point bonus
-7. Click **End Turn** to pass the turn to the next player. The Rolled Dice menu is cleared for the next player's roll
+7. Click **End Turn** to pass the turn to the next player. If you can still build something, the game asks "You can still build. End your turn anyway?" first; choose **No** to keep playing. The Rolled Dice menu is cleared for the next player's roll
 8. The first player to reach 10 victory points wins the game
 
 ### Keyboard Shortcuts
