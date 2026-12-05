@@ -145,7 +145,7 @@ As a player, I want to view the current game status so that I can make informed 
 As a player, I want to compete for the Longest Road bonus so that I can earn additional victory points and improve my chances of winning.
 
 ### User Story 7 — Win and Restart the Game
-As a player, I want the game to recognize the winner when the winning score is reached so that the match has a clear conclusion and we can play another game afterwards.
+As a player, I want the game to end when a winner is determined so that we can start a new game afterwards.
 
 ### User Story 8 — Generate a Randomized Board
 As a player, I want to play on a newly randomized board each game so that different layouts encourage different strategies.
