@@ -957,9 +957,9 @@ The weather API integration is tested using a local HTTP server to verify succes
 
 ### UML Class Diagram
 
-[![Overall UML Class Diagram](img.png)](img.png)
+[![Overall UML Class Diagram](diagrams/UML/UML%20diagram%20for%20whole%20project.png)](diagrams/UML/UML%20diagram%20for%20whole%20project.png)
 
-[View full-size class diagram](img.png)
+[View full-size class diagram](diagrams/UML/UML%20diagram%20for%20whole%20project.png)
 
 
 ### Sequence Diagrams
