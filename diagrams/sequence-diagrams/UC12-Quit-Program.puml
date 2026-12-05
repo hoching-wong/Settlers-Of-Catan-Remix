@@ -1,0 +1,88 @@
+@startuml
+title UC12 - Quit the Program
+
+skinparam backgroundColor White
+skinparam shadowing false
+skinparam sequenceMessageAlign center
+autonumber
+
+actor Player
+participant JButton
+participant WindowAdapter
+participant QuitBar
+participant ViewManagerModel
+participant SwingUtilities
+participant "confirm : Predicate<Window>" as Confirm
+participant JOptionPane
+participant "quit : Runnable" as QuitCallback
+participant JFrame
+participant "exit : Runnable" as ExitCallback
+participant System
+
+alt Player clicks Quit
+    Player -> JButton : click
+    JButton -> QuitBar : requestQuit()
+else Player closes the window
+    Player -> WindowAdapter : windowClosing(event)
+    WindowAdapter -> QuitBar : requestQuit()
+end
+
+activate QuitBar
+
+QuitBar -> ViewManagerModel : getActiveScreen()
+ViewManagerModel --> QuitBar : activeScreen
+
+alt activeScreen == Screen.GAME
+
+    QuitBar -> SwingUtilities : getWindowAncestor(this)
+    SwingUtilities --> QuitBar : owner
+
+    QuitBar -> Confirm : test(owner)
+    activate Confirm
+
+    Confirm -> QuitBar : askToQuit(owner)
+    QuitBar -> JOptionPane : showConfirmDialog(...)
+    activate JOptionPane
+
+    JOptionPane --> Player : A game is in progress.\nQuit anyway?
+    Player -> JOptionPane : Yes / No / Close
+    JOptionPane --> QuitBar : answer
+
+    deactivate JOptionPane
+
+    QuitBar --> Confirm : answer == YES_OPTION
+    Confirm --> QuitBar : confirmed
+
+    deactivate Confirm
+
+else START_MENU or GAME_OVER
+    note right of QuitBar
+        Confirmation is not required.
+    end note
+end
+
+alt No game in progress or confirmed
+
+    QuitBar -> QuitCallback : run()
+    activate QuitCallback
+
+    QuitCallback -> JFrame : dispose()
+    JFrame --> QuitCallback
+
+    QuitCallback -> ExitCallback : run()
+    ExitCallback -> System : exit(0)
+
+    deactivate QuitCallback
+
+else Confirmation declined or dismissed
+
+    note right of QuitBar
+        The application remains open.
+        Game state is unchanged.
+    end note
+
+end
+
+deactivate QuitBar
+
+@enduml

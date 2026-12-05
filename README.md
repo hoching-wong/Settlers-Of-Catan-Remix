@@ -17,7 +17,7 @@ Our own rendition of the classic board game Catan.
 
 A local multiplayer strategy board game where players compete to build and expand their civilizations. Place roads, settlements (1 point each), and cities (2 points each), and roll dice to gather resources. Build more infrastructure, compete for the Longest Road, and be the first to reach 10 victory points!
 
-Our game also incorporates real-world weather conditions to influence resource production.
+Our game also incorporates real-world weather conditions to influence resource production. Players can exchange resources, consult the game overview, compete for the Longest Road bonus, and compare persistent win totals on the leaderboard. The main menu provides an integrated game-rules guide, and the application offers a quit confirmation during gameplay.
 
 ---
 
@@ -25,9 +25,9 @@ Our game also incorporates real-world weather conditions to influence resource p
 
 ### 1. Game Setup
 - The game supports 2–4 players playing locally on the same device
-- Each player enters a unique name of at most 20 characters (spaces included) before starting the game. Spaces at the start and end of a name are removed
+- Each player enters a nonblank, unique name before starting the game. The setup form limits input to 20 characters, including spaces. Leading and trailing spaces are removed, and names are compared without regard to case
 - Players select a city from six predefined locations: Toronto, London, Tokyo, New York, Paris, and Sydney
-- A new board is randomly generated for each game. The desert is placed in the centre, while the other 18 resource hexes and number tokens are shuffled. The red numbers (6 and 8) are never placed on neighbouring hexes
+- A new board is randomly generated for each game. The desert is placed in the centre, while the other 18 resource hexes and number tokens are shuffled. In the normal game setup, the balanced layout ensures that red numbers (6 and 8) are never placed on neighbouring hexes.
 - After the game starts, players take turns placing their initial settlements and roads
 - Initial placement follows a snake order (forward order followed by reverse order):
   - **2 players:** P1 → P2 → P2 → P1
@@ -126,350 +126,425 @@ Our game also incorporates real-world weather conditions to influence resource p
 
 ## User Stories
 
-### User Story 1
-As a player, I want to place roads, settlements and cities so I can expand my civilization.
+### User Story 1 — Build Structures
+As a player, I want to build roads, settlements, and cities so that I can expand my civilization and earn victory points.
 
-### User Story 2
-As a player, I want to roll dice and receive resources based on the board so I can build more structures.
+### User Story 2 — Roll Dice
+As a player, I want to roll the dice and collect the resources produced by the board so that I can build more structures.
 
-### User Story 3
-As a player, I want to be able to start a game on the same device with 2-4 players and be able to play on the same board, switching turns.
+### User Story 3 — Play a Local Multiplayer Game
+As a player, I want to play a shared game with 2–4 players taking turns on the same device so that I can compete with my friends locally.
 
-### User Story 4
-As a player, I want to select a city before starting the game so that its current real-world weather can influence resource production.
+### User Story 4 — Select a City for Weather
+As a player, I want to choose a city before starting a game so that its current real-world weather can influence my resource production strategy.
 
-### User Story 5
-As a player, I want to view each player's victory points and resources, whose turn it is, and the current weather conditions and resource bonuses so that I can monitor the progress of the game and make informed strategic decisions.
+### User Story 5 — View Game Status
+As a player, I want to view the current game status so that I can make informed strategic decisions.
 
-### User Story 6
-As a player, I want to compete for the Longest Road and earn additional victory points so that I can gain a strategic advantage and increase my chances of winning.
+### User Story 6 — Earn the Longest Road Bonus
+As a player, I want to compete for the Longest Road bonus so that I can earn additional victory points and improve my chances of winning.
 
-### User Story 7
-As a player, I want to win the game (stop the game) if someone reaches 10 points.
+### User Story 7 — Win and Restart the Game
+As a player, I want the game to recognize the winner when the winning score is reached so that the match has a clear conclusion and we can play another game afterwards.
 
-### User Story 8
-As a player, I want the game board to be randomly generated at the start of each new game so that each game offers a new layout and strategy.
+### User Story 8 — Generate a Randomized Board
+As a player, I want to play on a newly randomized board each game so that different layouts encourage different strategies.
 
-### User Story 9
-As a player, I want the ability to check a leaderboard in which player names and their total games won are permanently tracked and stored.
+### User Story 9 — Track Wins and View the Leaderboard
+As a player, I want to view a leaderboard that retains players' win totals across games so that I can compare our performance over time.
 
-### User Story 10
-As a player, I want to exchange resources through a resource shop so that I can obtain the resources I need to build structures and expand my civilization.
+### User Story 10 — Exchange Resources
+As a player, I want to exchange surplus resources for another resource so that I can obtain the resources needed to build structures.
+
+### User Story 11 — View Game Rules
+As a player, I want to read the game rules before starting a game so that I can learn how to play without prior knowledge of Catan.
+
+### User Story 12 — Quit the Program
+As a player, I want to quit the program safely so that I can exit without accidentally ending an ongoing game.
 
 ---
 
-
 ## Use Cases
 
-### Use Case 1
-Primary actor: Player
-Goal: Allows a player to build roads, settlements, and cities to expand their civilization and earn points
-Preconditions:
-- The player is in an active game
-- It is their turn
-- They have rolled the dice this turn
-- Sufficient resources to build the selected structure
+The following use cases follow the lightweight format in [CSC207 Course Notes, Section 8.4](https://github.com/Gilda-ChuqianXiao/207-course-notes/blob/main/08-program-specification.md#84-use-cases). Each numbered use case corresponds to the user story with the same number. The original ten MVP use case numbers and their assigned responsibilities are retained. UC3, UC7, and UC9 include separately specified subflows to distinguish their related interactions without changing the original allocation. UC4, UC6, and UC8 are goals realized within other interactions rather than separate controls. UC11 and UC12 describe additional implemented features.
 
-Main path:
-1. The player clicks Build under the board and presses Build next to Road, Settlement or City in the Build menu, which shows each one's resource cost
-2. The system checks that the game is in progress, the player has rolled the dice, and the player has enough resources
-3. The system highlights every valid location: edges for a road, corners for a settlement, and the player's own settlements for a city. The Build menu stays open and says "Place the road on the valid highlighted locations." (or settlement, or city)
-4. The player clicks a highlighted location
-5. The system checks whether the selected location is valid according to the game rules
-6. The system deducts the required resources from the player's inventory
-7. The system places the structure on the board
-8. The system updates the player's total points if applicable
-9. The system updates the board to display the newly built structure
+### Use Case 1 — Build Structures
 
-Alternate path:
-2. If the player has not rolled the dice yet, the Build menu displays "Roll the dice before building." at the bottom and nothing is highlighted
-2. If the player does not have enough resources, the Build menu displays an error message with the structure's cost and the player cannot build
-4. While the player is placing a structure, Roll Dice, Shop, End Turn and the other Build buttons do nothing, and the Build menu says "Can not perform such action. Place the road on the valid highlighted locations." (or settlement, or city)
-4. If the player clicks Cancel in the Build menu, the system leaves build mode without building anything and the Build menu stays open
-4. If the player closes the Build menu, with its X or by clicking Build under the board again, the system also leaves build mode
-5. If the selected location is invalid, the system displays an error message and allows the player to select another location
-5. If the player attempts to build a city without an existing settlement at the selected location, the system rejects the action
+**Primary actor:** Current player
 
-Post conditions:
-- The structure is successfully placed on the board
-- The player's resources and points are updated accordingly
-
-### Use Case 2
-Primary actor: Player
-Goal: Allows a player to roll the dice and collect resources from eligible hexes based on the dice result and their settlements or cities
-Preconditions:
-- The player is in an active game
-- It is their turn
-- The player has not already rolled during their current turn
-
-Main path:
-1. The player selects the Roll Dice button
-2. The system generates a random result from rolling 2 six-sided dice
-3. The system opens the Rolled Dice menu, which shows each die, the total value rolled, and every player in turn order
-4. The system identifies all hexes with a matching number
-5. The system checks which players have settlements or cities adjacent to those hexes
-6. The system calculates the resources each eligible player should receive, applying the weather-based production bonus when applicable.
-7. The system adds the resources to each player's inventory
-8. The system shows the resources each player received in the Rolled Dice menu and updates the resource counts displayed on the screen
-9. The system allows the active player to continue their turn
-
-Alternate path:
-4. If the dice result is 7, no resources are distributed.
-5. If no players have settlements or cities adjacent to the matching hexes, no resources are distributed.
-
-Post conditions:
-- The dice result is displayed in the Rolled Dice menu until the turn ends
-- All eligible players receive the appropriate resources
-- Player inventories are updated
-
-### Use Case 3
-Primary actor: Player
-Goal: Allows 2–4 players to play a game on the same device, sharing the same board and taking turns
-Preconditions:
-- The game has been launched
-
-Main path:
-1. The player clicks **Play** on the main menu
-2. The system opens the **Game Setup** window, which cannot be resized
-3. The system prompts the player to select the number of players (2–4)
-4. The player selects the desired number of players
-5. The system prompts each player to enter their name.
-6. Each player enters their name and confirms their selection by clicking **Start Game** at the bottom of the Game Setup window
-7. The system closes the Game Setup window and initializes a shared game board
-8. The system establishes the initial placement order using a snake order (forward order followed by reverse order), and each player places one settlement and one adjacent road during each placement turn. After a player places their second settlement, the system gives them 1 resource for each resource tile adjacent to it (the desert gives nothing).
-9. Once all players have placed two settlements and two roads, regular gameplay begins with Player 1, following the player order (P1 → P2 → P3 → P4, depending on the number of players).
-10. The system displays the game board and indicates which player's turn it is
-11. Players take turns interacting with the same board
-12. After a player's turn ends, the system switches control to the next player
-
-Alternate path:
-2. If the player closes the Game Setup window without clicking Start Game, the system returns to the main menu and no game is started.
-4. If the player selects fewer than 2 or more than 4 players, the system does not allow the selection.
-6. If a player enters an empty or invalid name, the system prompts them to enter a valid name.
-6. If two players enter the same name, the system prompts them to choose different names.
-6. The name field does not accept more than 20 characters, spaces included. If a longer name still reaches the system, it prompts the player to enter a name of at most 20 characters.
-6. If the system prompts for a valid name, the Game Setup window stays open so the names can be fixed.
-11. If a player attempts to perform an action during another player's turn, the system prevents the action.
-12. If the current player clicks **End Turn** while they can still afford a road, settlement or city and have a valid place for it, the system asks "You can still build. End your turn anyway?" before ending the turn.
-    - 12a. If the player chooses **Yes**, the turn ends and the system switches control to the next player.
-    - 12b. If the player chooses **No** or closes the question, nothing changes and the player continues their turn.
-
-Post-conditions:
-- A game with 2–4 players is successfully initialized
-- All players share the same game board
-- The system tracks whose turn it is and switches turns accordingly
-
-### Use Case 4
-Primary Actor: Player
-
-Goal: Allows players to select a city before starting the game and use its current real-world weather conditions to determine resource production bonuses.
-
-Preconditions:
-- The game has been launched.
-- Players are setting up a new game.
-
-Main Path:
-1. The system displays a predefined list of available cities.
-2. The player selects a city from the list.
-3. The player clicks the Start Game button.
-4. The system retrieves the current weather information for the selected city.
-5. The system determines the weather condition and the corresponding resource production bonus.
-6. The system saves the weather information and resource production bonus for the game.
-7. The game proceeds to the initial settlement and road placement phase.
-8. The system displays the selected city, weather condition, and resource production bonus.
-
-Alternate Paths:
-- 3a. If the player has not selected a city, the system prompts the player to select one before starting the game.
-- 4a. If the weather information cannot be retrieved, the system continues without a weather bonus and indicates that weather information is unavailable.
-- 5a. If the weather condition has no associated resource production bonus, the system applies normal resource production.
-- 5b. If the weather information cannot be classified, the system continues with normal resource production.
-
-Postconditions:
-- The selected city is recorded for display during the game.
-- The weather condition and corresponding resource production bonus are determined if available.
-- The weather condition and resource production bonus remain fixed throughout the game.
-- The game proceeds to the initial placement phase, even if weather information is unavailable.
-
-### Use Case 5
-Primary Actor: Player
-
-Goal: Allows players to view the current game status so that they can monitor the progress of the game and make informed strategic decisions.
-
-Preconditions:
-- A game has been successfully started.
-
-Main Path:
-1. The system displays the current game status throughout the game.
-2. The system displays each player's name and current total victory points.
-3. The system displays the quantity of each resource (Lumber, Brick, Wool, Grain, and Ore) in each player's inventory.
-4. The system indicates whose turn it is.
-5. The system displays the selected city, weather condition, and associated resource production bonus.
-6. The system updates the displayed information after initial placement, resource production, building structures, successful resource exchanges, or ending a turn.
-7. Above the board, the system shows three lines: **Current turn** (the player's name), **Next possible actions** (what the player can do now, in the order of the buttons, without checking their resources), and **Previous action** (the last thing that happened, such as "Ann rolled an 8.", "Ann built a road.", "Ann traded 4 Ore for 1 Wool." or "Ann ended their turn.", with a symbol beside each resource). After a roll, the line underneath says who received what, such as "Bob got 2 Lumber, Ann got 1 Grain."; only players who received something are named, and if nobody did, it says "No resources were distributed."
-
-Alternate Paths:
-- 5a. If weather information is unavailable or unclassified, the system indicates that the weather is unavailable and that no bonus applies.
-- 5b. If the weather condition has no associated resource production bonus, the system displays the weather condition and indicates that no bonus applies.
-
-Postconditions:
-- Players can view each player's victory points and resource inventory.
-- Players can identify whose turn it is, what they can do next and what the last player did.
-- The selected city, weather condition, and resource production bonus are displayed.
-- The displayed information reflects the current game state.
-
-### Use Case 6
-Primary Actor: Player
-
-Goal: Allows players to compete for the Longest Road and earn 2 additional victory points by holding the longest continuous road of at least 5 segments.
-
-Preconditions:
+**Preconditions:**
 - A game is in progress.
-- It is the player's turn.
 
-Main Path:
-1. The player successfully builds a road, settlement, or city following Use Case 1.
-2. The system determines the longest continuous road of each player.
-3. The system compares the road lengths of all players.
-4. The system determines the eligible Longest Road holder based on the minimum requirement of 5 road segments.
-5. The system removes the 2 additional victory points from the previous holder, if any.
-6. The system awards 2 additional victory points to the new holder.
-7. The system checks whether the victory condition has been met using the updated victory points.
-8. The system displays the current Longest Road holder, their road length, and the associated victory point bonus.
-9. The system displays the updated total victory points of each player.
+**Trigger:** The current player requests to build a road, settlement, or city during regular gameplay.
 
-Alternate Paths:
-- 4a. If no player has a continuous road of at least 5 segments, no player receives the title, and any existing Longest Road bonus is removed.
-- 4b. If multiple players tie for the longest qualifying road and the current holder is among them, the current holder retains the title and the 2 additional victory points.
-- 4c. If multiple players tie for the longest qualifying road and none of them is the current holder, the title remains unassigned or is removed from the previous holder.
-- 5a. If the current holder remains the eligible Longest Road holder, their existing bonus is retained without awarding additional victory points.
-- 8a. If there is no Longest Road holder, the system displays that the title is unassigned and that no victory point bonus applies.
+**Success outcome:** The selected structure is built at a valid location, the required resources are deducted, and the displayed board, resources, and victory points reflect the resulting game state.
 
-Postconditions:
-- The Longest Road holder is correctly determined.
-- The 2 additional victory points are assigned, retained, transferred, or removed according to the game rules.
-- The displayed Longest Road information and player victory points reflect the current game state.
-- The victory condition is evaluated using the updated victory points.
+**Main success scenario:**
+1. The player chooses a structure to build, and the system displays its resource cost.
+2. The system checks that initial placement is complete, the player has rolled the dice, and the player has enough resources.
+3. The system identifies and highlights valid locations for that structure.
+4. The player selects a location.
+5. The system verifies the selected location against the building rules.
+6. The system deducts the required resources and places the structure or upgrades the player's settlement to a city.
+7. The system updates the Longest Road bonus (UC6) and checks whether any player has reached 10 victory points. If no player has won, the system displays the resulting board and player information and regular gameplay continues.
 
-### Use Case 7
-Primary Actor: Player
-Goal: End the game immediately when a player reaches 10 victory points and declare that player the winner
-Preconditions:
-- The player is in an active game
-- The player performs an action that modifies their victory points
+**Extensions:**
+- **2a.** Initial placement is incomplete or the player has not rolled the dice. The system explains the required action and does not build anything.
+- **2b.** The player has insufficient resources. The system displays an error including the required cost; resources and structures remain unchanged.
+- **3a.** No valid location exists. The system explains that the structure cannot be built; nothing is deducted.
+- **4a.** The player requests another game action while choosing a building location. The system refuses the action and instructs the player to finish placement or leave build mode.
+- **4b.** The player cancels or closes the building selection. The system clears the location highlights and leaves the board and resources unchanged.
+- **5a.** The selected location is invalid, including a city upgrade at a location without an eligible settlement. The system rejects the placement and does not deduct resources; the player may choose a valid location.
+- **7a.** A player reaches at least 10 victory points. The system completes the victory flow in UC7, including the automatic win-recording flow owned by UC9, and displays the final game result. The completed build is not undone.
 
-Main path:
-1. A player completes an action that increases their total victory points (e.g., building a settlement/city or securing Longest Road)
-2. The system recalculates the player's total victory points
-3. The system checks whether the player's total victory points have reached or exceeded the winning threshold of 10 points
-4. The system triggers the game-over sequence and stops further gameplay actions
-5. The system displays a victory screen naming the winning player and showing final player scores and statistics
-6. The system offers a **Back to Main Menu** option, which clears the finished game so a new one can be set up
+### Use Case 2 — Roll Dice
 
-Alternate path:
-3. If the player's point total is less than 10 points, the game continues normally and turn control passes to the next phase or player
+**Primary actor:** Current player
 
-Post conditions:
-- The game state changes from active to completed
-- Gameplay interactions are disabled
-- Winning player and final standing are displayed on screen
-- The **Back to Main Menu** option is displayed
+**Preconditions:**
+- A game is in progress.
 
-### Use Case 8
-Primary actor: Player
-Goal: Allows the system to generate a new randomized game board at the start of each new game
-Preconditions:
-- Players have completed the setup phase (entered names and selected a city)
+**Trigger:** The current player requests a dice roll.
 
-Main path:
-1. The player clicks **Start Game** after setup
-2. The system initializes the fixed standard terrain pool (4 forest, 3 hills, 4 fields, 4 pasture, 3 mountains, 1 desert) and standard number tokens (2, 3, 3, 4, 4, 5, 5, 6, 6, 8, 8, 9, 9, 10, 10, 11, 11, 12, and 0 for the desert)
-3. The system places the desert on the centre tile (tile 9) and shuffles the other 18 terrains onto the remaining tiles
-4. The system shuffles the number tokens onto the 18 resource tiles, reshuffling until no 6 or 8 is next to another 6 or 8
-5. The system assigns sequential IDs from 0 through 18, instantiates 19 Tile objects, and populates the board's 54 vertices and 72 edges while wiring up full geometric adjacencies
-6. The system stores the generated board, and the new game is started on that board
-7. The game renders the complete randomized board layout on the screen
+**Success outcome:** A dice result is displayed, all eligible players receive the correct resources, and the current player's roll for the turn is marked complete.
 
-Alternate path:
-1. If a game is already in progress, the system does not change the board and displays "A game is already in progress, so the board cannot be changed."
-6. If no board has been generated, the system creates a random board when the game starts
+**Main success scenario:**
+1. The player requests to roll the dice.
+2. The system checks that initial placement is complete and that the player has not rolled this turn.
+3. The system rolls two six-sided dice and determines their total.
+4. The system identifies resource tiles matching the total and the settlements and cities adjacent to those tiles.
+5. The system determines each player's resource gains: one resource per adjacent settlement, two per adjacent city, doubled for the resource affected by the applicable weather bonus.
+6. The system adds the resources to the eligible players' inventories and marks the current player's roll complete.
+7. The system displays both dice, the total, each player's gains, and updated resource counts. The current player may continue their turn.
 
-Post conditions:
-- A new, randomized game board (Board) containing all 19 tiles, vertices, and edges is generated and locked in for the match
-- The game state successfully transitions to the initial setup phase
+**Extensions:**
+- **2a.** Initial placement is incomplete or the player has already rolled. The system explains why the roll is not allowed and does not distribute resources.
+- **4a.** The dice total is 7. No resources are distributed; the roll is still completed and displayed.
+- **4b.** No buildings are adjacent to matching tiles. No resources are distributed; the roll is still completed and displayed.
+- **5a.** There is no applicable weather bonus. Normal production amounts are used.
 
-### Use Case 9
-Primary actor: System (recording a win), Player (viewing the leaderboard)
-Goal: Automatically records and permanently saves game win statistics (player name and total wins) to a persistent file after a game concludes, and lets a player view a leaderboard built from them
-Preconditions:
-- Recording: a game has reached its winning condition (a player reached 10 victory points)
-- Viewing: the player is on the start menu
+### Use Case 3 — Play a Local Multiplayer Game
 
-Main path (recording a win):
-1. The system detects the game-over event and retrieves the winning player's name
-2. The system opens the local persistent storage file (`data/game_stats.json`)
-3. The system reads the existing win history data from the file
-4. The system updates the winning player's record by incrementing their total win count by 1 (or adds a new entry with 1 win if the player has no previous wins). Names are matched ignoring letter case and surrounding whitespace, and the spelling first recorded is kept
-5. The system writes the updated win records to a temporary file and then replaces the JSON file with it, so a failed write never damages the stored records
-6. The system logs the result. Nothing is shown on screen, the win is recorded before any victory screen is shown, and a failure to record never stops the game
+**Primary actor:** Player setting up the game (and the current player during play)
 
-Alternate path (recording a win):
-2. If the storage file (or its `data` folder) does not exist, the system automatically creates a new JSON file with the initial win record structure
-3. If the stored data cannot be understood (invalid JSON, wrong structure, a negative win count, or the same player twice), the system moves the file to `game_stats.json.bak`, replacing any earlier backup, and records the win in a new file
-5. If the file write operation fails due to system permissions or I/O errors, the system does not retry; the previously stored records stay unchanged, the error is logged and the game continues
+**Preconditions:**
+- The application is running and the main menu is available.
 
-Main path (viewing the leaderboard):
-1. The player clicks **Leaderboard** on the start menu
-2. The system reads the win records from the storage file without changing it
-3. The system sorts the players by total wins, highest first, with ties ordered by name (ignoring letter case), and ranks them so that players with the same number of wins share a rank (for example 1, 2, 2, 4)
-4. The system opens a dialog listing the rank, name and total wins of every player, scrolling when the list is longer than the dialog
+**Trigger:** The player requests to start a local multiplayer game.
 
-Alternate path (viewing the leaderboard):
-2. If nothing has been recorded yet, the dialog shows "No records yet."
-2. If the file cannot be read or is corrupted, the dialog shows a short error message instead of the list, the details are logged, and the file is left untouched
+**Success outcome:** A shared game for 2–4 named players is initialized; each player establishes their starting position, and regular gameplay proceeds in the established turn order.
 
-Post conditions:
-- The winning player's name and updated total win count are permanently saved to a file on the system
-- The stored win data persists across application restarts
-- Unreadable stored data is set aside as a backup instead of being lost
-- Viewing the leaderboard never changes the stored data
+**Main success scenario:**
+1. The player requests a new game.
+2. The system asks for the number of players, their names, and a city.
+3. The player selects 2–4 players, enters their names, selects a city (UC4), and submits the setup.
+4. The system validates the setup information, including nonblank, unique names and the name-length limit of 20 characters.
+5. The system prepares a randomized board (UC8) and determines the weather settings (UC4).
+6. The system initializes the shared game and displays the board and the first placement turn.
+7. The players place their starting structures following the initial placement subflow below.
+8. The system begins regular gameplay with Player 1. Each current player may roll the dice (UC2), build (UC1), and exchange resources (UC10) as permitted by the rules.
+9. When the current player requests to end the turn, the system follows the end-turn subflow below. Regular play continues until the winning condition is met (UC7).
 
+**Extensions:**
+- **2a.** The player abandons setup. The system returns to the main menu without starting a game.
+- **3a.** An unsupported player count is requested. The system does not accept the selection.
+- **4a.** A name is blank, duplicated (ignoring case and surrounding whitespace), or too long. The system explains the validation problem and allows correction.
+- **4b.** The city selection is invalid. The system asks the player to correct it before starting.
+- **5a.** Weather data is unavailable. The game starts with normal resource production, as described in UC4.
+- **7a.** A placement is invalid. The system follows the initial placement extensions below and keeps the current placement turn.
+- **9a.** The player cannot yet end the turn or declines the confirmation. The system follows the end-turn extensions below and keeps the current turn.
 
-### Use Case 10
-Primary actor: Player
+#### UC3 — Initial placement subflow
 
-Goal: Exchange surplus resources for another resource through the Resource Shop.
+**Primary actor:** Current player during setup
 
-Preconditions:
-- A game is in progress
-- The initial placement phase has been completed
-- The player is the current player
-- The player has rolled the dice during the current turn
+**Preconditions:** A new game has been initialized and is in the initial placement phase.
 
-Main path:
-1. The player clicks the **Shop** button
-2. The system opens the Resource Shop dialog and displays the current player's resource inventory
-3. The player selects the resource they want to give
-4. The player selects a different resource they want to receive
-5. The player clicks **Exchange Resources**
-6. The system validates the selected resources and checks whether the player has sufficient resources
-7. The system deducts 4 units of the offered resource and adds 1 unit of the requested resource
-8. The system displays a success message and updates the resource inventory in both the Resource Shop and the Game Overview panel
-9. The player can perform another exchange or close the Resource Shop
+**Trigger:** The system is ready for the current player's starting placement, and the player selects a settlement location.
 
-Alternate path:
-- 6a. If no game is in progress or the game has ended, the system displays an error message
-- 6b. If the initial placement phase has not been completed, the system displays an error message
-- 6c. If the player has not rolled the dice during the current turn, the system displays an error message
-- 6d. If either resource has not been selected, the system displays an error message
-- 6e. If the selected resources are of the same type, the system displays an error message
-- 6f. If the player has fewer than 4 units of the offered resource, the system displays an error message
-- In all unsuccessful exchanges, the players' resource inventories remain unchanged
+**Success outcome:** Each player has two settlements and two roads without spending resources; starting resources are granted for the second settlement, and regular gameplay begins with Player 1.
 
-Post conditions:
-- The current player's resource inventory is updated after a successful exchange
-- The resource inventories of other players remain unchanged
-- The Resource Shop and Game Overview panel reflect the updated resource inventory
-- The current player retains control of the turn
+**Main success scenario:**
+1. The system identifies the current player and highlights valid settlement locations.
+2. The player selects a settlement location.
+3. The system validates and places the settlement without charging resources. For the player's second settlement, it grants one resource per adjacent resource tile, excluding the desert and without a weather multiplier.
+4. The system highlights valid roads adjacent to that settlement.
+5. The player selects a road location.
+6. The system validates and places the road without charging resources.
+7. The system advances the placement turn in snake order (forward, then reverse), repeating steps 1–6 until every player has completed both placement turns.
+8. The system begins regular gameplay with Player 1.
+
+**Extensions:**
+- **3a.** The settlement location is invalid or violates the distance rule. The system rejects it and allows another selection without changing the game state.
+- **6a.** The road location is occupied, unknown, or not adjacent to the settlement just placed. The system rejects it without advancing the turn.
+- **7a.** A player requests a regular gameplay action before setup ends. The system explains that starting placements must be completed first.
+
+#### UC3 — End-turn subflow
+
+**Primary actor:** Current player
+
+**Preconditions:** Regular gameplay is in progress.
+
+**Trigger:** The current player requests to end the turn.
+
+**Success outcome:** Control passes to the next player in the established order, who may roll the dice for the new turn.
+
+**Main success scenario:**
+1. The player requests to end the turn.
+2. The system checks whether the current player has rolled the dice.
+3. The system determines whether the player can still afford and legally place a structure.
+4. If no such build is available, the system advances to the next player, wrapping to Player 1 after the last player.
+5. The system displays the new current player and prompts them to roll the dice.
+
+**Extensions:**
+- **2a.** The player has not rolled the dice. The system explains the requirement and leaves the turn unchanged.
+- **3a.** The player can still build. The system asks for confirmation before ending the turn. If the player confirms, steps 4–5 follow; otherwise, the current turn continues unchanged.
+
+### Use Case 4 — Select a City for Weather
+
+**Primary actor:** Player setting up the game
+
+**Supporting actor:** Open-Meteo Weather API
+
+**Preconditions:**
+- The player is setting up a new game.
+
+**Trigger:** The player chooses a city for the new game's weather conditions.
+
+**Success outcome:** The selected city and its available weather condition are reflected in the new game's status, and the corresponding production bonus, if any, remains fixed throughout the game.
+
+**Main success scenario:**
+1. The system offers the supported cities: Toronto, London, Tokyo, New York, Paris, and Sydney.
+2. The player chooses a city and submits the new-game setup.
+3. The system validates the city selection and requests its current weather.
+4. The system determines the weather category and applicable resource production bonus according to the Weather Bonus rules.
+5. The system starts the game with the selected weather settings and displays the city, condition, and bonus in the game status.
+
+**Extensions:**
+- **3a.** The player has not selected a supported city. The system asks for a valid selection and does not start the game.
+- **3b.** The weather request fails or the returned data is unavailable. The system indicates that weather information is unavailable, applies no bonus, and allows the game to start.
+- **4a.** The weather is a recognized condition without a bonus. The system displays the condition and uses normal resource production.
+- **4b.** The weather cannot be classified. The system uses normal resource production and indicates that no weather bonus applies.
+
+### Use Case 5 — View Game Status
+
+**Primary actor:** Player
+
+**Preconditions:**
+- A game has started and its game screen is available.
+
+**Trigger:** The player consults the displayed game status.
+
+**Success outcome:** The displayed information reflects the current game state and allows the player to understand the players' resources and scores, the current turn, available actions, and weather settings.
+
+**Main success scenario:**
+1. The player consults the game overview.
+2. The system displays each player's name, victory points, and inventory of Lumber, Brick, Wool, Grain, and Ore.
+3. The system identifies the current player, the next possible actions based on the current phase and turn, and the previous action.
+4. The system displays the selected city, weather condition, and resource production bonus.
+5. The system refreshes the information after initial placement, dice rolls, building, resource exchanges, and turn changes. After a roll, it reports which players received which resources.
+
+**Extensions:**
+- **3a.** No previous action has occurred. The system does not invent an action.
+- **4a.** Weather information is unavailable or unclassified. The system indicates that no bonus applies.
+- **4b.** The weather condition has no associated bonus. The condition is displayed with no production bonus.
+- **5a.** A dice roll produces no resources. The system reports that no resources were distributed.
+
+### Use Case 6 — Earn the Longest Road Bonus
+
+**Primary actor:** Current player
+
+**Preconditions:**
+- Regular gameplay is in progress.
+
+**Trigger:** The player completes a valid build that may change the road network (UC1).
+
+**Success outcome:** The eligible Longest Road holder and the two-point bonus are determined correctly, including retention, transfer, or removal, and the displayed score reflects the result.
+
+**Main success scenario:**
+1. The player completes a valid build.
+2. The system determines each player's longest continuous road according to the road rules, without counting a road segment more than once and respecting interruptions by opponents' buildings.
+3. The system identifies a new unique longest road of at least five segments.
+4. The system removes the previous holder's two-point bonus, if any, and awards two points to the new holder.
+5. The system evaluates victory using the updated points as part of UC1 and displays the resulting Longest Road information and scores when gameplay continues.
+
+**Extensions:**
+- **3a.** No player has a continuous road of at least five segments. The system removes any existing bonus and leaves the title unassigned.
+- **3b.** The current holder remains among the players tied for the longest qualifying road. The existing holder retains the bonus.
+- **3c.** Multiple players tie for the longest qualifying road and the current holder is not among them. No player receives the title, and any previous bonus is removed.
+- **3d.** The existing holder remains uniquely eligible. The existing bonus is retained without awarding extra points.
+- **5a.** The bonus results in a winning score. The system follows UC7 through extension 7a of UC1.
+
+### Use Case 7 — Win and Restart the Game
+
+**Primary actor:** Player completing a build that may result in a winning score
+
+**Preconditions:** Regular gameplay is in progress.
+
+**Trigger:** A player successfully completes a build (UC1) that may change victory points, including the Longest Road bonus (UC6).
+
+**Success outcome:** When a player reaches at least 10 victory points, the match ends, the winner and final scores are displayed, and players can return to the main menu to start another match.
+
+**Main success scenario:**
+1. The player completes a valid build.
+2. The system evaluates victory using the resulting scores, including any change to the Longest Road bonus.
+3. The system identifies the winner at the winning threshold of 10 points and ends regular gameplay.
+4. The system automatically records the winner's win as described in UC9 before displaying the final result.
+5. The system displays the winner and all players' final scores, with an option to return to the main menu.
+
+**Extensions:**
+- **2a.** No player has reached 10 victory points. The current turn continues and no win is recorded.
+- **4a.** The win cannot be recorded. The system handles the storage failure according to UC9 and still displays the final game result.
+- **5a.** The player chooses to return to the main menu. The system follows the restart subflow below.
+
+#### UC7 — Restart subflow
+
+**Primary actor:** Player on the game-over screen
+
+**Preconditions:** A game has finished and the final result is displayed.
+
+**Trigger:** The player requests to return to the main menu.
+
+**Success outcome:** The finished game's active state is cleared, the main menu is displayed, and the player can start a new game without relaunching the program.
+
+**Main success scenario:**
+1. The player requests to return to the main menu.
+2. The system clears the finished game and resets the relevant display state.
+3. The system displays the main menu, retaining stored win records. The player may begin UC3 again.
+
+**Extensions:**
+- **2a.** A restart request is received without a finished game. The system rejects the request without clearing an ongoing game.
+
+### Use Case 8 — Generate a Randomized Board
+
+**Primary actor:** Player setting up the game
+
+**Preconditions:**
+- The player is setting up a new game.
+
+**Trigger:** The player submits the new-game setup (UC3), initiating preparation of a board for the match.
+
+**Success outcome:** The game uses a newly randomized, valid standard board that remains fixed for the duration of the match.
+
+**Main success scenario:**
+1. The player requests to start the new game.
+2. The system prepares the standard board with 19 hexes: four forest, three hills, four fields, four pasture, three mountains, and one desert.
+3. The system places the desert in the centre and randomizes the resource terrains and number tokens, ensuring that no 6 or 8 token is adjacent to another 6 or 8 token.
+4. The system uses the resulting board for the new game and displays its complete layout, including the connected vertices and edges for building.
+
+**Extensions:**
+- **2a.** A game is already in progress. The system refuses to replace the active game's board and reports that the board cannot be changed.
+- **4a.** No prepared board is available when the new game is initialized. The system generates a standard randomized board as a fallback. This fallback uses the basic random layout rather than the balanced layout used by the normal setup flow.
+
+### Use Case 9 — Track Wins and View the Leaderboard
+
+**Primary actor:** Player
+
+**Preconditions:**
+- The player is on the main menu.
+
+**Trigger:** The player requests to view the leaderboard.
+
+**Success outcome:** The player can view the stored player names, total wins, and ranks without modifying the stored win records.
+
+**Main success scenario:**
+1. The player requests the leaderboard.
+2. The system retrieves the persistent win records from previous games.
+3. The system orders players by total wins from highest to lowest, with ties ordered by name ignoring case. Equal win totals share the same rank (for example, 1, 2, 2, 4).
+4. The system displays each player's rank, name, and total wins.
+
+**Extensions:**
+- **2a.** No win records exist. The system displays that there are no records yet.
+- **2b.** The win records cannot be read or are corrupted. The system displays an error, logs the details, and leaves the records untouched.
+
+#### UC9 — Automatic win-recording subflow
+
+This supporting flow belongs to UC9 and runs automatically as part of UC7. It is not a separate interaction initiated by the software system as an actor.
+
+**Primary actor:** Player completing the winning action in UC7
+
+**Preconditions:** A winner has been determined and the match has ended.
+
+**Trigger:** The winning action completes and the system invokes the win-recording flow (UC7, step 4).
+
+**Success outcome:** The winner's recorded win total increases by one and persists across application restarts.
+
+**Main success scenario:**
+1. The system identifies the winner from the completed game.
+2. The system retrieves the existing win records.
+3. The system increments the winner's total, or creates a record with one win if none exists. Names are matched ignoring case and surrounding whitespace, retaining the spelling first recorded.
+4. The system saves the updated win records before the final game result is displayed.
+
+**Extensions:**
+- **2a.** No stored records exist. The system begins with an empty record collection and records the win.
+- **2b.** The records are corrupted. The system preserves the unreadable data as a backup and records the win in a new collection if recovery succeeds.
+- **4a.** Reading, recovery, or writing fails. The system logs the failure, protects previously valid stored records, and continues to the game-over screen without retrying the failed recording.
+
+### Use Case 10 — Exchange Resources
+
+**Primary actor:** Current player
+
+**Preconditions:**
+- A game is in progress.
+
+**Trigger:** The current player requests a resource exchange.
+
+**Success outcome:** Four units of the offered resource are exchanged for one unit of a different requested resource, the current player's displayed inventory is updated, and other players' inventories remain unchanged.
+
+**Main success scenario:**
+1. The player requests an exchange, and the system displays the current player's inventory and the 4:1 exchange rate.
+2. The player selects the resource to offer and a different resource to receive, then confirms the exchange.
+3. The system checks that initial placement is complete, the player has rolled the dice, both selections are valid and different, and the player has at least four units of the offered resource.
+4. The system deducts four units of the offered resource and adds one unit of the requested resource.
+5. The system displays the successful exchange and updated inventory. The player retains control of the turn and may request another exchange.
+
+**Extensions:**
+- **3a.** Initial placement is incomplete or the player has not rolled. The system explains why an exchange is not yet permitted.
+- **3b.** Either resource is missing or invalid. The system asks for valid selections.
+- **3c.** Both resources are the same type. The system asks for two different resources.
+- **3d.** The player has fewer than four units of the offered resource. The system reports insufficient resources.
+- In every rejected exchange, all players' inventories remain unchanged.
+
+### Use Case 11 — View Game Rules
+
+**Primary actor:** Player
+
+**Preconditions:**
+- The player is on the main menu.
+
+**Trigger:** The player requests to read the game rules.
+
+**Success outcome:** The player can read the rules and return to the main menu without changing game state or stored data.
+
+**Main success scenario:**
+1. The player requests the game rules.
+2. The system displays the game objectives, board, setup procedure, turn rules, building costs, weather bonuses, resource exchanges, Longest Road rules, and victory conditions.
+3. The player reads the desired sections.
+4. The player dismisses the rules, and the system returns to the main menu.
+
+**Extensions:**
+- **3a.** The player chooses not to finish reading. The player may dismiss the rules at any time and return to the main menu without changing game state or stored data.
+
+### Use Case 12 — Quit the Program
+
+**Primary actor:** Player
+
+**Preconditions:**
+- The application is running.
+
+**Trigger:** The player requests to exit the application.
+
+**Success outcome:** The application closes after confirmation during an ongoing game, or immediately when no game is in progress.
+
+**Main success scenario:**
+1. The player requests to quit.
+2. The system determines that a game is in progress and asks the player to confirm quitting.
+3. The player confirms the request.
+4. The system closes the application.
+
+**Extensions:**
+- **2a.** The player is on the main menu or the game-over screen. The system closes the application without asking for confirmation.
+- **3a.** The player declines or dismisses the confirmation. The application stays open, and the current game continues unchanged.
 
 ---
 
@@ -477,10 +552,10 @@ Post conditions:
 
 | Team Member | MVP Use Case |
 |-------------|--------------|
-| Alison Cai | Use Case 1, 8 |
+| Alison Cai | Use Case 1, 8, 11, 12|
 | Taito Sugiyama | Use Case 2, 9 |
-| James Wong | Use Case 3, 7 |
-| Chuqian Xiao | Use Case 4, 5, 6, 10  |
+| James Wong | Use Case 3, 7, 11, 12 |
+| Chuqian Xiao | Use Case 4, 5, 6, 10 |
 
 ---
 
@@ -490,7 +565,6 @@ Post conditions:
 **Instance variables**
 - Board board
 - List<Player> players
-- Player currentPlayer
 - GamePhase phase
 - WeatherData weather
 - int currentPlayerIndex
@@ -500,6 +574,7 @@ Post conditions:
 - int setupIndex
 - Vertex lastPlacedSettlement
 - Player longestRoadHolder
+- Player winner
 
 **Methods**
 - Game(Board board, List<Player> players, WeatherData weather, Dice dice) (starts in the SETUP phase; throws for fewer than 2 or more than 4 players, a null player, or the same player listed twice. Player names are validated by the StartGame use case, not here)
@@ -864,6 +939,10 @@ Our game uses the Open-Meteo Weather API to retrieve current real-world weather 
 - If the API request fails, times out, or returns invalid weather data, the game continues with normal resource production
 - Unclassified weather codes do not provide any resource production bonus
 
+**Implementation:**
+
+`use_case.weather.WeatherInteractor` retrieves the weather code through `WeatherDataAccessInterface`, implemented by `data_access.weather.OpenMeteoWeatherDataAccessObject`. `WeatherOutputData` carries the selected city name, coordinates, and nullable WMO code as plain data. `use_case.startgame.StartGameInteractor` uses `WeatherData.fromWmoCode` to classify a successful result, or `WeatherData.none()` if the request fails. The resulting `WeatherData` remains fixed in the game.
+
 **API Status:**
 
 The Open-Meteo Weather API has been successfully called and integrated into the game. The retrieved weather data is used to determine resource production bonuses and is displayed during gameplay.
@@ -878,11 +957,182 @@ The weather API integration is tested using a local HTTP server to verify succes
 
 ### UML Class Diagram
 
+[![Overall UML Class Diagram](diagrams/UML/UML%20diagram%20for%20whole%20project.png)](diagrams/UML/UML%20diagram%20for%20whole%20project.png)
+
+[View full-size class diagram](diagrams/UML/UML%20diagram%20for%20whole%20project.png)
+
 
 ### Sequence Diagrams
 
----
+The following sequence diagrams illustrate the main interactions
+of each use case based on the implemented code. Some internal
+method calls, library operations, and UI callbacks are omitted
+for readability.
 
+#### UC1 — Build Structures
+
+**Select Structure**
+
+When the player selects a structure to build, the system checks
+whether the player is allowed to build it and identifies the valid
+placement locations on the board. These locations are highlighted
+without modifying the game state.
+
+[![Select Structure Sequence Diagram](diagrams/sequence-diagrams/UC01-Select-Structure.svg)](diagrams/sequence-diagrams/UC01-Select-Structure.svg)
+
+[View full-size diagram](diagrams/sequence-diagrams/UC01-Select-Structure.svg)
+
+**Build Structure**
+
+When the player selects a placement location, the system validates
+the location, deducts the required resources, and places the
+structure. It then recalculates the Longest Road bonus (UC6)
+and checks the victory condition (UC7). If a winner is identified,
+the system records the win (UC9).
+
+[![Build Structure Sequence Diagram](diagrams/sequence-diagrams/UC01-Build-Structures.svg)](diagrams/sequence-diagrams/UC01-Build-Structures.svg)
+
+[View full-size diagram](diagrams/sequence-diagrams/UC01-Build-Structures.svg)
+
+#### UC2 — Roll Dice
+
+[![Roll Dice Sequence Diagram](diagrams/sequence-diagrams/UC02-Roll-Dice.svg)](diagrams/sequence-diagrams/UC02-Roll-Dice.svg)
+
+[View full-size diagram](diagrams/sequence-diagrams/UC02-Roll-Dice.svg)
+
+#### UC3 — Play a Local Multiplayer Game
+
+**Start Game**
+
+[![Start Game Sequence Diagram](diagrams/sequence-diagrams/UC03-Start-Game.svg)](diagrams/sequence-diagrams/UC03-Start-Game.svg)
+
+[View full-size diagram](diagrams/sequence-diagrams/UC03-Start-Game.svg)
+
+**Initial Placement**
+
+[![Initial Placement Sequence Diagram](diagrams/sequence-diagrams/UC03-Initial-Placement.svg)](diagrams/sequence-diagrams/UC03-Initial-Placement.svg)
+
+[View full-size diagram](diagrams/sequence-diagrams/UC03-Initial-Placement.svg)
+
+**End Turn**
+
+[![End Turn Sequence Diagram](diagrams/sequence-diagrams/UC03-End-Turn.svg)](diagrams/sequence-diagrams/UC03-End-Turn.svg)
+
+[View full-size diagram](diagrams/sequence-diagrams/UC03-End-Turn.svg)
+
+#### UC4 — Select a City for Weather
+
+The sequence diagram illustrates city validation, weather
+retrieval through `WeatherDataAccessInterface`, and the
+concrete `OpenMeteoWeatherDataAccessObject` implementation.
+The underlying HTTP request and response handling are
+encapsulated within the data access object.
+
+[![Weather Sequence Diagram](diagrams/sequence-diagrams/UC04-Weather.svg)](diagrams/sequence-diagrams/UC04-Weather.svg)
+
+[View full-size diagram](diagrams/sequence-diagrams/UC04-Weather.svg)
+
+#### UC5 — View Game Status
+
+[![Game Status Sequence Diagram](diagrams/sequence-diagrams/UC05-Game-Status.svg)](diagrams/sequence-diagrams/UC05-Game-Status.svg)
+
+[View full-size diagram](diagrams/sequence-diagrams/UC05-Game-Status.svg)
+
+#### UC6 — Earn the Longest Road Bonus
+
+[![Longest Road Sequence Diagram](diagrams/sequence-diagrams/UC06-Longest-Road.svg)](diagrams/sequence-diagrams/UC06-Longest-Road.svg)
+
+[View full-size diagram](diagrams/sequence-diagrams/UC06-Longest-Road.svg)
+
+#### UC7 — Win and Restart the Game
+
+**Victory Detection**
+
+Victory detection is automatically triggered after a successful build in UC1. The `BuildInteractor` first invokes the Longest Road use case (UC6) to update victory points and then calls `Game.checkVictory()`.
+
+If a winner is identified, the game state is saved and the win-recording use case (UC9) is invoked. The final result is then displayed through the presentation layer.
+
+The UC1 sequence diagram illustrates the core victory detection and win-recording calls.
+
+[View UC1 Build Sequence Diagram](diagrams/sequence-diagrams/UC01-Build-Structures.svg)
+
+**Return to Main Menu**
+
+The restart flow is triggered separately when the player chooses to return to the main menu after the game has ended.
+
+[![Restart Game Sequence Diagram](diagrams/sequence-diagrams/UC07-Restart-Game.svg)](diagrams/sequence-diagrams/UC07-Restart-Game.svg)
+
+[View full-size diagram](diagrams/sequence-diagrams/UC07-Restart-Game.svg)
+
+#### UC8 — Generate a Randomized Board
+
+[![Generate Board Sequence Diagram](diagrams/sequence-diagrams/UC08-Generate-Board.svg)](diagrams/sequence-diagrams/UC08-Generate-Board.svg)
+
+[View full-size diagram](diagrams/sequence-diagrams/UC08-Generate-Board.svg)
+
+#### UC9 — Track Wins and View the Leaderboard
+
+**Record Win**
+
+The win-recording process is automatically triggered by the `BuildInteractor` when a player wins the game (UC7). The `RecordWinInteractor` retrieves the existing win records, updates the winner's total wins, and saves the updated records.
+
+[![Record Win Sequence Diagram](diagrams/sequence-diagrams/UC09-Record-Win.svg)](diagrams/sequence-diagrams/UC09-Record-Win.svg)
+
+[View full-size diagram](diagrams/sequence-diagrams/UC09-Record-Win.svg)
+
+**View Leaderboard**
+
+Viewing the leaderboard is a separate interaction initiated by the player from the main menu. The `LeaderboardInteractor` retrieves and ranks the stored win records without modifying them.
+
+[![View Leaderboard Sequence Diagram](diagrams/sequence-diagrams/UC09-View-Leaderboard.svg)](diagrams/sequence-diagrams/UC09-View-Leaderboard.svg)
+
+[View full-size diagram](diagrams/sequence-diagrams/UC09-View-Leaderboard.svg)
+
+#### UC10 — Exchange Resources
+
+[![Resource Shop Sequence Diagram](diagrams/sequence-diagrams/UC10-Resource-Shop.svg)](diagrams/sequence-diagrams/UC10-Resource-Shop.svg)
+
+[View full-size diagram](diagrams/sequence-diagrams/UC10-Resource-Shop.svg)
+
+
+#### UC11 — View Game Rules
+
+This use case is implemented directly in the view layer because it displays predefined game rules without modifying the game state. When the player requests the rules from the main menu, the system creates a new rules dialog and opens it.
+
+**Rules Dialog Initialization**
+
+The constructor initializes the rules content, layout, close button, and dialog properties.
+
+[![Rules Dialog Initialization Sequence Diagram](diagrams/sequence-diagrams/UC11-Rules-Dialog-Initialization.svg)](diagrams/sequence-diagrams/UC11-Rules-Dialog-Initialization.svg)
+
+[View full-size diagram](diagrams/sequence-diagrams/UC11-Rules-Dialog-Initialization.svg)
+
+**Open Rules Dialog**
+
+The `open()` method displays the modal rules dialog and waits until the player closes it.
+
+[![Open Rules Dialog Sequence Diagram](diagrams/sequence-diagrams/UC11-Open-Rules-Dialog.svg)](diagrams/sequence-diagrams/UC11-Open-Rules-Dialog.svg)
+
+[View full-size diagram](diagrams/sequence-diagrams/UC11-Open-Rules-Dialog.svg)
+
+
+#### UC12 — Quit the Program
+
+Both the Quit button and the window's close button invoke
+`QuitBar.requestQuit()`. The `ViewManagerModel` determines whether
+the game screen is active. If a game is in progress, the system
+requests confirmation through a dialog.
+
+If the player confirms or no game is in progress, the quit callback
+disposes of the application window and terminates the program.
+If the player declines or dismisses the confirmation dialog,
+the application remains open and the game state is unchanged.
+
+[![Quit Program Sequence Diagram](diagrams/sequence-diagrams/UC12-Quit-Program.svg)](diagrams/sequence-diagrams/UC12-Quit-Program.svg)
+
+[View full-size diagram](diagrams/sequence-diagrams/UC12-Quit-Program.svg)
+
+---
 
 ## How to Run
 
@@ -901,12 +1151,12 @@ The weather API integration is tested using a local HTTP server to verify succes
 4. Paste the copied URL into the **URL** field, choose a local directory, and click **Clone**
 5. Wait for IntelliJ IDEA to open the project and load the Maven dependencies
 6. Go to **File → Project Structure → Project** and make sure the Project SDK is set to **JDK 26**
-7. Open `src/main/java/catan/app/Main.java`
+7. Open `src/main/java/app/Main.java`
 8. Run the `main()` method to launch the game in a Java Swing window
 
 ### Starting a Game
 
-The program opens on the main menu, with **Play**, **Rules** and **Leaderboard** stacked in the middle of the screen.
+The program opens on the main menu, with **Play**, **Rules** (UC11) and **Leaderboard** (UC9) stacked in the middle of the screen. The **Quit** action (UC12) is available on every main screen.
 
 1. Click **Play** to open the **Game Setup** window (it cannot be resized and closes by itself once the game starts)
 2. Select the number of players (2–4)
@@ -941,7 +1191,7 @@ On the game screen, these keys press the buttons under the board. The letter is 
 
 The shortcuts work while the game window is selected. If another window such as the Build menu is selected, click the game window first. Pieces are still placed on the board with the mouse.
 
-### Using the Resource Shop
+### Using the Resource Shop (UC10)
 
 1. Roll the dice during your turn
 2. Click **Shop** to open the Resource Shop dialog
@@ -955,25 +1205,25 @@ The shortcuts work while the game window is selected. If another window such as 
 
 Only the current player can exchange resources. Resource exchanges are not allowed during the initial placement phase, before rolling the dice, or after the game ends.
 
-### Ending and Restarting the Game
+### Ending and Restarting the Game (UC7)
 
 1. Once a player wins, the Game Over screen displays the winner and the final victory points of all players
 2. Click **Back to Main Menu** to return to the start menu
 3. Set up a new game by selecting the number of players, entering player names, and selecting a city
 
-### Quitting the Program
+### Quitting the Program (UC12)
 
 1. Click **Quit** in the top-right corner (shown on every screen), or close the window with its X button. Both work the same way
 2. During a game, confirm with **Yes** when asked "A game is in progress. Quit anyway?", or choose **No** to keep playing
 3. On the main menu and the Game Over screen, the program closes straight away
 
-### Reading the Rules
+### Reading the Rules (UC11)
 
 1. Click **Rules** on the main menu
 2. Scroll through the game rules, written for players who have never played Catan: the goal, the board, setup, a turn, building costs, the weather bonus, the Resource Shop, Longest Road and winning
 3. Click **Close** to return to the main menu
 
-### Viewing the Leaderboard
+### Viewing the Leaderboard (UC9)
 
 1. Click **Leaderboard** on the main menu
 2. View the recorded player names and their total number of wins
@@ -984,17 +1234,94 @@ An internet connection is required to retrieve real-world weather data when star
 
 ---
 
+## Interface Adapter Package Structure
+
+Controllers and presenters are grouped by use case under `src/main/java/interface_adapter/`, matching the corresponding packages in `use_case/`. Use-case-specific view models live with their related adapters. Shared board display components are in `interface_adapter.boardstate`, and common presentation utilities and view models are in `interface_adapter.shared`. The test tree follows the same structure for use-case-specific tests; tests that cover multiple adapters are grouped in `interface_adapter.integration`.
+
+The `gamestatus` packages in `use_case` and `interface_adapter` contain the Game Status interaction and its presentation components. Rules and Quit are implemented in `view` and `app` without dedicated use-case packages.
+
+This organization follows the package-by-use-case layout illustrated in the [CAVE documentation](https://ca-visualizer-for-education.github.io/Clean-Architecture-Visualizer/users/intro/#cave-usecase-usecasename), while retaining shared components rather than duplicating them.
+
+## Clean Architecture Verification
+
+The project separates domain entities, application business rules, interface adapters, and framework components. `app.AppBuilder` assembles the concrete components. Shared repository interfaces are located in `use_case.port`, and their implementations are located in `data_access.persistence`. Weather access is defined by `use_case.weather.WeatherDataAccessInterface` and implemented in `data_access.weather`.
+
+Related use cases collaborate within the application business rules layer. For example, Build invokes Longest Road and Record Win, and Start Game invokes Weather. These collaborations are consistent with the instructor's clarification on Piazza (#265) that interactors in the same layer may depend on one another when the design is justified. Weather and Longest Road return results to their calling interactors rather than requiring separate user-facing controllers or presenters for those calls. Build and Longest Road share the current live game through the same `GameRepository`; Longest Road updates that instance before Build checks victory and saves the result. The weather lookup returns plain data, and Start Game creates the domain weather object.
+
+Data passed to presentation components is represented by input/output data objects and shared snapshots rather than domain entities. `BoardSnapshotMapper` and `GameResultMapper` perform entity-to-data conversion within the use case layer. Shared presentation components are reused rather than duplicated.
+
+CAVE is used to visualize use case dependencies:
+
+```bash
+npx --package=clean-architecture-visualizer@1.1.3 cave verify
+npx --package=clean-architecture-visualizer@1.1.3 cave start
+```
+
+The CAVE results are reviewed against the actual code. Some remaining warnings appear to reflect component classification or restrictions on cross-use-case dependencies rather than direct dependencies between architecture layers. CAVE does not report a completely violation-free project.
+
+The compiled production classes were also checked independently using the JDK's `jdeps` tool. The following checks found no direct dependencies between the prohibited project layers listed below:
+
+| Source layer | Prohibited target layers checked |
+|---|---|
+| Entity | Use Case, Interface Adapter, View, Data Access, App |
+| Use Case | Interface Adapter, View, Data Access, App |
+| Interface Adapter | Entity, View, Data Access, App |
+| View | Entity, Use Case, Data Access, App |
+
+To reproduce the checks from the project root after compiling:
+
+```bash
+mvn clean compile
+jdeps -verbose:class -filter:none target/classes > /tmp/catan-dependencies.txt
+wc -l /tmp/catan-dependencies.txt
+
+grep -E '^[[:space:]]*entity\.' /tmp/catan-dependencies.txt | grep -E -- '-> (use_case|interface_adapter|view|data_access|app)\.'
+grep -E '^[[:space:]]*use_case\.' /tmp/catan-dependencies.txt | grep -E -- '-> (interface_adapter|view|data_access|app)\.'
+grep -E '^[[:space:]]*interface_adapter\.' /tmp/catan-dependencies.txt | grep -E -- '-> (entity|view|data_access|app)\.'
+grep -E '^[[:space:]]*view\.' /tmp/catan-dependencies.txt | grep -E -- '-> (entity|use_case|data_access|app)\.'
+```
+
+Confirm that the dependency report contains class-level records before interpreting an empty result from the four filters. Third-party libraries may be reported as unresolved if they are not on the `jdeps` classpath. These checks complement source review and CAVE; they do not by themselves establish compliance with every Clean Architecture or SOLID principle.
+
+---
+
 ## Code Style
 
-The code follows the Google Java Style Guide and is checked with Checkstyle. The configuration is in `checkstyle/google_checks.xml`. To check the code in IntelliJ IDEA, install the **CheckStyle-IDEA** plugin, add `checkstyle/google_checks.xml` as a configuration in **Settings → Tools → Checkstyle**, and run it from the **CheckStyle** tab.
+The code follows the Google Java Style Guide and is checked with Checkstyle 10.26.1. The configuration is in `checkstyle/google_checks.xml`.
+
+The package naming rule has been customized to allow package names both with and without underscores for compatibility with the Clean Architecture Visualizer for Education (CAVE). This customization follows the instructor's clarification on Piazza (#263 and #268). All other Checkstyle rules remain unchanged.
+
+### Checking Code Style in IntelliJ IDEA
+
+Install the **CheckStyle-IDEA** plugin, select version 10.26.1, add `checkstyle/google_checks.xml` as a configuration in **Settings → Tools → Checkstyle**, and run **Check Project** from the **CheckStyle** tab. Ensure that both production and test code are included in the scan scope.
+
+### Checking Code Style in the Terminal
+
+The project does not pin a Maven Checkstyle plugin version in `pom.xml`. Running `mvn checkstyle:check` may resolve an older Checkstyle version that is not compatible with our configuration. To ensure consistent results, use Checkstyle 10.26.1 directly.
+
+Download Checkstyle 10.26.1:
+
+```bash
+curl -fL https://github.com/checkstyle/checkstyle/releases/download/checkstyle-10.26.1/checkstyle-10.26.1-all.jar -o /tmp/checkstyle.jar
+```
+
+From the project root, check both production and test code:
+
+```bash
+java -jar /tmp/checkstyle.jar -c checkstyle/google_checks.xml src/main/java src/test/java
+```
+
+### Code Formatting
 
 Code is formatted with [google-java-format](https://github.com/google/google-java-format), which fixes indentation, line length and import order to match the Checkstyle rules. Use a recent version: 1.37.0 works on JDK 26, while 1.25 and older do not. In IntelliJ IDEA, the **google-java-format** plugin can format on save.
 
 ## Testing
 
-- `mvn test` runs all the unit tests (JUnit 5). Each class has a test class in the same package under `src/test/java`.
-- Use case interactors are tested with fake repositories and gateways, never the real file storage or weather API.
-- Swing tests drive the real components without showing a window. Shared helpers such as `SwingTestSupport.find` and `flush` are in `src/test/java/catan/framework/ui/swing`.
+- `mvn test` runs the JUnit 5 test suite. Tests under `src/test/java` cover entities, use cases, interface adapters, data access implementations, Swing components, and integrated game flows. The final project test run completed with 1,259 tests, 0 failures, 0 errors, and 0 skipped tests.
+- Use case interactors are tested with fake repositories and weather data access objects, rather than real file storage or the live weather API.
+- Swing tests drive components without requiring interactive gameplay. Shared helpers such as `SwingTestSupport.find` and `flush` are in `src/test/java/view`.
+- UC11 is covered by `RulesContentTest`, `RulesPanelTest`, `RulesDialogTest`, and `StartMenuRulesButtonTest`. UC12 is covered by `QuitBarTest` and `AppBuilderQuitTest`.
+- `GameFlowTest` covers integrated game interactions; `BoardSnapshotTest` and `GameResultTest` cover the shared data representations and their mapping.
 - To see test coverage, run:
 
   ```

@@ -1,0 +1,71 @@
+package interface_adapter.restartgame;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+
+import interface_adapter.shared.GameViewModel;
+import interface_adapter.shared.ViewManagerModel;
+import interface_adapter.shared.ViewManagerModel.Screen;
+import interface_adapter.startgame.StartMenuViewModel;
+import java.util.List;
+import org.junit.jupiter.api.Test;
+import use_case.restartgame.RestartGameOutputData;
+
+class RestartGamePresenterTest {
+  private final StartMenuViewModel startMenu = new StartMenuViewModel(List.of("Toronto"));
+  private final GameViewModel game = new GameViewModel();
+  private final GameOverViewModel gameOver = new GameOverViewModel();
+  private final ViewManagerModel viewManager = new ViewManagerModel();
+  private final RestartGamePresenter presenter =
+      new RestartGamePresenter(startMenu, game, gameOver, viewManager);
+
+  private void finishedGameIsOnScreen() {
+    startMenu.setGameStarted(List.of("Ann", "Bob"), "Toronto", "w", "b");
+    game.startGame("Ann", "Roll Dice");
+    game.setMessage("note");
+    gameOver.setResult(
+        "Ann", List.of(new ScoreEntry("Ann", 10, true), new ScoreEntry("Bob", 4, false)));
+    viewManager.setActiveScreen(Screen.GAME_OVER);
+  }
+
+  @Test
+  void returningClearsTheOldGameAndShowsTheStartMenu() {
+    finishedGameIsOnScreen();
+    presenter.presentReturnedToMenu(new RestartGameOutputData());
+
+    assertEquals(Screen.START_MENU, viewManager.getActiveScreen());
+    assertTrue(startMenu.getPlayerNames().isEmpty());
+    assertEquals("", startMenu.getCityName());
+    assertEquals("", game.getCurrentPlayerName());
+    assertEquals("", game.getMessage());
+    assertEquals("", gameOver.getWinnerName());
+    assertTrue(gameOver.getScores().isEmpty());
+    assertEquals(List.of("Toronto"), startMenu.getCityNames());
+  }
+
+  @Test
+  void anErrorIsShownOnTheVictoryScreen() {
+    finishedGameIsOnScreen();
+    presenter.presentError("The game is not over yet.");
+    assertEquals("The game is not over yet.", gameOver.getErrorMessage());
+    assertEquals(Screen.GAME_OVER, viewManager.getActiveScreen());
+    assertEquals("Ann", gameOver.getWinnerName());
+  }
+
+  @Test
+  void rejectsNullViewModels() {
+    assertThrows(
+        NullPointerException.class,
+        () -> new RestartGamePresenter(null, game, gameOver, viewManager));
+    assertThrows(
+        NullPointerException.class,
+        () -> new RestartGamePresenter(startMenu, null, gameOver, viewManager));
+    assertThrows(
+        NullPointerException.class,
+        () -> new RestartGamePresenter(startMenu, game, null, viewManager));
+    assertThrows(
+        NullPointerException.class,
+        () -> new RestartGamePresenter(startMenu, game, gameOver, null));
+  }
+}
