@@ -1,6 +1,6 @@
 package view;
 
-import interfaceadapter.controller.LeaderboardController;
+import interface_adapter.leaderboard.LeaderboardController;
 import java.awt.BorderLayout;
 import java.awt.Color;
 import java.awt.Dimension;

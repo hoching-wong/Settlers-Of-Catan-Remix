@@ -6,10 +6,10 @@ import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-import interfaceadapter.controller.ResourceShopController;
-import interfaceadapter.viewmodel.GameStatusViewModel;
-import interfaceadapter.viewmodel.GameStatusViewModel.PlayerStatus;
-import interfaceadapter.viewmodel.ResourceShopViewModel;
+import interface_adapter.gamestatus.GameStatusViewModel;
+import interface_adapter.gamestatus.GameStatusViewModel.PlayerStatus;
+import interface_adapter.resourceshop.ResourceShopController;
+import interface_adapter.resourceshop.ResourceShopViewModel;
 import java.awt.BorderLayout;
 import java.awt.Component;
 import java.awt.Container;
@@ -25,7 +25,7 @@ import javax.swing.JPanel;
 import javax.swing.SwingUtilities;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
-import usecase.resourceshop.ResourceShopInputData;
+import use_case.resourceshop.ResourceShopInputData;
 
 /** Tests the resource shop panel and its responses to view model updates. */
 class ResourceShopPanelTest {

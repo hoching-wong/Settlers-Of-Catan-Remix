@@ -9,8 +9,8 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.junit.jupiter.api.Assumptions.assumeFalse;
 import static view.SwingTestSupport.find;
 
-import interfaceadapter.controller.StartGameController;
-import interfaceadapter.viewmodel.StartMenuViewModel;
+import interface_adapter.startgame.StartGameController;
+import interface_adapter.startgame.StartMenuViewModel;
 import java.awt.Container;
 import java.awt.Dialog;
 import java.awt.GraphicsEnvironment;

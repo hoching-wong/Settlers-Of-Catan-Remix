@@ -1,6 +1,6 @@
 package view;
 
-import interfaceadapter.viewmodel.LongestRoadViewModel;
+import interface_adapter.longestroad.LongestRoadViewModel;
 import java.awt.BorderLayout;
 import java.awt.Color;
 import java.awt.Component;

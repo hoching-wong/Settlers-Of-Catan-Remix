@@ -7,15 +7,15 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 import static view.SwingTestSupport.find;
 import static view.SwingTestSupport.flush;
 
-import dataaccess.persistence.InMemoryGameRepository;
+import data_access.persistence.InMemoryGameRepository;
 import entity.CityLocation;
-import interfaceadapter.controller.StartGameController;
-import interfaceadapter.presenter.StartGamePresenter;
-import interfaceadapter.viewmodel.GameViewModel;
-import interfaceadapter.viewmodel.LongestRoadViewModel;
-import interfaceadapter.viewmodel.StartMenuViewModel;
-import interfaceadapter.viewmodel.ViewManagerModel;
-import interfaceadapter.viewmodel.ViewManagerModel.Screen;
+import interface_adapter.longestroad.LongestRoadViewModel;
+import interface_adapter.shared.GameViewModel;
+import interface_adapter.shared.ViewManagerModel;
+import interface_adapter.shared.ViewManagerModel.Screen;
+import interface_adapter.startgame.StartGameController;
+import interface_adapter.startgame.StartGamePresenter;
+import interface_adapter.startgame.StartMenuViewModel;
 import java.util.List;
 import java.util.Random;
 import javax.swing.JButton;
@@ -23,10 +23,10 @@ import javax.swing.JComboBox;
 import javax.swing.JLabel;
 import javax.swing.JTextField;
 import org.junit.jupiter.api.Test;
-import usecase.startgame.StartGameInteractor;
-import usecase.weather.WeatherDataAccessInterface;
-import usecase.weather.WeatherInteractor;
-import usecase.weather.WeatherUnavailableException;
+import use_case.startgame.StartGameInteractor;
+import use_case.weather.WeatherDataAccessInterface;
+import use_case.weather.WeatherInteractor;
+import use_case.weather.WeatherUnavailableException;
 
 /** The start menu wired to the real use case, as the application will wire it. */
 class StartMenuFlowTest {

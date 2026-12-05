@@ -1,11 +1,11 @@
 package view;
 
-import interfaceadapter.viewmodel.BoardPoint;
-import interfaceadapter.viewmodel.BoardState;
-import interfaceadapter.viewmodel.BoardViewModel;
-import interfaceadapter.viewmodel.EdgeView;
-import interfaceadapter.viewmodel.TileView;
-import interfaceadapter.viewmodel.VertexView;
+import interface_adapter.boardstate.BoardPoint;
+import interface_adapter.boardstate.BoardState;
+import interface_adapter.boardstate.BoardViewModel;
+import interface_adapter.boardstate.EdgeView;
+import interface_adapter.boardstate.TileView;
+import interface_adapter.boardstate.VertexView;
 import java.awt.BasicStroke;
 import java.awt.Color;
 import java.awt.Dimension;

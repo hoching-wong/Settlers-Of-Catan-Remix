@@ -9,9 +9,9 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.junit.jupiter.api.Assumptions.assumeFalse;
 import static view.SwingTestSupport.find;
 
-import interfaceadapter.controller.LeaderboardController;
-import interfaceadapter.controller.StartGameController;
-import interfaceadapter.viewmodel.StartMenuViewModel;
+import interface_adapter.leaderboard.LeaderboardController;
+import interface_adapter.startgame.StartGameController;
+import interface_adapter.startgame.StartMenuViewModel;
 import java.awt.Color;
 import java.awt.GraphicsEnvironment;
 import java.awt.Window;
@@ -23,7 +23,7 @@ import javax.swing.JLabel;
 import javax.swing.JPanel;
 import javax.swing.JTextField;
 import org.junit.jupiter.api.Test;
-import usecase.startgame.StartGameInputData;
+import use_case.startgame.StartGameInputData;
 
 /**
  * The first screen: the title near the top and Play, Rules and Leaderboard stacked in the middle.

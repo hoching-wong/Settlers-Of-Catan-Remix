@@ -20,7 +20,7 @@ catan/
                       Settlement, City, Road, Dice, WeatherData, CityLocation,
                       BoardFactory, BuildCost, ProductionCalculator,
                       LongestRoadCalculator, and the enums
-  usecase/
+  use_case/
     port/             GameRepository, WeatherGateway (interfaces only)
     startgame/        UC3 + UC4
     placeinitial/     setup phase, snake order
@@ -29,12 +29,12 @@ catan/
     endturn/
     restartgame/      UC7 restart / exit
     gamestate/        UC5
-  interfaceadapter/
-    controller/
-    presenter/
-    viewmodel/
+  interface_adapter/
+    build/, startgame/, placeinitial/, rolldice/, ...  (adapters by use case)
+    boardstate/      shared board display components
+    shared/          common view models and presentation utilities
   framework/
-    ui/view/         views
+    ui/view/         view
     weather/          OpenMeteoWeatherGateway
     persistence/      InMemoryGameRepository
   app/                Main, AppBuilder (the only place concrete classes are wired together)
@@ -46,8 +46,8 @@ catan/
 - `usecase`: depends on `entity` and on its own interfaces. It must not import Swing, `java.net`, or anything from `interfaceadapter` or `framework`.
 - Every use case package has the same five pieces: `InputBoundary`, `Interactor`, `InputData`, `OutputData`, `OutputBoundary`.
 - Interactors never touch the UI. They report results through the `OutputBoundary`, which a presenter implements.
-- Presenters update a view model. Swing views read the view model and call controllers. Views never call interactors or entities directly.
-- Anything that talks to the outside world (HTTP, storage) is an interface in `usecase.port`, implemented in `framework`.
+- Presenters update a view model. Swing view read the view model and call controllers. Views never call interactors or entity directly.
+- Anything that talks to the outside world (HTTP, storage) is an interface in `use_case`, implemented in `framework`.
 - Only `AppBuilder` creates concrete implementations and connects them.
 
 ## Game rules that are easy to get wrong

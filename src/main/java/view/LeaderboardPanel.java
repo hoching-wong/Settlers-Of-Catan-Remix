@@ -1,7 +1,7 @@
 package view;
 
-import interfaceadapter.viewmodel.LeaderboardRow;
-import interfaceadapter.viewmodel.LeaderboardViewModel;
+import interface_adapter.leaderboard.LeaderboardRow;
+import interface_adapter.leaderboard.LeaderboardViewModel;
 import java.awt.BorderLayout;
 import java.awt.Dimension;
 import java.awt.Font;

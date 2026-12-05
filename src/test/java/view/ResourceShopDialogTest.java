@@ -8,9 +8,9 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.junit.jupiter.api.Assumptions.assumeFalse;
 import static view.SwingTestSupport.find;
 
-import interfaceadapter.controller.ResourceShopController;
-import interfaceadapter.viewmodel.GameStatusViewModel;
-import interfaceadapter.viewmodel.ResourceShopViewModel;
+import interface_adapter.gamestatus.GameStatusViewModel;
+import interface_adapter.resourceshop.ResourceShopController;
+import interface_adapter.resourceshop.ResourceShopViewModel;
 import java.awt.Dialog;
 import java.awt.Dimension;
 import java.awt.GraphicsEnvironment;

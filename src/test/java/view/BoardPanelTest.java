@@ -5,16 +5,16 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import entity.BoardFactory;
-import interfaceadapter.presenter.GenerateBoardPresenter;
-import interfaceadapter.viewmodel.BoardViewModel;
+import interface_adapter.boardstate.BoardViewModel;
+import interface_adapter.generateboard.GenerateBoardPresenter;
 import java.awt.Color;
 import java.awt.Graphics2D;
 import java.awt.image.BufferedImage;
 import java.util.List;
 import java.util.Random;
 import org.junit.jupiter.api.Test;
-import usecase.boardstate.BoardSnapshot;
-import usecase.generateboard.GenerateBoardOutputData;
+import use_case.boardstate.BoardSnapshotMapper;
+import use_case.generateboard.GenerateBoardOutputData;
 
 /** The board is drawn as just its tiles, with no background or sea around them. */
 class BoardPanelTest {
@@ -28,7 +28,8 @@ class BoardPanelTest {
     new GenerateBoardPresenter(viewModel)
         .prepareSuccessView(
             new GenerateBoardOutputData(
-                BoardSnapshot.of(BoardFactory.createStandardBoard(new Random(3)), List.of())));
+                BoardSnapshotMapper.of(
+                    BoardFactory.createStandardBoard(new Random(3)), List.of())));
   }
 
   /** Paints the panel onto a see-through picture. */

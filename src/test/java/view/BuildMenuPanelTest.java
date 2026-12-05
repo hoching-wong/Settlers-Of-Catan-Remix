@@ -8,9 +8,8 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 import static view.SwingTestSupport.find;
 import static view.SwingTestSupport.flush;
 
-import entity.StructureType;
-import interfaceadapter.controller.SelectStructureController;
-import interfaceadapter.viewmodel.BuildMenuViewModel;
+import interface_adapter.build.BuildMenuViewModel;
+import interface_adapter.selectstructure.SelectStructureController;
 import java.awt.Color;
 import java.awt.Component;
 import java.awt.Container;
@@ -23,11 +22,11 @@ import javax.swing.JLabel;
 import javax.swing.JPanel;
 import javax.swing.SwingUtilities;
 import org.junit.jupiter.api.Test;
-import usecase.selectstructure.SelectStructureInputData;
+import use_case.selectstructure.SelectStructureInputData;
 
 /** The Build menu: its rows, costs and Build buttons, and the error at the bottom. */
 class BuildMenuPanelTest {
-  private final List<StructureType> chosen = new ArrayList<>();
+  private final List<String> chosen = new ArrayList<>();
   private final BuildMenuViewModel viewModel = new BuildMenuViewModel();
   private int cancels;
   private final BuildMenuPanel panel =
@@ -118,7 +117,7 @@ class BuildMenuPanelTest {
     find(panel, "build-Settlement", JButton.class).doClick();
     find(panel, "build-City", JButton.class).doClick();
 
-    assertEquals(List.of(StructureType.ROAD, StructureType.SETTLEMENT, StructureType.CITY), chosen);
+    assertEquals(List.of("ROAD", "SETTLEMENT", "CITY"), chosen);
   }
 
   @Test

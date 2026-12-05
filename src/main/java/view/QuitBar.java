@@ -1,7 +1,7 @@
 package view;
 
-import interfaceadapter.viewmodel.ViewManagerModel;
-import interfaceadapter.viewmodel.ViewManagerModel.Screen;
+import interface_adapter.shared.ViewManagerModel;
+import interface_adapter.shared.ViewManagerModel.Screen;
 import java.awt.FlowLayout;
 import java.awt.Window;
 import java.awt.event.WindowAdapter;

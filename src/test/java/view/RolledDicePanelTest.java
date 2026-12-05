@@ -9,9 +9,9 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 import static view.SwingTestSupport.find;
 import static view.SwingTestSupport.flush;
 
-import interfaceadapter.viewmodel.GameStatusViewModel;
-import interfaceadapter.viewmodel.GameStatusViewModel.PlayerStatus;
-import interfaceadapter.viewmodel.RolledDiceViewModel;
+import interface_adapter.gamestatus.GameStatusViewModel;
+import interface_adapter.gamestatus.GameStatusViewModel.PlayerStatus;
+import interface_adapter.rolldice.RolledDiceViewModel;
 import java.awt.Component;
 import java.awt.Container;
 import java.awt.Point;

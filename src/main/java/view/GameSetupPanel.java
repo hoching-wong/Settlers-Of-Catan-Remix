@@ -1,8 +1,8 @@
 package view;
 
-import interfaceadapter.controller.GenerateBoardController;
-import interfaceadapter.controller.StartGameController;
-import interfaceadapter.viewmodel.StartMenuViewModel;
+import interface_adapter.generateboard.GenerateBoardController;
+import interface_adapter.startgame.StartGameController;
+import interface_adapter.startgame.StartMenuViewModel;
 import java.awt.Color;
 import java.awt.Font;
 import java.awt.GridBagConstraints;

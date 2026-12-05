@@ -4,10 +4,10 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-import interfaceadapter.viewmodel.BoardPoint;
-import interfaceadapter.viewmodel.BoardViewModel;
-import interfaceadapter.viewmodel.EdgeView;
-import interfaceadapter.viewmodel.VertexView;
+import interface_adapter.boardstate.BoardPoint;
+import interface_adapter.boardstate.BoardViewModel;
+import interface_adapter.boardstate.EdgeView;
+import interface_adapter.boardstate.VertexView;
 import java.awt.Color;
 import java.awt.Graphics2D;
 import java.awt.image.BufferedImage;

@@ -5,8 +5,8 @@ import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-import interfaceadapter.presenter.LongestRoadPresenter;
-import interfaceadapter.viewmodel.LongestRoadViewModel;
+import interface_adapter.longestroad.LongestRoadPresenter;
+import interface_adapter.longestroad.LongestRoadViewModel;
 import java.awt.Color;
 import java.awt.Component;
 import java.awt.Container;
@@ -21,7 +21,7 @@ import javax.swing.Icon;
 import javax.swing.JLabel;
 import javax.swing.SwingUtilities;
 import org.junit.jupiter.api.Test;
-import usecase.longestroad.LongestRoadOutputData;
+import use_case.longestroad.LongestRoadOutputData;
 
 /** Tests for LongestRoadPanel. */
 class LongestRoadPanelTest {

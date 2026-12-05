@@ -1,10 +1,10 @@
 package view;
 
-import interfaceadapter.controller.EndTurnController;
-import interfaceadapter.controller.RollDiceController;
-import interfaceadapter.viewmodel.ActionPart;
-import interfaceadapter.viewmodel.GameViewModel;
-import interfaceadapter.viewmodel.LongestRoadViewModel;
+import interface_adapter.endturn.EndTurnController;
+import interface_adapter.longestroad.LongestRoadViewModel;
+import interface_adapter.rolldice.RollDiceController;
+import interface_adapter.shared.ActionPart;
+import interface_adapter.shared.GameViewModel;
 import java.awt.BorderLayout;
 import java.awt.Color;
 import java.awt.Dimension;

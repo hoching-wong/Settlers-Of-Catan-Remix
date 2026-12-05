@@ -5,8 +5,8 @@ import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertNull;
 
 import entity.CityLocation;
-import interfaceadapter.controller.StartGameController;
-import interfaceadapter.viewmodel.StartMenuViewModel;
+import interface_adapter.startgame.StartGameController;
+import interface_adapter.startgame.StartMenuViewModel;
 import java.awt.Component;
 import java.awt.Container;
 import java.util.ArrayList;
@@ -17,7 +17,7 @@ import javax.swing.JTextField;
 import javax.swing.SwingUtilities;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
-import usecase.startgame.StartGameInputData;
+import use_case.startgame.StartGameInputData;
 
 /** Tests the connection between the start menu and weather selection panel. */
 class WeatherStartMenuIntegrationTest {

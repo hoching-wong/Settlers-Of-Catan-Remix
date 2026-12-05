@@ -1,7 +1,7 @@
 package view;
 
-import interfaceadapter.controller.SelectStructureController;
-import interfaceadapter.viewmodel.BuildMenuViewModel;
+import interface_adapter.build.BuildMenuViewModel;
+import interface_adapter.selectstructure.SelectStructureController;
 import java.awt.BorderLayout;
 import java.awt.Color;
 import java.awt.Component;

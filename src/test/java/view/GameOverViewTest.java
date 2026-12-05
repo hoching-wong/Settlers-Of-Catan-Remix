@@ -6,15 +6,15 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
 import static view.SwingTestSupport.find;
 import static view.SwingTestSupport.flush;
 
-import interfaceadapter.controller.RestartGameController;
-import interfaceadapter.viewmodel.GameOverViewModel;
-import interfaceadapter.viewmodel.ScoreEntry;
+import interface_adapter.restartgame.GameOverViewModel;
+import interface_adapter.restartgame.RestartGameController;
+import interface_adapter.restartgame.ScoreEntry;
 import java.util.ArrayList;
 import java.util.List;
 import javax.swing.JButton;
 import javax.swing.JLabel;
 import org.junit.jupiter.api.Test;
-import usecase.restartgame.RestartGameInputData;
+import use_case.restartgame.RestartGameInputData;
 
 class GameOverViewTest {
   private final GameOverViewModel viewModel = new GameOverViewModel();

@@ -8,9 +8,9 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 import static view.SwingTestSupport.find;
 import static view.SwingTestSupport.flush;
 
-import interfaceadapter.controller.GenerateBoardController;
-import interfaceadapter.controller.StartGameController;
-import interfaceadapter.viewmodel.StartMenuViewModel;
+import interface_adapter.generateboard.GenerateBoardController;
+import interface_adapter.startgame.StartGameController;
+import interface_adapter.startgame.StartMenuViewModel;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.concurrent.Executor;
@@ -19,8 +19,8 @@ import javax.swing.JComboBox;
 import javax.swing.JLabel;
 import javax.swing.JTextField;
 import org.junit.jupiter.api.Test;
-import usecase.startgame.StartGameInputData;
-import usecase.startgame.StartGameInteractor;
+import use_case.startgame.StartGameInputData;
+import use_case.startgame.StartGameInteractor;
 
 /** Drives the real Swing components without showing a window. */
 class GameSetupPanelTest {

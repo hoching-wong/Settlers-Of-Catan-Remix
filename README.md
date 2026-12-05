@@ -669,7 +669,7 @@ The constructor is `protected` and rejects a null owner or location. `Settlement
 - getOwner()
 - getLocation()
 
-### Supporting entities and value objects
+### Supporting entity and value objects
 
 ### Entity 12: WeatherData
 **Instance variables**
@@ -825,7 +825,7 @@ Both methods perform calculations without modifying the game state. The Game ent
 
 **Enumerations**
 
-These are supporting types rather than regular entities.
+These are supporting types rather than regular entity.
 - **Enum:**    Values
 - **GamePhase:**    SETUP, PLAYING, GAME_OVER
 - **SetupStep:**    SETTLEMENT, ROAD
@@ -984,12 +984,41 @@ An internet connection is required to retrieve real-world weather data when star
 
 ---
 
+## Interface Adapter Package Structure
+
+Controllers and presenters are grouped by use case under `src/main/java/interface_adapter/`, matching the corresponding packages in `use_case/`. Use-case-specific view models live with their related adapters. Shared board display components are in `interface_adapter.boardstate`, and common presentation utilities and view models are in `interface_adapter.shared`. The test tree follows the same structure for use-case-specific tests; tests that cover multiple adapters are grouped in `interface_adapter.integration`.
+
+This organization follows the package-by-use-case layout illustrated in the [CAVE documentation](https://ca-visualizer-for-education.github.io/Clean-Architecture-Visualizer/users/intro/#cave-usecase-usecasename), while retaining shared components rather than duplicating them.
+
 ## Code Style
 
-The code follows the Google Java Style Guide and is checked with Checkstyle. The configuration is in `checkstyle/google_checks.xml`. To check the code in IntelliJ IDEA, install the **CheckStyle-IDEA** plugin, add `checkstyle/google_checks.xml` as a configuration in **Settings → Tools → Checkstyle**, and run it from the **CheckStyle** tab.
+The code follows the Google Java Style Guide and is checked with Checkstyle 10.26.1. The configuration is in `checkstyle/google_checks.xml`.
+
+The package naming rule has been customized to allow package names both with and without underscores for compatibility with the Clean Architecture Visualizer for Education (CAVE). This customization follows the instructor's clarification on Piazza (#263 and #268). All other Checkstyle rules remain unchanged.
+
+### Checking Code Style in IntelliJ IDEA
+
+Install the **CheckStyle-IDEA** plugin, select version 10.26.1, add `checkstyle/google_checks.xml` as a configuration in **Settings → Tools → Checkstyle**, and run **Check Project** from the **CheckStyle** tab. Ensure that both production and test code are included in the scan scope.
+
+### Checking Code Style in the Terminal
+
+The default Maven Checkstyle plugin uses an older Checkstyle version that may not be compatible with our configuration. To ensure consistent results, use Checkstyle 10.26.1 directly.
+
+Download Checkstyle 10.26.1:
+
+```bash
+curl -fL https://github.com/checkstyle/checkstyle/releases/download/checkstyle-10.26.1/checkstyle-10.26.1-all.jar -o /tmp/checkstyle.jar
+```
+
+From the project root, check both production and test code:
+
+```bash
+java -jar /tmp/checkstyle.jar -c checkstyle/google_checks.xml src/main/java src/test/java
+```
+
+### Code Formatting
 
 Code is formatted with [google-java-format](https://github.com/google/google-java-format), which fixes indentation, line length and import order to match the Checkstyle rules. Use a recent version: 1.37.0 works on JDK 26, while 1.25 and older do not. In IntelliJ IDEA, the **google-java-format** plugin can format on save.
-
 ## Testing
 
 - `mvn test` runs all the unit tests (JUnit 5). Each class has a test class in the same package under `src/test/java`.

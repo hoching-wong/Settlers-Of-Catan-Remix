@@ -6,8 +6,8 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static view.SwingTestSupport.flush;
 
-import interfaceadapter.viewmodel.ViewManagerModel;
-import interfaceadapter.viewmodel.ViewManagerModel.Screen;
+import interface_adapter.shared.ViewManagerModel;
+import interface_adapter.shared.ViewManagerModel.Screen;
 import javax.swing.JPanel;
 import org.junit.jupiter.api.Test;
 

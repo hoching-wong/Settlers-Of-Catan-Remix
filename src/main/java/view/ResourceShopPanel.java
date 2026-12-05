@@ -1,8 +1,8 @@
 package view;
 
-import interfaceadapter.controller.ResourceShopController;
-import interfaceadapter.viewmodel.GameStatusViewModel;
-import interfaceadapter.viewmodel.ResourceShopViewModel;
+import interface_adapter.gamestatus.GameStatusViewModel;
+import interface_adapter.resourceshop.ResourceShopController;
+import interface_adapter.resourceshop.ResourceShopViewModel;
 import java.awt.BorderLayout;
 import java.awt.Color;
 import java.awt.Component;

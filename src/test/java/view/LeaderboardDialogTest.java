@@ -8,7 +8,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.junit.jupiter.api.Assumptions.assumeFalse;
 import static view.SwingTestSupport.find;
 
-import interfaceadapter.viewmodel.LeaderboardViewModel;
+import interface_adapter.leaderboard.LeaderboardViewModel;
 import java.awt.GraphicsEnvironment;
 import java.util.concurrent.atomic.AtomicBoolean;
 import javax.swing.JButton;

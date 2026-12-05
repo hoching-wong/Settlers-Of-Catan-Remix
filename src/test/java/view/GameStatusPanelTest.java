@@ -7,10 +7,10 @@ import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-import interfaceadapter.viewmodel.GameStatusViewModel;
-import interfaceadapter.viewmodel.GameStatusViewModel.PlayerStatus;
-import interfaceadapter.viewmodel.LongestRoadViewModel;
-import interfaceadapter.viewmodel.StartMenuViewModel;
+import interface_adapter.gamestatus.GameStatusViewModel;
+import interface_adapter.gamestatus.GameStatusViewModel.PlayerStatus;
+import interface_adapter.longestroad.LongestRoadViewModel;
+import interface_adapter.startgame.StartMenuViewModel;
 import java.awt.Component;
 import java.awt.Container;
 import java.awt.Dimension;

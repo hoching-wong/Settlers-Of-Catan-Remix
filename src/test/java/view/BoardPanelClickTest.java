@@ -4,10 +4,10 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import entity.BoardFactory;
-import interfaceadapter.presenter.GenerateBoardPresenter;
-import interfaceadapter.viewmodel.BoardPoint;
-import interfaceadapter.viewmodel.BoardState;
-import interfaceadapter.viewmodel.BoardViewModel;
+import interface_adapter.boardstate.BoardPoint;
+import interface_adapter.boardstate.BoardState;
+import interface_adapter.boardstate.BoardViewModel;
+import interface_adapter.generateboard.GenerateBoardPresenter;
 import java.awt.event.MouseEvent;
 import java.util.ArrayList;
 import java.util.List;
@@ -15,8 +15,8 @@ import java.util.Random;
 import java.util.Set;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
-import usecase.boardstate.BoardSnapshot;
-import usecase.generateboard.GenerateBoardOutputData;
+import use_case.boardstate.BoardSnapshotMapper;
+import use_case.generateboard.GenerateBoardOutputData;
 
 /** Corners and edges can be clicked without aiming exactly, and with an unsteady hand. */
 class BoardPanelClickTest {
@@ -35,7 +35,8 @@ class BoardPanelClickTest {
     new GenerateBoardPresenter(viewModel)
         .prepareSuccessView(
             new GenerateBoardOutputData(
-                BoardSnapshot.of(BoardFactory.createStandardBoard(new Random(3)), List.of())));
+                BoardSnapshotMapper.of(
+                    BoardFactory.createStandardBoard(new Random(3)), List.of())));
     panel.setSize(WIDTH, HEIGHT);
     panel.addClickListener(
         new BoardClickListener() {

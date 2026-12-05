@@ -7,14 +7,14 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static view.SwingTestSupport.find;
 
-import interfaceadapter.controller.StartGameController;
-import interfaceadapter.viewmodel.StartMenuViewModel;
+import interface_adapter.startgame.StartGameController;
+import interface_adapter.startgame.StartMenuViewModel;
 import java.awt.Window;
 import java.util.ArrayList;
 import java.util.List;
 import javax.swing.JButton;
 import org.junit.jupiter.api.Test;
-import usecase.startgame.StartGameInputData;
+import use_case.startgame.StartGameInputData;
 
 /** The Rules button on the start menu. The dialog itself is replaced so nothing opens. */
 class StartMenuRulesButtonTest {

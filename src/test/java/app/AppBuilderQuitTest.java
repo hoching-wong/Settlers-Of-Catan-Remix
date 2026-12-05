@@ -10,7 +10,7 @@ import static org.junit.jupiter.api.Assumptions.assumeFalse;
 import static view.SwingTestSupport.find;
 import static view.SwingTestSupport.flush;
 
-import dataaccess.persistence.InMemoryGameRepository;
+import data_access.persistence.InMemoryGameRepository;
 import entity.City;
 import entity.Edge;
 import entity.Game;
@@ -33,8 +33,8 @@ import javax.swing.JPanel;
 import javax.swing.JTextField;
 import javax.swing.SwingUtilities;
 import org.junit.jupiter.api.Test;
-import usecase.port.FakeWinRecordRepository;
-import usecase.restartgame.GameResult;
+import use_case.port.FakeWinRecordRepository;
+import use_case.restartgame.GameResultMapper;
 import view.BackgroundPanel;
 import view.CornerOverlayLayout;
 import view.GameSetupPanel;
@@ -105,7 +105,7 @@ class AppBuilderQuitTest {
       winner.addBuilding(new City(winner, new Vertex(4000 + i)));
     }
     assertTrue(game.checkVictory());
-    builder.getGameOverPresenter().presentGameOver(GameResult.from(game));
+    builder.getGameOverPresenter().presentGameOver(GameResultMapper.from(game));
     flush();
   }
 

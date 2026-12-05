@@ -1,8 +1,8 @@
 package view;
 
-import interfaceadapter.controller.RestartGameController;
-import interfaceadapter.viewmodel.GameOverViewModel;
-import interfaceadapter.viewmodel.ScoreEntry;
+import interface_adapter.restartgame.GameOverViewModel;
+import interface_adapter.restartgame.RestartGameController;
+import interface_adapter.restartgame.ScoreEntry;
 import java.awt.Color;
 import java.awt.FlowLayout;
 import java.awt.Font;

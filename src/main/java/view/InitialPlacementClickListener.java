@@ -1,8 +1,8 @@
 package view;
 
-import interfaceadapter.controller.PlaceInitialController;
-import interfaceadapter.viewmodel.BoardState;
-import interfaceadapter.viewmodel.BoardViewModel;
+import interface_adapter.boardstate.BoardState;
+import interface_adapter.boardstate.BoardViewModel;
+import interface_adapter.placeinitial.PlaceInitialController;
 import java.util.Objects;
 
 /**

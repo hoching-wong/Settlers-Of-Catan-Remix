@@ -7,9 +7,9 @@ import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.junit.jupiter.api.Assumptions.assumeFalse;
 
-import interfaceadapter.viewmodel.GameStatusViewModel;
-import interfaceadapter.viewmodel.GameStatusViewModel.PlayerStatus;
-import interfaceadapter.viewmodel.RolledDiceViewModel;
+import interface_adapter.gamestatus.GameStatusViewModel;
+import interface_adapter.gamestatus.GameStatusViewModel.PlayerStatus;
+import interface_adapter.rolldice.RolledDiceViewModel;
 import java.awt.Dimension;
 import java.awt.GraphicsEnvironment;
 import java.awt.Point;

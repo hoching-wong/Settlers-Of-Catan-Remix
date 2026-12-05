@@ -10,9 +10,9 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.junit.jupiter.api.Assumptions.assumeFalse;
 import static view.SwingTestSupport.find;
 
-import interfaceadapter.controller.LeaderboardController;
-import interfaceadapter.controller.StartGameController;
-import interfaceadapter.viewmodel.StartMenuViewModel;
+import interface_adapter.leaderboard.LeaderboardController;
+import interface_adapter.startgame.StartGameController;
+import interface_adapter.startgame.StartMenuViewModel;
 import java.awt.GraphicsEnvironment;
 import java.awt.Window;
 import java.util.ArrayList;
@@ -22,7 +22,7 @@ import javax.swing.JButton;
 import javax.swing.JFrame;
 import javax.swing.JTextField;
 import org.junit.jupiter.api.Test;
-import usecase.startgame.StartGameInputData;
+import use_case.startgame.StartGameInputData;
 
 /**
  * The Leaderboard button of the start menu. Drives the real components without showing a window.

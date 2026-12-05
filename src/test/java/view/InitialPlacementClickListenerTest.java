@@ -4,13 +4,13 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-import interfaceadapter.controller.PlaceInitialController;
-import interfaceadapter.viewmodel.BoardState;
-import interfaceadapter.viewmodel.BoardViewModel;
+import interface_adapter.boardstate.BoardState;
+import interface_adapter.boardstate.BoardViewModel;
+import interface_adapter.placeinitial.PlaceInitialController;
 import java.util.ArrayList;
 import java.util.List;
 import org.junit.jupiter.api.Test;
-import usecase.placeinitial.PlaceInitialInputData;
+import use_case.placeinitial.PlaceInitialInputData;
 
 class InitialPlacementClickListenerTest {
   private final BoardViewModel viewModel = new BoardViewModel();

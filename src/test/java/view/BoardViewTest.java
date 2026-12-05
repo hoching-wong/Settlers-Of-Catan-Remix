@@ -8,9 +8,9 @@ import static view.SwingTestSupport.find;
 import static view.SwingTestSupport.flush;
 
 import entity.BoardFactory;
-import interfaceadapter.presenter.GenerateBoardPresenter;
-import interfaceadapter.viewmodel.BoardState;
-import interfaceadapter.viewmodel.BoardViewModel;
+import interface_adapter.boardstate.BoardState;
+import interface_adapter.boardstate.BoardViewModel;
+import interface_adapter.generateboard.GenerateBoardPresenter;
 import java.util.List;
 import java.util.Random;
 import java.util.Set;
@@ -19,8 +19,8 @@ import javax.swing.JLabel;
 import javax.swing.JPanel;
 import javax.swing.SwingConstants;
 import org.junit.jupiter.api.Test;
-import usecase.boardstate.BoardSnapshot;
-import usecase.generateboard.GenerateBoardOutputData;
+import use_case.boardstate.BoardSnapshotMapper;
+import use_case.generateboard.GenerateBoardOutputData;
 
 /** The board's message line, under the board. */
 class BoardViewTest {
@@ -41,7 +41,8 @@ class BoardViewTest {
     new GenerateBoardPresenter(viewModel)
         .prepareSuccessView(
             new GenerateBoardOutputData(
-                BoardSnapshot.of(BoardFactory.createStandardBoard(new Random(3)), List.of())));
+                BoardSnapshotMapper.of(
+                    BoardFactory.createStandardBoard(new Random(3)), List.of())));
     flush();
 
     assertEquals(" ", message().getText());

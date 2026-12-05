@@ -1,8 +1,8 @@
 package view;
 
-import interfaceadapter.controller.BuildController;
-import interfaceadapter.viewmodel.BoardState;
-import interfaceadapter.viewmodel.BoardViewModel;
+import interface_adapter.boardstate.BoardState;
+import interface_adapter.boardstate.BoardViewModel;
+import interface_adapter.build.BuildController;
 import java.awt.BorderLayout;
 import java.awt.Color;
 import java.awt.Font;

@@ -4,7 +4,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static view.SwingTestSupport.find;
 import static view.SwingTestSupport.flush;
 
-import dataaccess.persistence.InMemoryGameRepository;
+import data_access.persistence.InMemoryGameRepository;
 import entity.Game;
 import entity.GamePhase;
 import entity.Player;
@@ -19,7 +19,7 @@ import javax.swing.JLabel;
 import javax.swing.JTextField;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
-import usecase.port.FakeWinRecordRepository;
+import use_case.port.FakeWinRecordRepository;
 import view.GameSetupPanel;
 import view.ScreenSwitcher;
 

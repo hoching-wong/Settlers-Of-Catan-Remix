@@ -6,31 +6,31 @@ import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-import dataaccess.persistence.InMemoryGameRepository;
+import data_access.persistence.InMemoryGameRepository;
 import entity.Game;
 import entity.Player;
 import entity.ResourceType;
 import entity.StructureType;
 import entity.Vertex;
-import interfaceadapter.controller.BuildController;
-import interfaceadapter.controller.EndTurnController;
-import interfaceadapter.controller.PlaceInitialController;
-import interfaceadapter.controller.RollDiceController;
-import interfaceadapter.controller.StartGameController;
-import interfaceadapter.controller.ViewGameStatusController;
-import interfaceadapter.presenter.BuildPresenter;
-import interfaceadapter.presenter.EndTurnPresenter;
-import interfaceadapter.presenter.LongestRoadPresenter;
-import interfaceadapter.presenter.PlaceInitialPresenter;
-import interfaceadapter.presenter.RollDicePresenter;
-import interfaceadapter.presenter.StartGamePresenter;
-import interfaceadapter.presenter.ViewGameStatusPresenter;
-import interfaceadapter.viewmodel.BoardViewModel;
-import interfaceadapter.viewmodel.GameStatusViewModel;
-import interfaceadapter.viewmodel.GameViewModel;
-import interfaceadapter.viewmodel.LongestRoadViewModel;
-import interfaceadapter.viewmodel.StartMenuViewModel;
-import interfaceadapter.viewmodel.ViewManagerModel;
+import interface_adapter.boardstate.BoardViewModel;
+import interface_adapter.build.BuildController;
+import interface_adapter.build.BuildPresenter;
+import interface_adapter.endturn.EndTurnController;
+import interface_adapter.endturn.EndTurnPresenter;
+import interface_adapter.gamestatus.GameStatusController;
+import interface_adapter.gamestatus.GameStatusPresenter;
+import interface_adapter.gamestatus.GameStatusViewModel;
+import interface_adapter.longestroad.LongestRoadPresenter;
+import interface_adapter.longestroad.LongestRoadViewModel;
+import interface_adapter.placeinitial.PlaceInitialController;
+import interface_adapter.placeinitial.PlaceInitialPresenter;
+import interface_adapter.rolldice.RollDiceController;
+import interface_adapter.rolldice.RollDicePresenter;
+import interface_adapter.shared.GameViewModel;
+import interface_adapter.shared.ViewManagerModel;
+import interface_adapter.startgame.StartGameController;
+import interface_adapter.startgame.StartGamePresenter;
+import interface_adapter.startgame.StartMenuViewModel;
 import java.awt.Component;
 import java.awt.Container;
 import java.util.List;
@@ -39,18 +39,18 @@ import javax.swing.JLabel;
 import javax.swing.SwingUtilities;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
-import usecase.TestGames;
-import usecase.build.BuildInteractor;
-import usecase.build.placement.PlacementStrategies;
-import usecase.endturn.EndTurnInteractor;
-import usecase.longestroad.LongestRoadInteractor;
-import usecase.placeinitial.PlaceInitialInteractor;
-import usecase.rolldice.RollDiceInteractor;
-import usecase.startgame.StartGameInteractor;
-import usecase.viewgamestatus.ViewGameStatusInteractor;
-import usecase.weather.WeatherDataAccessInterface;
-import usecase.weather.WeatherInteractor;
-import usecase.weather.WeatherUnavailableException;
+import use_case.TestGames;
+import use_case.build.BuildInteractor;
+import use_case.build.placement.PlacementStrategies;
+import use_case.endturn.EndTurnInteractor;
+import use_case.gamestatus.GameStatusInteractor;
+import use_case.longestroad.LongestRoadInteractor;
+import use_case.placeinitial.PlaceInitialInteractor;
+import use_case.rolldice.RollDiceInteractor;
+import use_case.startgame.StartGameInteractor;
+import use_case.weather.WeatherDataAccessInterface;
+import use_case.weather.WeatherInteractor;
+import use_case.weather.WeatherUnavailableException;
 
 /** Tests game status updates across the connected use cases and Swing view. */
 class GameStatusIntegrationTest {
@@ -60,9 +60,9 @@ class GameStatusIntegrationTest {
   private final StartMenuViewModel startMenu = new StartMenuViewModel(List.of("Toronto"));
   private final GameStatusViewModel statusViewModel = new GameStatusViewModel();
   private final LongestRoadViewModel longestRoad = new LongestRoadViewModel();
-  private final ViewGameStatusController statusController =
-      new ViewGameStatusController(
-          new ViewGameStatusInteractor(repository, new ViewGameStatusPresenter(statusViewModel)));
+  private final GameStatusController statusController =
+      new GameStatusController(
+          new GameStatusInteractor(repository, new GameStatusPresenter(statusViewModel)));
   private GameStatusPanel statusPanel;
   private int refreshCount;
 
@@ -260,7 +260,7 @@ class GameStatusIntegrationTest {
             repository,
             new BuildPresenter(
                 boardViewModel, new LongestRoadPresenter(longestRoad), this::refreshStatus),
-            new LongestRoadInteractor(),
+            new LongestRoadInteractor(repository),
             winnerData -> {}));
   }
 

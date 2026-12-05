@@ -6,8 +6,8 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 import static view.SwingTestSupport.find;
 import static view.SwingTestSupport.flush;
 
-import interfaceadapter.viewmodel.LeaderboardRow;
-import interfaceadapter.viewmodel.LeaderboardViewModel;
+import interface_adapter.leaderboard.LeaderboardRow;
+import interface_adapter.leaderboard.LeaderboardViewModel;
 import java.awt.Component;
 import java.awt.Container;
 import java.awt.Dimension;

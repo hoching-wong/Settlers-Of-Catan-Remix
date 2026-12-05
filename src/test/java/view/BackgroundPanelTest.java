@@ -7,8 +7,8 @@ import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-import interfaceadapter.viewmodel.ViewManagerModel;
-import interfaceadapter.viewmodel.ViewManagerModel.Screen;
+import interface_adapter.shared.ViewManagerModel;
+import interface_adapter.shared.ViewManagerModel.Screen;
 import java.awt.BorderLayout;
 import java.awt.Color;
 import java.awt.Graphics2D;

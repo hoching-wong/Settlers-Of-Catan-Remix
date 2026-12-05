@@ -57,7 +57,6 @@ class BoardColorsTest {
     assertEquals(new Color(0x568C65), BoardColors.player(3), "green");
   }
 
-
   @Test
   void pieceWithNoPlayerIsGrey() {
     assertEquals(Color.GRAY, BoardColors.player(-1));

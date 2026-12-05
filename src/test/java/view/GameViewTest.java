@@ -12,13 +12,13 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 import static view.SwingTestSupport.find;
 import static view.SwingTestSupport.flush;
 
-import interfaceadapter.controller.EndTurnController;
-import interfaceadapter.controller.RollDiceController;
-import interfaceadapter.viewmodel.ActionPart;
-import interfaceadapter.viewmodel.GameStatusViewModel;
-import interfaceadapter.viewmodel.GameViewModel;
-import interfaceadapter.viewmodel.LongestRoadViewModel;
-import interfaceadapter.viewmodel.StartMenuViewModel;
+import interface_adapter.endturn.EndTurnController;
+import interface_adapter.gamestatus.GameStatusViewModel;
+import interface_adapter.longestroad.LongestRoadViewModel;
+import interface_adapter.rolldice.RollDiceController;
+import interface_adapter.shared.ActionPart;
+import interface_adapter.shared.GameViewModel;
+import interface_adapter.startgame.StartMenuViewModel;
 import java.awt.BorderLayout;
 import java.awt.Component;
 import java.awt.Container;
@@ -32,8 +32,8 @@ import javax.swing.JLabel;
 import javax.swing.JPanel;
 import javax.swing.SwingUtilities;
 import org.junit.jupiter.api.Test;
-import usecase.endturn.EndTurnInputData;
-import usecase.rolldice.RollDiceInputData;
+import use_case.endturn.EndTurnInputData;
+import use_case.rolldice.RollDiceInputData;
 
 class GameViewTest {
   private final GameViewModel viewModel = new GameViewModel();

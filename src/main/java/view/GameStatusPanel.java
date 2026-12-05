@@ -1,7 +1,7 @@
 package view;
 
-import interfaceadapter.viewmodel.GameStatusViewModel;
-import interfaceadapter.viewmodel.StartMenuViewModel;
+import interface_adapter.gamestatus.GameStatusViewModel;
+import interface_adapter.startgame.StartMenuViewModel;
 import java.awt.BorderLayout;
 import java.awt.Color;
 import java.awt.Component;

@@ -7,8 +7,8 @@ import static org.junit.jupiter.api.Assumptions.assumeFalse;
 import static view.SwingTestSupport.find;
 import static view.SwingTestSupport.flush;
 
-import interfaceadapter.controller.SelectStructureController;
-import interfaceadapter.viewmodel.BuildMenuViewModel;
+import interface_adapter.build.BuildMenuViewModel;
+import interface_adapter.selectstructure.SelectStructureController;
 import java.awt.Dimension;
 import java.awt.GraphicsEnvironment;
 import java.awt.Point;

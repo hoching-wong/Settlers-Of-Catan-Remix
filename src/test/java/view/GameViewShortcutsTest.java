@@ -8,11 +8,11 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.junit.jupiter.api.Assumptions.assumeFalse;
 import static view.SwingTestSupport.find;
 
-import interfaceadapter.controller.EndTurnController;
-import interfaceadapter.controller.RollDiceController;
-import interfaceadapter.viewmodel.GameStatusViewModel;
-import interfaceadapter.viewmodel.GameViewModel;
-import interfaceadapter.viewmodel.RolledDiceViewModel;
+import interface_adapter.endturn.EndTurnController;
+import interface_adapter.gamestatus.GameStatusViewModel;
+import interface_adapter.rolldice.RollDiceController;
+import interface_adapter.rolldice.RolledDiceViewModel;
+import interface_adapter.shared.GameViewModel;
 import java.awt.GraphicsEnvironment;
 import java.awt.event.ActionEvent;
 import java.awt.event.KeyEvent;

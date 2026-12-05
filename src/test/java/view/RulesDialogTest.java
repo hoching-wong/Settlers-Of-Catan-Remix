@@ -33,7 +33,7 @@ import javax.swing.JPanel;
 import javax.swing.JScrollPane;
 import javax.swing.SwingUtilities;
 import org.junit.jupiter.api.Test;
-import usecase.resourceshop.ResourceShopInteractor;
+import use_case.resourceshop.ResourceShopInteractor;
 
 /** Builds the dialog but never opens it. Tests that need a display are skipped without one. */
 class RulesDialogTest {

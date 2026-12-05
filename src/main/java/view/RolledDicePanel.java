@@ -1,7 +1,7 @@
 package view;
 
-import interfaceadapter.viewmodel.GameStatusViewModel;
-import interfaceadapter.viewmodel.RolledDiceViewModel;
+import interface_adapter.gamestatus.GameStatusViewModel;
+import interface_adapter.rolldice.RolledDiceViewModel;
 import java.awt.BorderLayout;
 import java.awt.Color;
 import java.awt.Component;
