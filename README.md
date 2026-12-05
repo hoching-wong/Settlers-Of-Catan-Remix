@@ -955,30 +955,6 @@ The weather API integration is tested using a local HTTP server to verify succes
 
 ## Design Diagrams
 
-### Viewing Diagrams
-
-Some diagrams may be difficult to read in the GitHub or README preview. For better readability, use either of the following methods:
-
-**Method 1 — IntelliJ IDEA**
-
-Open the desired image file in IntelliJ IDEA and use the Zoom In and Zoom Out controls.
-
-**Method 2 — Google Chrome (macOS)**
-
-Open the IntelliJ IDEA Terminal from the project root and use the following command:
-
-```bash
-open -a "Google Chrome" "<relative-path-to-image>"
-```
-
-For example:
-
-```bash
-open -a "Google Chrome" "diagrams/sequence-diagrams/UC01-Build-Structures.svg"
-```
-
-Replace `<relative-path-to-image>` with the path of the desired diagram. Use `Command +` and `Command -` to zoom in and out.
-
 ### UML Class Diagram
 
 [![Overall UML Class Diagram](diagrams/UML/UML%20diagram%20for%20whole%20project.png)](diagrams/UML/UML%20diagram%20for%20whole%20project.png)
